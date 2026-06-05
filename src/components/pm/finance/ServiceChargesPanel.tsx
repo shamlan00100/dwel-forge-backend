@@ -1,0 +1,336 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { formatBHD } from "@/lib/currency";
+import { listRecentQuarters, quarterEnd } from "@/lib/finance";
+import { getSignedUrl } from "@/lib/storage";
+import { toast } from "sonner";
+import { Calculator, Eye, Check, X, AlertTriangle, Settings2, Receipt } from "lucide-react";
+
+type Building = {
+  id: string;
+  name: string;
+  service_charge_rate_per_sqm: number;
+  capex_contribution_per_sqm: number;
+  billing_frequency: string;
+  reserve_fund_balance: number;
+};
+
+type Invoice = {
+  id: string;
+  building_id: string;
+  property_id: string;
+  landlord_id: string;
+  period_start: string;
+  period_end: string;
+  due_date: string;
+  area_sqm: number;
+  opex_amount: number;
+  capex_amount: number;
+  total_amount: number;
+  status: "pending" | "submitted" | "paid" | "overdue" | "waived";
+  paid_at: string | null;
+  paid_via: string | null;
+  receipt_path: string | null;
+};
+
+export function ServiceChargesPanel() {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [buildingId, setBuildingId] = useState<string>("");
+  const quarters = listRecentQuarters(6);
+  const [period, setPeriod] = useState<string>(quarters[0].start);
+  const [generating, setGenerating] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const { data: buildings = [] } = useQuery<Building[]>({
+    queryKey: ["pm-buildings-finance"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("buildings")
+        .select("id, name, service_charge_rate_per_sqm, capex_contribution_per_sqm, billing_frequency, reserve_fund_balance")
+        .order("name");
+      if (error) throw error;
+      return (data ?? []).map((b) => ({
+        ...b,
+        service_charge_rate_per_sqm: Number(b.service_charge_rate_per_sqm),
+        capex_contribution_per_sqm: Number(b.capex_contribution_per_sqm),
+        reserve_fund_balance: Number(b.reserve_fund_balance),
+      })) as Building[];
+    },
+  });
+
+  const activeBuilding = buildings.find((b) => b.id === buildingId) ?? buildings[0] ?? null;
+  const activeId = activeBuilding?.id ?? "";
+
+  const { data: invoices = [], isLoading } = useQuery<Invoice[]>({
+    enabled: !!activeId,
+    queryKey: ["pm-sci", activeId, period],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("service_charge_invoices")
+        .select("id, building_id, property_id, landlord_id, period_start, period_end, due_date, area_sqm, opex_amount, capex_amount, total_amount, status, paid_at, paid_via, receipt_path")
+        .eq("building_id", activeId)
+        .eq("period_start", period)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []).map((r) => ({
+        ...r,
+        area_sqm: Number(r.area_sqm),
+        opex_amount: Number(r.opex_amount),
+        capex_amount: Number(r.capex_amount),
+        total_amount: Number(r.total_amount),
+      })) as Invoice[];
+    },
+  });
+
+  const totals = invoices.reduce(
+    (acc, i) => {
+      acc.billed += i.total_amount;
+      if (i.status === "paid") acc.collected += i.total_amount;
+      else acc.outstanding += i.total_amount;
+      return acc;
+    },
+    { billed: 0, collected: 0, outstanding: 0 },
+  );
+
+  async function generate() {
+    if (!activeId) return;
+    if (!activeBuilding || (activeBuilding.service_charge_rate_per_sqm === 0 && activeBuilding.capex_contribution_per_sqm === 0)) {
+      toast.error(t("finance.setRatesFirst"));
+      setSettingsOpen(true);
+      return;
+    }
+    setGenerating(true);
+    try {
+      const { data, error } = await supabase.rpc("pm_generate_service_charges", {
+        p_building_id: activeId,
+        p_period_start: period,
+      });
+      if (error) throw error;
+      const n = Number(data ?? 0);
+      toast.success(n > 0 ? t("finance.generatedN", { n }) : t("finance.noNewInvoices"));
+      await qc.invalidateQueries({ queryKey: ["pm-sci"] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setGenerating(false);
+    }
+  }
+
+  async function verify(inv: Invoice, approve: boolean) {
+    const { error } = await supabase.rpc("pm_verify_service_charge", {
+      p_invoice_id: inv.id,
+      p_approve: approve,
+      p_remarks: "",
+    });
+    if (error) return toast.error(error.message);
+    toast.success(approve ? t("finance.verified") : t("finance.rejected"));
+    await qc.invalidateQueries({ queryKey: ["pm-sci"] });
+    await qc.invalidateQueries({ queryKey: ["pm-buildings-finance"] });
+  }
+
+  async function viewReceipt(path: string | null) {
+    if (!path) return;
+    try {
+      const url = await getSignedUrl(path, 600);
+      window.open(url, "_blank");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Cannot open");
+    }
+  }
+
+  if (buildings.length === 0) {
+    return <Alert><AlertTitle>{t("finance.noBuildings")}</AlertTitle><AlertDescription>{t("finance.noBuildingsDesc")}</AlertDescription></Alert>;
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="space-y-1.5 min-w-[200px]">
+          <Label>{t("finance.building")}</Label>
+          <Select value={activeId} onValueChange={setBuildingId}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {buildings.map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1.5 min-w-[160px]">
+          <Label>{t("finance.period")}</Label>
+          <Select value={period} onValueChange={setPeriod}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {quarters.map((q) => <SelectItem key={q.start} value={q.start}>{q.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+        <Button onClick={() => void generate()} disabled={generating || !activeId}>
+          <Calculator className="mr-1.5 h-4 w-4" />
+          {generating ? t("common.saving") : t("finance.generateInvoices")}
+        </Button>
+        <Button variant="outline" onClick={() => setSettingsOpen(true)} disabled={!activeBuilding}>
+          <Settings2 className="mr-1.5 h-4 w-4" />
+          {t("finance.editRates")}
+        </Button>
+      </div>
+
+      {activeBuilding && (
+        <div className="grid gap-3 md:grid-cols-4">
+          <RateCard label={t("finance.opexRate")} value={`${formatBHD(activeBuilding.service_charge_rate_per_sqm)}/m²`} />
+          <RateCard label={t("finance.capexRate")} value={`${formatBHD(activeBuilding.capex_contribution_per_sqm)}/m²`} />
+          <RateCard label={t("finance.billed")} value={formatBHD(totals.billed)} />
+          <RateCard label={t("finance.outstanding")} value={formatBHD(totals.outstanding)} highlight={totals.outstanding > 0} />
+        </div>
+      )}
+
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Receipt className="h-4 w-4" />{t("finance.quarterlyInvoices")}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+          ) : invoices.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t("finance.noInvoicesYet")}</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("finance.unitArea")}</TableHead>
+                  <TableHead className="text-right">{t("finance.opexAmount")}</TableHead>
+                  <TableHead className="text-right">{t("finance.capexAmount")}</TableHead>
+                  <TableHead className="text-right">{t("finance.total")}</TableHead>
+                  <TableHead>{t("tenant.status")}</TableHead>
+                  <TableHead>{t("finance.due")}</TableHead>
+                  <TableHead className="text-right">{t("common.continue")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {invoices.map((inv) => (
+                  <TableRow key={inv.id}>
+                    <TableCell className="text-sm">{inv.area_sqm} m²</TableCell>
+                    <TableCell className="text-right">{formatBHD(inv.opex_amount)}</TableCell>
+                    <TableCell className="text-right">{formatBHD(inv.capex_amount)}</TableCell>
+                    <TableCell className="text-right font-medium">{formatBHD(inv.total_amount)}</TableCell>
+                    <TableCell><StatusBadge status={inv.status} /></TableCell>
+                    <TableCell className="text-xs">{inv.due_date}</TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex justify-end gap-1">
+                        {inv.receipt_path && (
+                          <Button size="icon" variant="ghost" onClick={() => void viewReceipt(inv.receipt_path)} aria-label="view"><Eye className="h-4 w-4" /></Button>
+                        )}
+                        {inv.status === "submitted" && (
+                          <>
+                            <Button size="icon" variant="ghost" onClick={() => void verify(inv, true)} aria-label="approve"><Check className="h-4 w-4 text-primary" /></Button>
+                            <Button size="icon" variant="ghost" onClick={() => void verify(inv, false)} aria-label="reject"><X className="h-4 w-4 text-destructive" /></Button>
+                          </>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      <p className="text-xs text-muted-foreground">
+        <AlertTriangle className="inline h-3 w-3 mr-1" />
+        {t("finance.areaRequiredHint")}
+      </p>
+
+      {activeBuilding && (
+        <BuildingRatesDialog
+          open={settingsOpen}
+          onOpenChange={setSettingsOpen}
+          building={activeBuilding}
+          onSaved={() => qc.invalidateQueries({ queryKey: ["pm-buildings-finance"] })}
+        />
+      )}
+    </div>
+  );
+}
+
+function RateCard({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
+  return (
+    <Card>
+      <CardHeader className="pb-1.5"><CardTitle className="text-xs font-normal text-muted-foreground">{label}</CardTitle></CardHeader>
+      <CardContent><p className={`text-lg font-semibold ${highlight ? "text-destructive" : ""}`}>{value}</p></CardContent>
+    </Card>
+  );
+}
+
+function StatusBadge({ status }: { status: Invoice["status"] }) {
+  const map: Record<Invoice["status"], "default" | "secondary" | "destructive" | "outline"> = {
+    pending: "outline", submitted: "default", paid: "secondary", overdue: "destructive", waived: "outline",
+  };
+  return <Badge variant={map[status]}>{status}</Badge>;
+}
+
+function BuildingRatesDialog({ open, onOpenChange, building, onSaved }: {
+  open: boolean; onOpenChange: (o: boolean) => void; building: Building; onSaved: () => void;
+}) {
+  const { t } = useTranslation();
+  const [opex, setOpex] = useState(String(building.service_charge_rate_per_sqm));
+  const [capex, setCapex] = useState(String(building.capex_contribution_per_sqm));
+  const [saving, setSaving] = useState(false);
+
+  async function save() {
+    setSaving(true);
+    const { error } = await supabase
+      .from("buildings")
+      .update({
+        service_charge_rate_per_sqm: Number(opex),
+        capex_contribution_per_sqm: Number(capex),
+      })
+      .eq("id", building.id);
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    toast.success(t("common.saved"));
+    onSaved();
+    onOpenChange(false);
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>{t("finance.editRates")} — {building.name}</DialogTitle>
+          <DialogDescription>{t("finance.editRatesDesc")}</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3">
+          <div className="space-y-1.5">
+            <Label>{t("finance.opexRateLabel")}</Label>
+            <Input type="number" step="0.001" min="0" value={opex} onChange={(e) => setOpex(e.target.value)} />
+            <p className="text-xs text-muted-foreground">{t("finance.opexRateHint")}</p>
+          </div>
+          <div className="space-y-1.5">
+            <Label>{t("finance.capexRateLabel")}</Label>
+            <Input type="number" step="0.001" min="0" value={capex} onChange={(e) => setCapex(e.target.value)} />
+            <p className="text-xs text-muted-foreground">{t("finance.capexRateHint")}</p>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={saving}>{t("common.cancel")}</Button>
+          <Button onClick={() => void save()} disabled={saving}>{saving ? t("common.saving") : t("common.save")}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export { quarterEnd };
