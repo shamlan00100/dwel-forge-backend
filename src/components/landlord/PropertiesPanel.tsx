@@ -46,7 +46,7 @@ export function PropertiesPanel() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("properties")
-        .select("id, unit_number, unit_key, building_id, is_leased, is_owner_occupied, is_vacant_and_seeking, status, buildings:building_id ( name, address )");
+        .select("id, unit_number, unit_key, building_id, is_leased, is_owner_occupied, is_vacant_and_seeking, status, area_sqm, buildings:building_id ( name, address )");
       if (error) throw error;
       return (data ?? []) as unknown as Property[];
     },
