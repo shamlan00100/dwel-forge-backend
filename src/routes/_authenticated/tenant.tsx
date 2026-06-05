@@ -9,6 +9,7 @@ import { RentTab } from "@/components/tenant/RentTab";
 import { AmenitiesTab } from "@/components/tenant/AmenitiesTab";
 import { LifestyleTab } from "@/components/tenant/LifestyleTab";
 import { MaintenanceTab } from "@/components/tenant/MaintenanceTab";
+import { StatementOfAccount } from "@/components/finance/StatementOfAccount";
 import { LinkInviteCard } from "@/components/LinkInviteCard";
 
 export const Route = createFileRoute("/_authenticated/tenant")({
