@@ -14,7 +14,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { formatBHD } from "@/lib/currency";
 import { uploadToVault, getSignedUrl } from "@/lib/storage";
 import { toast } from "sonner";
-import { Building2, Upload, Eye, AlertCircle } from "lucide-react";
+import { Building2, Upload, Eye, AlertCircle, FileText } from "lucide-react";
+import { openInvoicePdf } from "@/lib/invoice-pdf";
 
 type Invoice = {
   id: string;
