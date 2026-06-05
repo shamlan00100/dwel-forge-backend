@@ -41,22 +41,27 @@ export function PayRentModal({ open, onOpenChange, invoice, onUploaded }: Props)
 
   if (!invoice) return null;
   const iban = invoice.landlord_iban;
-  const payload = buildFawriQrPayload({
-    iban,
-    amountBHD: Number(invoice.amount),
-    ref: invoice.reference_code,
-    payeeName: invoice.landlord_name ?? undefined,
-  });
+  const hasIban = !!iban;
+  const payload = hasIban
+    ? buildFawriQrPayload({
+        iban,
+        amountBHD: Number(invoice.amount),
+        ref: invoice.reference_code,
+        payeeName: invoice.landlord_name ?? undefined,
+      })
+    : "";
 
-  async function handleSubmit() {
-    if (!file) {
+  async function submitReceipt(opts: { simulated: boolean }) {
+    if (!invoice) return;
+    if (!opts.simulated && !file) {
       toast.error(t("tenant.uploadReceipt"));
       return;
     }
-    if (!invoice) return;
     setBusy(true);
     try {
-      const path = await uploadToVault("receipts", file);
+      const path = opts.simulated
+        ? `simulated/${invoice.id}-${Date.now()}.txt`
+        : await uploadToVault("receipts", file!);
       const { error } = await supabase.from("receipt_uploads").insert({
         invoice_id: invoice.id,
         screenshot_url: path,
@@ -64,7 +69,7 @@ export function PayRentModal({ open, onOpenChange, invoice, onUploaded }: Props)
         uploaded_by: (await supabase.auth.getUser()).data.user!.id,
       });
       if (error) throw error;
-      toast.success("Receipt submitted for verification");
+      toast.success(opts.simulated ? "Payment confirmation sent — awaiting landlord review" : "Receipt submitted for verification");
       onOpenChange(false);
       setFile(null);
       setReference("");
@@ -90,20 +95,31 @@ export function PayRentModal({ open, onOpenChange, invoice, onUploaded }: Props)
         </DialogHeader>
 
         <div className="grid gap-4">
-          <div className="flex justify-center rounded-lg border bg-white p-4">
-            <QRCodeSVG value={payload} size={180} includeMargin />
-          </div>
+          {hasIban ? (
+            <div className="flex justify-center rounded-lg border bg-white p-4">
+              <QRCodeSVG value={payload} size={180} includeMargin />
+            </div>
+          ) : (
+            <Alert>
+              <AlertTitle>Payment gateway not connected</AlertTitle>
+              <AlertDescription>
+                Your landlord hasn't added an IBAN yet. You can still confirm payment below — the landlord will be notified to review and approve it.
+              </AlertDescription>
+            </Alert>
+          )}
 
           <div className="space-y-2 text-sm">
-            <div className="flex items-center justify-between gap-2">
-              <Label className="text-muted-foreground">{t("tenant.iban")}</Label>
-              <div className="flex items-center gap-1 font-mono text-xs">
-                <span>{formatIBAN(iban)}</span>
-                <Button size="icon" variant="ghost" onClick={() => copy(iban)} aria-label="copy iban">
-                  <Copy className="h-3 w-3" />
-                </Button>
+            {hasIban && (
+              <div className="flex items-center justify-between gap-2">
+                <Label className="text-muted-foreground">{t("tenant.iban")}</Label>
+                <div className="flex items-center gap-1 font-mono text-xs">
+                  <span>{formatIBAN(iban)}</span>
+                  <Button size="icon" variant="ghost" onClick={() => copy(iban)} aria-label="copy iban">
+                    <Copy className="h-3 w-3" />
+                  </Button>
+                </div>
               </div>
-            </div>
+            )}
             <div className="flex items-center justify-between">
               <Label className="text-muted-foreground">{t("tenant.amount")}</Label>
               <span className="font-semibold">{formatBHD(invoice.amount)}</span>
@@ -119,10 +135,12 @@ export function PayRentModal({ open, onOpenChange, invoice, onUploaded }: Props)
             </div>
           </div>
 
-          <Alert>
-            <AlertTitle>{t("tenant.zeroFee")}</AlertTitle>
-            <AlertDescription>{t("tenant.zeroFeeBody")}</AlertDescription>
-          </Alert>
+          {hasIban && (
+            <Alert>
+              <AlertTitle>{t("tenant.zeroFee")}</AlertTitle>
+              <AlertDescription>{t("tenant.zeroFeeBody")}</AlertDescription>
+            </Alert>
+          )}
 
           <div className="space-y-2">
             <Label htmlFor="ref">{t("tenant.bankRef")}</Label>
@@ -130,16 +148,19 @@ export function PayRentModal({ open, onOpenChange, invoice, onUploaded }: Props)
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="file">{t("tenant.uploadReceipt")}</Label>
+            <Label htmlFor="file">{t("tenant.uploadReceipt")} <span className="text-muted-foreground">(optional)</span></Label>
             <Input id="file" type="file" accept="image/*,application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
           </div>
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="flex-col gap-2 sm:flex-row">
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>
             {t("common.cancel")}
           </Button>
-          <Button onClick={handleSubmit} disabled={busy || !file}>
+          <Button variant="secondary" onClick={() => void submitReceipt({ simulated: true })} disabled={busy}>
+            Confirm payment (simulated)
+          </Button>
+          <Button onClick={() => void submitReceipt({ simulated: false })} disabled={busy || !file}>
             <Upload className="mr-2 h-4 w-4" />
             {busy ? t("common.loading") : t("tenant.submitReceipt")}
           </Button>

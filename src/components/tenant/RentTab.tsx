@@ -144,7 +144,7 @@ export function RentTab() {
                       {inv.status === "paid" ? (
                         <span className="text-xs text-muted-foreground">—</span>
                       ) : inv.type === "rent" ? (
-                        <Button size="sm" disabled={!inv.landlord_iban} onClick={() => setActive(inv)}>
+                        <Button size="sm" onClick={() => setActive(inv)}>
                           {t("tenant.payRent")}
                         </Button>
                       ) : (
