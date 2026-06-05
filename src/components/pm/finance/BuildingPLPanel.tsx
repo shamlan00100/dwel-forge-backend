@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { formatBHD } from "@/lib/currency";
-import { currentQuarter, quarterStart, quarterEnd, quarterLabel, type Quarter } from "@/lib/finance";
+import { currentQuarter } from "@/lib/finance";
 import { Download, TrendingUp, TrendingDown, Vault } from "lucide-react";
 
 type Building = { id: string; name: string; reserve_fund_balance: number };
