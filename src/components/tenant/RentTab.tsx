@@ -10,8 +10,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { formatBHD } from "@/lib/currency";
 import { PayRentModal } from "./PayRentModal";
-import { CreditCard, BellOff } from "lucide-react";
+import { CreditCard, BellOff, FileText } from "lucide-react";
 import { toast } from "sonner";
+import { openInvoicePdf } from "@/lib/invoice-pdf";
 
 type Invoice = {
   id: string;
@@ -142,7 +143,19 @@ export function RentTab() {
                     <TableCell><Badge variant={statusVariant[inv.status]}>{inv.status}</Badge></TableCell>
                     <TableCell className="text-right">
                       {inv.status === "paid" ? (
-                        <span className="text-xs text-muted-foreground">—</span>
+                        <Button size="sm" variant="ghost" onClick={() => openInvoicePdf({
+                          invoiceRef: inv.reference_code,
+                          issuedOn: inv.due_date,
+                          dueDate: inv.due_date,
+                          type: inv.type.replace(/_/g, " "),
+                          amount: inv.amount,
+                          vatAmount: inv.vat_amount,
+                          landlordIban: inv.landlord_iban,
+                          paidOn: new Date().toISOString().slice(0, 10),
+                          paymentRef: inv.reference_code,
+                        })}>
+                          <FileText className="mr-2 h-3 w-3" /> Invoice
+                        </Button>
                       ) : inv.type === "rent" ? (
                         <Button size="sm" onClick={() => setActive(inv)}>
                           {t("tenant.payRent")}
