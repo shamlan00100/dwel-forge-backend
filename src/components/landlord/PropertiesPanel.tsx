@@ -137,6 +137,7 @@ export function PropertiesPanel() {
             </CardHeader>
             <CardContent className="space-y-3">
               <Badge variant={variant}>{label}</Badge>
+              <AreaEditor property={p} onSaved={() => qc.invalidateQueries({ queryKey: ["landlord-properties"] })} />
               <div>
                 <p className="mb-1.5 text-[10px] uppercase tracking-wide text-muted-foreground">
                   {t("landlord.unitMode")}
