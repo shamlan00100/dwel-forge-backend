@@ -190,8 +190,8 @@ export function ServiceChargesPanel() {
 
       {activeBuilding && (
         <div className="grid gap-3 md:grid-cols-4">
-          <RateCard label={t("finance.opexRate")} value={`${formatBHD(activeBuilding.service_charge_rate_per_sqm)}/m²`} />
-          <RateCard label={t("finance.capexRate")} value={`${formatBHD(activeBuilding.capex_contribution_per_sqm)}/m²`} />
+          <RateCard label={t("finance.rateLabel")} value={`${formatBHD(activeBuilding.service_charge_rate_per_sqm)}/m²`} />
+          <RateCard label={t("finance.capexShare")} value={`${activeBuilding.capex_contribution_percent}%`} />
           <RateCard label={t("finance.billed")} value={formatBHD(totals.billed)} />
           <RateCard label={t("finance.outstanding")} value={formatBHD(totals.outstanding)} highlight={totals.outstanding > 0} />
         </div>
