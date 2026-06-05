@@ -109,7 +109,7 @@ export function ServiceChargesPanel() {
 
   async function generate() {
     if (!activeId) return;
-    if (!activeBuilding || (activeBuilding.service_charge_rate_per_sqm === 0 && activeBuilding.capex_contribution_per_sqm === 0)) {
+    if (!activeBuilding || activeBuilding.service_charge_rate_per_sqm === 0) {
       toast.error(t("finance.setRatesFirst"));
       setSettingsOpen(true);
       return;
