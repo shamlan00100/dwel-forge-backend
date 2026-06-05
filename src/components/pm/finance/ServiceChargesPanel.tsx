@@ -12,7 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { formatBHD } from "@/lib/currency";
-import { listRecentQuarters, quarterEnd } from "@/lib/finance";
+import { listRecentQuarters } from "@/lib/finance";
 import { getSignedUrl } from "@/lib/storage";
 import { toast } from "sonner";
 import { Calculator, Eye, Check, X, AlertTriangle, Settings2, Receipt } from "lucide-react";
