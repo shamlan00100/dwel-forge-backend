@@ -332,5 +332,3 @@ function BuildingRatesDialog({ open, onOpenChange, building, onSaved }: {
     </Dialog>
   );
 }
-
-export { quarterEnd };
