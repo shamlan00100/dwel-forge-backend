@@ -1,0 +1,360 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth-context";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { formatBHD } from "@/lib/currency";
+import { uploadToVault, getSignedUrl } from "@/lib/storage";
+import { toast } from "sonner";
+import { Plus, ChevronDown, FileText, Building2 } from "lucide-react";
+
+type Building = { id: string; name: string };
+type Project = {
+  id: string;
+  building_id: string;
+  title: string;
+  description: string | null;
+  estimated_cost: number;
+  actual_cost: number | null;
+  status: string;
+  contractor_name: string | null;
+  start_date: string | null;
+  end_date: string | null;
+};
+type Payment = {
+  id: string;
+  capex_project_id: string;
+  amount: number;
+  paid_on: string;
+  vendor_name: string;
+  invoice_no: string | null;
+  invoice_path: string | null;
+  notes: string | null;
+  funded_from: string;
+};
+
+export function CapexPanel() {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const [newProjOpen, setNewProjOpen] = useState(false);
+  const [payFor, setPayFor] = useState<Project | null>(null);
+
+  const { data: buildings = [] } = useQuery<Building[]>({
+    queryKey: ["pm-buildings-list"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("buildings").select("id, name").order("name");
+      if (error) throw error;
+      return (data ?? []) as Building[];
+    },
+  });
+
+  const { data: projects = [] } = useQuery<Project[]>({
+    queryKey: ["pm-capex"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("capex_projects")
+        .select("id, building_id, title, description, estimated_cost, actual_cost, status, contractor_name, start_date, end_date")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []).map((r) => ({
+        ...r,
+        estimated_cost: Number(r.estimated_cost),
+        actual_cost: r.actual_cost == null ? null : Number(r.actual_cost),
+      })) as Project[];
+    },
+  });
+
+  const { data: payments = [] } = useQuery<Payment[]>({
+    queryKey: ["pm-capex-payments"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("capex_payments")
+        .select("id, capex_project_id, amount, paid_on, vendor_name, invoice_no, invoice_path, notes, funded_from")
+        .order("paid_on", { ascending: false });
+      if (error) throw error;
+      return (data ?? []).map((r) => ({ ...r, amount: Number(r.amount) })) as Payment[];
+    },
+  });
+
+  const buildingName = (id: string) => buildings.find((b) => b.id === id)?.name ?? "—";
+  const projectPayments = (id: string) => payments.filter((p) => p.capex_project_id === id);
+  const projectSpent = (id: string) => projectPayments(id).reduce((s, p) => s + p.amount, 0);
+
+  async function viewInvoice(path: string | null) {
+    if (!path) return;
+    try {
+      const url = await getSignedUrl(path, 600);
+      window.open(url, "_blank");
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Cannot open"); }
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-end">
+        <Dialog open={newProjOpen} onOpenChange={setNewProjOpen}>
+          <DialogTrigger asChild>
+            <Button><Plus className="mr-1.5 h-4 w-4" />{t("finance.newCapexProject")}</Button>
+          </DialogTrigger>
+          <NewProjectDialog
+            buildings={buildings}
+            userId={user?.id ?? ""}
+            onClose={() => setNewProjOpen(false)}
+            onSaved={() => { qc.invalidateQueries({ queryKey: ["pm-capex"] }); setNewProjOpen(false); }}
+          />
+        </Dialog>
+      </div>
+
+      {projects.length === 0 ? (
+        <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">{t("finance.noCapex")}</CardContent></Card>
+      ) : (
+        <div className="space-y-3">
+          {projects.map((p) => {
+            const spent = projectSpent(p.id);
+            const pct = p.estimated_cost > 0 ? Math.min(100, Math.round((spent / p.estimated_cost) * 100)) : 0;
+            return (
+              <Card key={p.id}>
+                <CardHeader className="pb-2">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <CardTitle className="flex items-center gap-2 text-base">
+                        <Building2 className="h-4 w-4" />{p.title}
+                      </CardTitle>
+                      <p className="mt-1 text-xs text-muted-foreground">{buildingName(p.building_id)} {p.contractor_name && `· ${p.contractor_name}`}</p>
+                    </div>
+                    <Badge variant={p.status === "completed" ? "secondary" : p.status === "in_progress" ? "default" : "outline"}>{p.status}</Badge>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="grid grid-cols-3 gap-3 text-sm">
+                    <div><p className="text-xs text-muted-foreground">{t("finance.estimated")}</p><p className="font-medium">{formatBHD(p.estimated_cost)}</p></div>
+                    <div><p className="text-xs text-muted-foreground">{t("finance.spent")}</p><p className="font-medium">{formatBHD(spent)}</p></div>
+                    <div><p className="text-xs text-muted-foreground">{t("finance.remaining")}</p><p className="font-medium">{formatBHD(Math.max(0, p.estimated_cost - spent))}</p></div>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                    <div className={`h-full ${pct > 100 ? "bg-destructive" : "bg-primary"}`} style={{ width: `${pct}%` }} />
+                  </div>
+                  <Collapsible>
+                    <div className="flex items-center justify-between">
+                      <CollapsibleTrigger asChild>
+                        <Button variant="ghost" size="sm"><ChevronDown className="mr-1.5 h-3.5 w-3.5" />{t("finance.payments")} ({projectPayments(p.id).length})</Button>
+                      </CollapsibleTrigger>
+                      <Button size="sm" variant="outline" onClick={() => setPayFor(p)}>
+                        <Plus className="mr-1 h-3 w-3" />{t("finance.recordPayment")}
+                      </Button>
+                    </div>
+                    <CollapsibleContent>
+                      {projectPayments(p.id).length === 0 ? (
+                        <p className="py-2 text-center text-xs text-muted-foreground">{t("finance.noPayments")}</p>
+                      ) : (
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>{t("finance.date")}</TableHead>
+                              <TableHead>{t("finance.vendor")}</TableHead>
+                              <TableHead>{t("finance.fundedFrom")}</TableHead>
+                              <TableHead className="text-right">{t("finance.amount")}</TableHead>
+                              <TableHead></TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {projectPayments(p.id).map((pmt) => (
+                              <TableRow key={pmt.id}>
+                                <TableCell className="text-xs">{pmt.paid_on}</TableCell>
+                                <TableCell>{pmt.vendor_name}</TableCell>
+                                <TableCell className="text-xs capitalize">{pmt.funded_from}</TableCell>
+                                <TableCell className="text-right">{formatBHD(pmt.amount)}</TableCell>
+                                <TableCell>
+                                  {pmt.invoice_path && (
+                                    <Button size="icon" variant="ghost" onClick={() => void viewInvoice(pmt.invoice_path)} aria-label="invoice"><FileText className="h-4 w-4" /></Button>
+                                  )}
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      )}
+                    </CollapsibleContent>
+                  </Collapsible>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      {payFor && (
+        <RecordPaymentDialog
+          project={payFor}
+          userId={user?.id ?? ""}
+          onClose={() => setPayFor(null)}
+          onSaved={() => {
+            qc.invalidateQueries({ queryKey: ["pm-capex-payments"] });
+            qc.invalidateQueries({ queryKey: ["pm-buildings-finance"] });
+            setPayFor(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function NewProjectDialog({ buildings, userId, onClose, onSaved }: {
+  buildings: Building[]; userId: string; onClose: () => void; onSaved: () => void;
+}) {
+  const { t } = useTranslation();
+  const [buildingId, setBuildingId] = useState(buildings[0]?.id ?? "");
+  const [title, setTitle] = useState("");
+  const [estimated, setEstimated] = useState("");
+  const [contractor, setContractor] = useState("");
+  const [description, setDescription] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  async function save() {
+    if (!buildingId || !title || !estimated) {
+      toast.error(t("finance.missingFields"));
+      return;
+    }
+    setSaving(true);
+    const { error } = await supabase.from("capex_projects").insert({
+      building_id: buildingId,
+      title,
+      description: description || null,
+      contractor_name: contractor || null,
+      estimated_cost: Number(estimated),
+      status: "approved",
+      created_by: userId,
+    });
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    toast.success(t("common.saved"));
+    onSaved();
+  }
+
+  return (
+    <DialogContent className="max-w-md">
+      <DialogHeader><DialogTitle>{t("finance.newCapexProject")}</DialogTitle></DialogHeader>
+      <div className="space-y-3">
+        <div className="space-y-1.5">
+          <Label>{t("finance.building")}</Label>
+          <Select value={buildingId} onValueChange={setBuildingId}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>{buildings.map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1.5">
+          <Label>{t("finance.title")}</Label>
+          <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Elevator modernization" />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <Label>{t("finance.estimated")} (BHD)</Label>
+            <Input type="number" step="0.001" min="0" value={estimated} onChange={(e) => setEstimated(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label>{t("finance.contractor")}</Label>
+            <Input value={contractor} onChange={(e) => setContractor(e.target.value)} />
+          </div>
+        </div>
+        <div className="space-y-1.5">
+          <Label>{t("finance.description")}</Label>
+          <Textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
+        </div>
+      </div>
+      <DialogFooter>
+        <Button variant="ghost" onClick={onClose} disabled={saving}>{t("common.cancel")}</Button>
+        <Button onClick={() => void save()} disabled={saving}>{saving ? t("common.saving") : t("common.save")}</Button>
+      </DialogFooter>
+    </DialogContent>
+  );
+}
+
+function RecordPaymentDialog({ project, userId, onClose, onSaved }: {
+  project: Project; userId: string; onClose: () => void; onSaved: () => void;
+}) {
+  const { t } = useTranslation();
+  const [amount, setAmount] = useState("");
+  const [vendor, setVendor] = useState(project.contractor_name ?? "");
+  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [invoiceNo, setInvoiceNo] = useState("");
+  const [notes, setNotes] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [fundedFrom, setFundedFrom] = useState<"reserve" | "operating" | "special_assessment">("reserve");
+  const [saving, setSaving] = useState(false);
+
+  async function save() {
+    if (!amount || !vendor) {
+      toast.error(t("finance.missingFields"));
+      return;
+    }
+    setSaving(true);
+    try {
+      let invoicePath: string | null = null;
+      if (file) invoicePath = await uploadToVault("documents", file);
+      const { error } = await supabase.from("capex_payments").insert({
+        capex_project_id: project.id,
+        amount: Number(amount),
+        paid_on: date,
+        vendor_name: vendor,
+        invoice_no: invoiceNo || null,
+        invoice_path: invoicePath,
+        notes: notes || null,
+        funded_from: fundedFrom,
+        created_by: userId,
+      });
+      if (error) throw error;
+      toast.success(t("common.saved"));
+      onSaved();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader><DialogTitle>{t("finance.recordPayment")} — {project.title}</DialogTitle></DialogHeader>
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5"><Label>{t("finance.amount")} (BHD)</Label><Input type="number" step="0.001" value={amount} onChange={(e) => setAmount(e.target.value)} /></div>
+            <div className="space-y-1.5"><Label>{t("finance.date")}</Label><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
+          </div>
+          <div className="space-y-1.5"><Label>{t("finance.vendor")}</Label><Input value={vendor} onChange={(e) => setVendor(e.target.value)} /></div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5"><Label>{t("finance.invoiceNo")}</Label><Input value={invoiceNo} onChange={(e) => setInvoiceNo(e.target.value)} /></div>
+            <div className="space-y-1.5">
+              <Label>{t("finance.fundedFrom")}</Label>
+              <Select value={fundedFrom} onValueChange={(v) => setFundedFrom(v as typeof fundedFrom)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="reserve">{t("finance.reserveFund")}</SelectItem>
+                  <SelectItem value="operating">{t("finance.operating")}</SelectItem>
+                  <SelectItem value="special_assessment">{t("finance.specialAssessment")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="space-y-1.5"><Label>{t("finance.invoiceFile")}</Label><Input type="file" accept="application/pdf,image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></div>
+          <div className="space-y-1.5"><Label>{t("finance.notes")}</Label><Textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
+          {fundedFrom === "reserve" && <p className="text-xs text-muted-foreground">{t("finance.reserveDebitHint")}</p>}
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose} disabled={saving}>{t("common.cancel")}</Button>
+          <Button onClick={() => void save()} disabled={saving}>{saving ? t("common.saving") : t("common.save")}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
