@@ -102,6 +102,8 @@ function LandlordHome() {
           <TabsList className="flex-wrap">
             <TabsTrigger value="properties">{t("nav.properties")}</TabsTrigger>
             {showInvestor && <TabsTrigger value="rent">{t("landlord.verificationQueue")}</TabsTrigger>}
+            <TabsTrigger value="service-charges">{t("finance.tabServiceCharges")}</TabsTrigger>
+            <TabsTrigger value="soa">{t("finance.tabSoa")}</TabsTrigger>
             {showInvestor && <TabsTrigger value="yield">{t("nav.investor")}</TabsTrigger>}
             <TabsTrigger value="hoa">{t("nav.hoa")}</TabsTrigger>
             <TabsTrigger value="amenities">{t("nav.amenities")}</TabsTrigger>
@@ -109,6 +111,8 @@ function LandlordHome() {
           </TabsList>
           <TabsContent value="properties"><PropertiesPanel /></TabsContent>
           {showInvestor && <TabsContent value="rent"><ReceiptApprovalTab /></TabsContent>}
+          <TabsContent value="service-charges"><ServiceChargesCard /></TabsContent>
+          <TabsContent value="soa"><StatementOfAccount variant="landlord" /></TabsContent>
           {showInvestor && <TabsContent value="yield"><YieldTab /></TabsContent>}
           <TabsContent value="hoa"><HoaAgmTab /></TabsContent>
           <TabsContent value="amenities"><AmenitiesTab /></TabsContent>
