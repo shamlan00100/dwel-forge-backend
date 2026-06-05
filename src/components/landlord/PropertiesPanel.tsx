@@ -20,6 +20,7 @@ type Property = {
   is_owner_occupied: boolean;
   is_vacant_and_seeking: boolean;
   status: "vacant" | "occupied" | "maintenance";
+  area_sqm: number | null;
   buildings: { name: string; address: string } | null;
 };
 
