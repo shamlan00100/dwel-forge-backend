@@ -10,8 +10,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { formatBHD } from "@/lib/currency";
 import { PayRentModal } from "./PayRentModal";
-import { CreditCard, BellOff } from "lucide-react";
+import { CreditCard, BellOff, FileText } from "lucide-react";
 import { toast } from "sonner";
+import { openInvoicePdf } from "@/lib/invoice-pdf";
 
 type Invoice = {
   id: string;
