@@ -247,3 +247,52 @@ export function PropertiesPanel() {
     </div>
   );
 }
+
+function AreaEditor({ property, onSaved }: { property: Property; onSaved: () => void }) {
+  const { t } = useTranslation();
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(property.area_sqm != null ? String(property.area_sqm) : "");
+  const [saving, setSaving] = useState(false);
+
+  async function save() {
+    setSaving(true);
+    const { error } = await supabase
+      .from("properties")
+      .update({ area_sqm: value ? Number(value) : null })
+      .eq("id", property.id);
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    setEditing(false);
+    toast.success(t("common.saved"));
+    onSaved();
+  }
+
+  if (!editing) {
+    return (
+      <button
+        type="button"
+        onClick={() => setEditing(true)}
+        className="flex w-full items-center justify-between rounded-md border bg-muted/30 px-3 py-1.5 text-xs hover:bg-muted/60"
+      >
+        <span className="flex items-center gap-1.5 text-muted-foreground"><Ruler className="h-3 w-3" />{t("finance.unitArea")}</span>
+        <span className="font-medium">{property.area_sqm != null ? `${property.area_sqm} m²` : t("finance.notSet")}</span>
+      </button>
+    );
+  }
+  return (
+    <div className="flex items-center gap-2">
+      <Input
+        type="number"
+        step="0.01"
+        min="0"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        placeholder="m²"
+        className="h-8 text-sm"
+      />
+      <Button size="sm" onClick={() => void save()} disabled={saving}>{saving ? "…" : t("common.save")}</Button>
+      <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>{t("common.cancel")}</Button>
+    </div>
+  );
+}
+
