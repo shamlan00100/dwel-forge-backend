@@ -23,6 +23,7 @@ function PMHome() {
       <Tabs defaultValue="directory" className="w-full">
         <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
           <TabsTrigger value="directory">{t("pm.tabDirectory")}</TabsTrigger>
+          <TabsTrigger value="finance">{t("finance.tab")}</TabsTrigger>
           <TabsTrigger value="amenities">{t("pm.tabAmenities")}</TabsTrigger>
           <TabsTrigger value="maintenance">{t("pm.tabMaintenance")}</TabsTrigger>
           <TabsTrigger value="hoa">{t("pm.tabHoa")}</TabsTrigger>
@@ -30,6 +31,7 @@ function PMHome() {
           <TabsTrigger value="rera">{t("pm.tabRera")}</TabsTrigger>
         </TabsList>
         <TabsContent value="directory" className="mt-4"><BuildingsDirectoryTab /></TabsContent>
+        <TabsContent value="finance" className="mt-4"><PmFinanceTab /></TabsContent>
         <TabsContent value="amenities" className="mt-4"><AmenitiesAdminTab /></TabsContent>
         <TabsContent value="maintenance" className="mt-4"><MaintenanceDispatcherTab /></TabsContent>
         <TabsContent value="hoa" className="mt-4"><HoaGovernanceTab /></TabsContent>
