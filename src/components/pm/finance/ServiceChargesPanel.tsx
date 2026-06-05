@@ -21,7 +21,7 @@ type Building = {
   id: string;
   name: string;
   service_charge_rate_per_sqm: number;
-  capex_contribution_per_sqm: number;
+  capex_contribution_percent: number;
   billing_frequency: string;
   reserve_fund_balance: number;
 };
@@ -58,15 +58,18 @@ export function ServiceChargesPanel() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("buildings")
-        .select("id, name, service_charge_rate_per_sqm, capex_contribution_per_sqm, billing_frequency, reserve_fund_balance")
+        .select("id, name, service_charge_rate_per_sqm, capex_contribution_percent, billing_frequency, reserve_fund_balance")
         .order("name");
       if (error) throw error;
-      return (data ?? []).map((b) => ({
-        ...b,
-        service_charge_rate_per_sqm: Number(b.service_charge_rate_per_sqm),
-        capex_contribution_per_sqm: Number(b.capex_contribution_per_sqm),
-        reserve_fund_balance: Number(b.reserve_fund_balance),
-      })) as Building[];
+      return (data ?? []).map((b) => {
+        const row = b as typeof b & { capex_contribution_percent: number | null };
+        return {
+          ...b,
+          service_charge_rate_per_sqm: Number(row.service_charge_rate_per_sqm),
+          capex_contribution_percent: Number(row.capex_contribution_percent ?? 0),
+          reserve_fund_balance: Number(row.reserve_fund_balance),
+        };
+      }) as Building[];
     },
   });
 
@@ -106,7 +109,7 @@ export function ServiceChargesPanel() {
 
   async function generate() {
     if (!activeId) return;
-    if (!activeBuilding || (activeBuilding.service_charge_rate_per_sqm === 0 && activeBuilding.capex_contribution_per_sqm === 0)) {
+    if (!activeBuilding || activeBuilding.service_charge_rate_per_sqm === 0) {
       toast.error(t("finance.setRatesFirst"));
       setSettingsOpen(true);
       return;
@@ -187,8 +190,8 @@ export function ServiceChargesPanel() {
 
       {activeBuilding && (
         <div className="grid gap-3 md:grid-cols-4">
-          <RateCard label={t("finance.opexRate")} value={`${formatBHD(activeBuilding.service_charge_rate_per_sqm)}/m²`} />
-          <RateCard label={t("finance.capexRate")} value={`${formatBHD(activeBuilding.capex_contribution_per_sqm)}/m²`} />
+          <RateCard label={t("finance.rateLabel")} value={`${formatBHD(activeBuilding.service_charge_rate_per_sqm)}/m²`} />
+          <RateCard label={t("finance.capexShare")} value={`${activeBuilding.capex_contribution_percent}%`} />
           <RateCard label={t("finance.billed")} value={formatBHD(totals.billed)} />
           <RateCard label={t("finance.outstanding")} value={formatBHD(totals.outstanding)} highlight={totals.outstanding > 0} />
         </div>
@@ -285,18 +288,23 @@ function BuildingRatesDialog({ open, onOpenChange, building, onSaved }: {
   open: boolean; onOpenChange: (o: boolean) => void; building: Building; onSaved: () => void;
 }) {
   const { t } = useTranslation();
-  const [opex, setOpex] = useState(String(building.service_charge_rate_per_sqm));
-  const [capex, setCapex] = useState(String(building.capex_contribution_per_sqm));
+  const [rate, setRate] = useState(String(building.service_charge_rate_per_sqm));
+  const [capexPct, setCapexPct] = useState(String(building.capex_contribution_percent));
   const [saving, setSaving] = useState(false);
+
+  const rateNum = Number(rate) || 0;
+  const pctNum = Math.min(100, Math.max(0, Number(capexPct) || 0));
+  const capexPortion = (rateNum * pctNum) / 100;
+  const opexPortion = rateNum - capexPortion;
 
   async function save() {
     setSaving(true);
     const { error } = await supabase
       .from("buildings")
       .update({
-        service_charge_rate_per_sqm: Number(opex),
-        capex_contribution_per_sqm: Number(capex),
-      })
+        service_charge_rate_per_sqm: rateNum,
+        capex_contribution_percent: pctNum,
+      } as never)
       .eq("id", building.id);
     setSaving(false);
     if (error) return toast.error(error.message);
@@ -314,14 +322,18 @@ function BuildingRatesDialog({ open, onOpenChange, building, onSaved }: {
         </DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1.5">
-            <Label>{t("finance.opexRateLabel")}</Label>
-            <Input type="number" step="0.001" min="0" value={opex} onChange={(e) => setOpex(e.target.value)} />
-            <p className="text-xs text-muted-foreground">{t("finance.opexRateHint")}</p>
+            <Label>{t("finance.rateLabel")} (BHD/m²/month)</Label>
+            <Input type="number" step="0.001" min="0" value={rate} onChange={(e) => setRate(e.target.value)} />
+            <p className="text-xs text-muted-foreground">{t("finance.rateHint")}</p>
           </div>
           <div className="space-y-1.5">
-            <Label>{t("finance.capexRateLabel")}</Label>
-            <Input type="number" step="0.001" min="0" value={capex} onChange={(e) => setCapex(e.target.value)} />
-            <p className="text-xs text-muted-foreground">{t("finance.capexRateHint")}</p>
+            <Label>{t("finance.capexShare")} (%)</Label>
+            <Input type="number" step="0.01" min="0" max="100" value={capexPct} onChange={(e) => setCapexPct(e.target.value)} />
+            <p className="text-xs text-muted-foreground">{t("finance.capexShareHint")}</p>
+          </div>
+          <div className="rounded-md bg-muted p-3 text-xs space-y-1">
+            <div className="flex justify-between"><span className="text-muted-foreground">Opex portion</span><span>{formatBHD(opexPortion)}/m²</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Capex portion</span><span>{formatBHD(capexPortion)}/m²</span></div>
           </div>
         </div>
         <DialogFooter>
