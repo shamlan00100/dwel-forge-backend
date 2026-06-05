@@ -1,0 +1,187 @@
+import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { formatBHD } from "@/lib/currency";
+import { currentQuarter } from "@/lib/finance";
+import { Download, TrendingUp, TrendingDown, Vault } from "lucide-react";
+
+type Building = { id: string; name: string; reserve_fund_balance: number };
+type Sci = { building_id: string; total_amount: number; status: string; period_start: string };
+type Opex = { building_id: string; amount: number; expense_date: string };
+type CapexPay = { capex_project_id: string; amount: number; paid_on: string };
+type CapexProj = { id: string; building_id: string };
+
+export function BuildingPLPanel() {
+  const { t } = useTranslation();
+  const q = currentQuarter();
+
+  const { data: buildings = [] } = useQuery<Building[]>({
+    queryKey: ["pm-buildings-finance"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("buildings")
+        .select("id, name, reserve_fund_balance")
+        .order("name");
+      if (error) throw error;
+      return (data ?? []).map((b) => ({ ...b, reserve_fund_balance: Number(b.reserve_fund_balance) })) as Building[];
+    },
+  });
+
+  const { data: sci = [] } = useQuery<Sci[]>({
+    queryKey: ["pm-pl-sci", q.start],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("service_charge_invoices")
+        .select("building_id, total_amount, status, period_start")
+        .eq("period_start", q.start);
+      if (error) throw error;
+      return (data ?? []).map((r) => ({ ...r, total_amount: Number(r.total_amount) })) as Sci[];
+    },
+  });
+
+  const { data: opex = [] } = useQuery<Opex[]>({
+    queryKey: ["pm-pl-opex", q.start, q.end],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("operating_expenses")
+        .select("building_id, amount, expense_date")
+        .gte("expense_date", q.start)
+        .lte("expense_date", q.end);
+      if (error) throw error;
+      return (data ?? []).map((r) => ({ ...r, amount: Number(r.amount) })) as Opex[];
+    },
+  });
+
+  const { data: capexProjects = [] } = useQuery<CapexProj[]>({
+    queryKey: ["pm-pl-capex-projects"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("capex_projects").select("id, building_id");
+      if (error) throw error;
+      return (data ?? []) as CapexProj[];
+    },
+  });
+
+  const { data: capexPayments = [] } = useQuery<CapexPay[]>({
+    queryKey: ["pm-pl-capex-pay", q.start, q.end],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("capex_payments")
+        .select("capex_project_id, amount, paid_on")
+        .gte("paid_on", q.start)
+        .lte("paid_on", q.end);
+      if (error) throw error;
+      return (data ?? []).map((r) => ({ ...r, amount: Number(r.amount) })) as CapexPay[];
+    },
+  });
+
+  const capexProjBuildings = new Map(capexProjects.map((p) => [p.id, p.building_id]));
+
+  const rows = buildings.map((b) => {
+    const bSci = sci.filter((s) => s.building_id === b.id);
+    const billed = bSci.reduce((s, r) => s + r.total_amount, 0);
+    const collected = bSci.filter((r) => r.status === "paid").reduce((s, r) => s + r.total_amount, 0);
+    const opexSpent = opex.filter((o) => o.building_id === b.id).reduce((s, r) => s + r.amount, 0);
+    const capexSpent = capexPayments
+      .filter((p) => capexProjBuildings.get(p.capex_project_id) === b.id)
+      .reduce((s, r) => s + r.amount, 0);
+    const net = collected - opexSpent - capexSpent;
+    const collectionRate = billed > 0 ? Math.round((collected / billed) * 100) : 0;
+    return { ...b, billed, collected, opexSpent, capexSpent, net, collectionRate };
+  });
+
+  const totals = rows.reduce(
+    (acc, r) => {
+      acc.billed += r.billed; acc.collected += r.collected;
+      acc.opex += r.opexSpent; acc.capex += r.capexSpent;
+      acc.reserve += r.reserve_fund_balance; acc.net += r.net;
+      return acc;
+    },
+    { billed: 0, collected: 0, opex: 0, capex: 0, reserve: 0, net: 0 },
+  );
+
+  function exportCsv() {
+    const header = ["Building", "Billed", "Collected", "Opex spent", "Capex spent", "Net", "Reserve fund", "Collection %"];
+    const lines = [
+      header.join(","),
+      ...rows.map((r) => [
+        `"${r.name}"`, r.billed.toFixed(3), r.collected.toFixed(3),
+        r.opexSpent.toFixed(3), r.capexSpent.toFixed(3), r.net.toFixed(3),
+        r.reserve_fund_balance.toFixed(3), r.collectionRate,
+      ].join(",")),
+    ];
+    const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `building-pl-${q.label.replace(" ", "-")}.csv`;
+    a.click(); URL.revokeObjectURL(url);
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-muted-foreground">{t("finance.plPeriod", { period: q.label })}</p>
+        <Button variant="outline" size="sm" onClick={exportCsv} disabled={rows.length === 0}>
+          <Download className="mr-1.5 h-4 w-4" />CSV
+        </Button>
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-4">
+        <StatCard label={t("finance.totalCollected")} value={formatBHD(totals.collected)} icon={<TrendingUp className="h-4 w-4 text-primary" />} />
+        <StatCard label={t("finance.opexSpent")} value={formatBHD(totals.opex)} icon={<TrendingDown className="h-4 w-4 text-destructive" />} />
+        <StatCard label={t("finance.capexSpent")} value={formatBHD(totals.capex)} icon={<TrendingDown className="h-4 w-4 text-destructive" />} />
+        <StatCard label={t("finance.reserveBalance")} value={formatBHD(totals.reserve)} icon={<Vault className="h-4 w-4" />} />
+      </div>
+
+      <Card>
+        <CardHeader className="pb-2"><CardTitle className="text-base">{t("finance.perBuilding")}</CardTitle></CardHeader>
+        <CardContent>
+          {rows.length === 0 ? <p className="text-sm text-muted-foreground">{t("finance.noBuildings")}</p> :
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("finance.building")}</TableHead>
+                  <TableHead className="text-right">{t("finance.billed")}</TableHead>
+                  <TableHead className="text-right">{t("finance.collected")}</TableHead>
+                  <TableHead className="text-right">{t("finance.opexSpent")}</TableHead>
+                  <TableHead className="text-right">{t("finance.capexSpent")}</TableHead>
+                  <TableHead className="text-right">{t("finance.net")}</TableHead>
+                  <TableHead className="text-right">{t("finance.reserveBalance")}</TableHead>
+                  <TableHead className="text-right">{t("finance.collection")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((r) => (
+                  <TableRow key={r.id}>
+                    <TableCell className="font-medium">{r.name}</TableCell>
+                    <TableCell className="text-right">{formatBHD(r.billed)}</TableCell>
+                    <TableCell className="text-right">{formatBHD(r.collected)}</TableCell>
+                    <TableCell className="text-right">{formatBHD(r.opexSpent)}</TableCell>
+                    <TableCell className="text-right">{formatBHD(r.capexSpent)}</TableCell>
+                    <TableCell className={`text-right font-medium ${r.net < 0 ? "text-destructive" : ""}`}>{formatBHD(r.net)}</TableCell>
+                    <TableCell className="text-right">{formatBHD(r.reserve_fund_balance)}</TableCell>
+                    <TableCell className="text-right">{r.collectionRate}%</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          }
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function StatCard({ label, value, icon }: { label: string; value: string; icon: React.ReactNode }) {
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between pb-1.5">
+        <CardTitle className="text-xs font-normal text-muted-foreground">{label}</CardTitle>
+        {icon}
+      </CardHeader>
+      <CardContent><p className="text-lg font-semibold">{value}</p></CardContent>
+    </Card>
+  );
+}

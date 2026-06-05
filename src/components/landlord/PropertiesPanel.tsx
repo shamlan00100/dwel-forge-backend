@@ -6,7 +6,8 @@ import { useAuth } from "@/lib/auth-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Home, KeyRound, DoorOpen, Copy, CheckCircle2, Share2, FileText } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Home, KeyRound, DoorOpen, Copy, CheckCircle2, Share2, FileText, Ruler } from "lucide-react";
 import { toast } from "sonner";
 import { LeaseDetailsDialog } from "./LeaseDetailsDialog";
 
@@ -19,6 +20,7 @@ type Property = {
   is_owner_occupied: boolean;
   is_vacant_and_seeking: boolean;
   status: "vacant" | "occupied" | "maintenance";
+  area_sqm: number | null;
   buildings: { name: string; address: string } | null;
 };
 
@@ -44,7 +46,7 @@ export function PropertiesPanel() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("properties")
-        .select("id, unit_number, unit_key, building_id, is_leased, is_owner_occupied, is_vacant_and_seeking, status, buildings:building_id ( name, address )");
+        .select("id, unit_number, unit_key, building_id, is_leased, is_owner_occupied, is_vacant_and_seeking, status, area_sqm, buildings:building_id ( name, address )");
       if (error) throw error;
       return (data ?? []) as unknown as Property[];
     },
@@ -135,6 +137,7 @@ export function PropertiesPanel() {
             </CardHeader>
             <CardContent className="space-y-3">
               <Badge variant={variant}>{label}</Badge>
+              <AreaEditor property={p} onSaved={() => qc.invalidateQueries({ queryKey: ["landlord-properties"] })} />
               <div>
                 <p className="mb-1.5 text-[10px] uppercase tracking-wide text-muted-foreground">
                   {t("landlord.unitMode")}
@@ -244,3 +247,52 @@ export function PropertiesPanel() {
     </div>
   );
 }
+
+function AreaEditor({ property, onSaved }: { property: Property; onSaved: () => void }) {
+  const { t } = useTranslation();
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(property.area_sqm != null ? String(property.area_sqm) : "");
+  const [saving, setSaving] = useState(false);
+
+  async function save() {
+    setSaving(true);
+    const { error } = await supabase
+      .from("properties")
+      .update({ area_sqm: value ? Number(value) : null })
+      .eq("id", property.id);
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    setEditing(false);
+    toast.success(t("common.saved"));
+    onSaved();
+  }
+
+  if (!editing) {
+    return (
+      <button
+        type="button"
+        onClick={() => setEditing(true)}
+        className="flex w-full items-center justify-between rounded-md border bg-muted/30 px-3 py-1.5 text-xs hover:bg-muted/60"
+      >
+        <span className="flex items-center gap-1.5 text-muted-foreground"><Ruler className="h-3 w-3" />{t("finance.unitArea")}</span>
+        <span className="font-medium">{property.area_sqm != null ? `${property.area_sqm} m²` : t("finance.notSet")}</span>
+      </button>
+    );
+  }
+  return (
+    <div className="flex items-center gap-2">
+      <Input
+        type="number"
+        step="0.01"
+        min="0"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        placeholder="m²"
+        className="h-8 text-sm"
+      />
+      <Button size="sm" onClick={() => void save()} disabled={saving}>{saving ? "…" : t("common.save")}</Button>
+      <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>{t("common.cancel")}</Button>
+    </div>
+  );
+}
+

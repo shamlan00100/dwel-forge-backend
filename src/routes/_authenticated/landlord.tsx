@@ -10,6 +10,8 @@ import { PropertiesPanel } from "@/components/landlord/PropertiesPanel";
 import { ReceiptApprovalTab } from "@/components/landlord/ReceiptApprovalTab";
 import { YieldTab } from "@/components/landlord/YieldTab";
 import { HoaAgmTab } from "@/components/landlord/HoaAgmTab";
+import { ServiceChargesCard } from "@/components/landlord/ServiceChargesCard";
+import { StatementOfAccount } from "@/components/finance/StatementOfAccount";
 import { AmenitiesTab } from "@/components/tenant/AmenitiesTab";
 import { LifestyleTab } from "@/components/tenant/LifestyleTab";
 import { LinkInviteCard } from "@/components/LinkInviteCard";
@@ -100,6 +102,8 @@ function LandlordHome() {
           <TabsList className="flex-wrap">
             <TabsTrigger value="properties">{t("nav.properties")}</TabsTrigger>
             {showInvestor && <TabsTrigger value="rent">{t("landlord.verificationQueue")}</TabsTrigger>}
+            <TabsTrigger value="service-charges">{t("finance.tabServiceCharges")}</TabsTrigger>
+            <TabsTrigger value="soa">{t("finance.tabSoa")}</TabsTrigger>
             {showInvestor && <TabsTrigger value="yield">{t("nav.investor")}</TabsTrigger>}
             <TabsTrigger value="hoa">{t("nav.hoa")}</TabsTrigger>
             <TabsTrigger value="amenities">{t("nav.amenities")}</TabsTrigger>
@@ -107,6 +111,8 @@ function LandlordHome() {
           </TabsList>
           <TabsContent value="properties"><PropertiesPanel /></TabsContent>
           {showInvestor && <TabsContent value="rent"><ReceiptApprovalTab /></TabsContent>}
+          <TabsContent value="service-charges"><ServiceChargesCard /></TabsContent>
+          <TabsContent value="soa"><StatementOfAccount variant="landlord" /></TabsContent>
           {showInvestor && <TabsContent value="yield"><YieldTab /></TabsContent>}
           <TabsContent value="hoa"><HoaAgmTab /></TabsContent>
           <TabsContent value="amenities"><AmenitiesTab /></TabsContent>

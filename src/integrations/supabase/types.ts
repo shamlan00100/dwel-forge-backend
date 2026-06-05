@@ -313,37 +313,49 @@ export type Database = {
         Row: {
           address: string
           area: string | null
+          billing_frequency: string
           building_code: string | null
+          capex_contribution_per_sqm: number
           created_at: string
           id: string
           name: string
           pm_id: string
           rera_oa_number: string | null
           rera_strata_license: string | null
+          reserve_fund_balance: number
+          service_charge_rate_per_sqm: number
           updated_at: string
         }
         Insert: {
           address: string
           area?: string | null
+          billing_frequency?: string
           building_code?: string | null
+          capex_contribution_per_sqm?: number
           created_at?: string
           id?: string
           name: string
           pm_id: string
           rera_oa_number?: string | null
           rera_strata_license?: string | null
+          reserve_fund_balance?: number
+          service_charge_rate_per_sqm?: number
           updated_at?: string
         }
         Update: {
           address?: string
           area?: string | null
+          billing_frequency?: string
           building_code?: string | null
+          capex_contribution_per_sqm?: number
           created_at?: string
           id?: string
           name?: string
           pm_id?: string
           rera_oa_number?: string | null
           rera_strata_license?: string | null
+          reserve_fund_balance?: number
+          service_charge_rate_per_sqm?: number
           updated_at?: string
         }
         Relationships: [
@@ -355,6 +367,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      capex_payments: {
+        Row: {
+          amount: number
+          capex_project_id: string
+          created_at: string
+          created_by: string | null
+          funded_from: string
+          id: string
+          invoice_no: string | null
+          invoice_path: string | null
+          notes: string | null
+          paid_on: string
+          vendor_name: string
+        }
+        Insert: {
+          amount: number
+          capex_project_id: string
+          created_at?: string
+          created_by?: string | null
+          funded_from?: string
+          id?: string
+          invoice_no?: string | null
+          invoice_path?: string | null
+          notes?: string | null
+          paid_on: string
+          vendor_name: string
+        }
+        Update: {
+          amount?: number
+          capex_project_id?: string
+          created_at?: string
+          created_by?: string | null
+          funded_from?: string
+          id?: string
+          invoice_no?: string | null
+          invoice_path?: string | null
+          notes?: string | null
+          paid_on?: string
+          vendor_name?: string
+        }
+        Relationships: []
       }
       capex_projects: {
         Row: {
@@ -846,6 +900,66 @@ export type Database = {
           },
         ]
       }
+      operating_expenses: {
+        Row: {
+          amount: number
+          building_id: string
+          category: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          expense_date: string
+          funded_from: string
+          id: string
+          invoice_no: string | null
+          invoice_path: string | null
+          is_recurring: boolean
+          next_due_date: string | null
+          recurrence_months: number | null
+          updated_at: string
+          vendor_id: string | null
+          vendor_name: string
+        }
+        Insert: {
+          amount: number
+          building_id: string
+          category: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          expense_date: string
+          funded_from?: string
+          id?: string
+          invoice_no?: string | null
+          invoice_path?: string | null
+          is_recurring?: boolean
+          next_due_date?: string | null
+          recurrence_months?: number | null
+          updated_at?: string
+          vendor_id?: string | null
+          vendor_name: string
+        }
+        Update: {
+          amount?: number
+          building_id?: string
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          expense_date?: string
+          funded_from?: string
+          id?: string
+          invoice_no?: string | null
+          invoice_path?: string | null
+          is_recurring?: boolean
+          next_due_date?: string | null
+          recurrence_months?: number | null
+          updated_at?: string
+          vendor_id?: string | null
+          vendor_name?: string
+        }
+        Relationships: []
+      }
       pm_companies: {
         Row: {
           contact_email: string
@@ -917,6 +1031,7 @@ export type Database = {
       }
       properties: {
         Row: {
+          area_sqm: number | null
           building_id: string
           created_at: string
           id: string
@@ -931,6 +1046,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          area_sqm?: number | null
           building_id: string
           created_at?: string
           id?: string
@@ -945,6 +1061,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          area_sqm?: number | null
           building_id?: string
           created_at?: string
           id?: string
@@ -1076,6 +1193,78 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      service_charge_invoices: {
+        Row: {
+          area_sqm: number
+          building_id: string
+          capex_amount: number
+          capex_rate: number
+          created_at: string
+          due_date: string
+          id: string
+          landlord_id: string
+          opex_amount: number
+          opex_rate: number
+          paid_at: string | null
+          paid_via: string | null
+          period_end: string
+          period_start: string
+          property_id: string
+          receipt_path: string | null
+          status: string
+          total_amount: number
+          updated_at: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          area_sqm: number
+          building_id: string
+          capex_amount: number
+          capex_rate: number
+          created_at?: string
+          due_date: string
+          id?: string
+          landlord_id: string
+          opex_amount: number
+          opex_rate: number
+          paid_at?: string | null
+          paid_via?: string | null
+          period_end: string
+          period_start: string
+          property_id: string
+          receipt_path?: string | null
+          status?: string
+          total_amount: number
+          updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          area_sqm?: number
+          building_id?: string
+          capex_amount?: number
+          capex_rate?: number
+          created_at?: string
+          due_date?: string
+          id?: string
+          landlord_id?: string
+          opex_amount?: number
+          opex_rate?: number
+          paid_at?: string | null
+          paid_via?: string | null
+          period_end?: string
+          period_start?: string
+          property_id?: string
+          receipt_path?: string | null
+          status?: string
+          total_amount?: number
+          updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: []
       }
       tenants: {
         Row: {
@@ -1217,6 +1406,14 @@ export type Database = {
         Args: { p_building_code: string }
         Returns: string
       }
+      landlord_pay_service_charge: {
+        Args: {
+          p_invoice_id: string
+          p_paid_via: string
+          p_receipt_path: string
+        }
+        Returns: undefined
+      }
       landlord_set_unit_mode: {
         Args: { p_mode: string; p_property_id: string }
         Returns: undefined
@@ -1235,6 +1432,14 @@ export type Database = {
       pm_bootstrap_company: {
         Args: { p_contact_email: string; p_cr_number: string; p_name: string }
         Returns: string
+      }
+      pm_generate_service_charges: {
+        Args: { p_building_id: string; p_period_start: string }
+        Returns: number
+      }
+      pm_verify_service_charge: {
+        Args: { p_approve: boolean; p_invoice_id: string; p_remarks: string }
+        Returns: undefined
       }
       tenant_claim_unit: { Args: { p_unit_key: string }; Returns: Json }
       vendor_claim_invite: { Args: { p_code: string }; Returns: string }

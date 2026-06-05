@@ -1,0 +1,206 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth-context";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { formatBHD } from "@/lib/currency";
+import { uploadToVault, getSignedUrl } from "@/lib/storage";
+import { toast } from "sonner";
+import { Building2, Upload, Eye, AlertCircle } from "lucide-react";
+
+type Invoice = {
+  id: string;
+  building_id: string;
+  property_id: string;
+  period_start: string;
+  period_end: string;
+  due_date: string;
+  area_sqm: number;
+  opex_amount: number;
+  capex_amount: number;
+  total_amount: number;
+  status: "pending" | "submitted" | "paid" | "overdue" | "waived";
+  paid_at: string | null;
+  receipt_path: string | null;
+  properties: { unit_number: string; buildings: { name: string } | null } | null;
+};
+
+export function ServiceChargesCard() {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const [payFor, setPayFor] = useState<Invoice | null>(null);
+
+  const { data: invoices = [], isLoading } = useQuery<Invoice[]>({
+    enabled: !!user,
+    queryKey: ["landlord-sci", user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("service_charge_invoices")
+        .select("id, building_id, property_id, period_start, period_end, due_date, area_sqm, opex_amount, capex_amount, total_amount, status, paid_at, receipt_path, properties:property_id ( unit_number, buildings:building_id ( name ) )")
+        .order("due_date", { ascending: false });
+      if (error) throw error;
+      return (data ?? []).map((r) => ({
+        ...r,
+        area_sqm: Number(r.area_sqm),
+        opex_amount: Number(r.opex_amount),
+        capex_amount: Number(r.capex_amount),
+        total_amount: Number(r.total_amount),
+      })) as unknown as Invoice[];
+    },
+  });
+
+  const outstanding = invoices.filter((i) => i.status === "pending" || i.status === "overdue");
+  const totalDue = outstanding.reduce((s, i) => s + i.total_amount, 0);
+
+  async function viewReceipt(path: string | null) {
+    if (!path) return;
+    try {
+      const url = await getSignedUrl(path, 600);
+      window.open(url, "_blank");
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Cannot open"); }
+  }
+
+  if (isLoading) return <p className="text-sm text-muted-foreground">{t("common.loading")}</p>;
+  if (invoices.length === 0) {
+    return (
+      <Card>
+        <CardContent className="py-8 text-center text-sm text-muted-foreground">
+          {t("finance.noServiceCharges")}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {totalDue > 0 && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>{t("finance.serviceChargesDue")}</AlertTitle>
+          <AlertDescription>{t("finance.serviceChargesDueDesc", { amount: formatBHD(totalDue) })}</AlertDescription>
+        </Alert>
+      )}
+
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Building2 className="h-4 w-4" />{t("finance.myServiceCharges")}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("finance.unit")}</TableHead>
+                <TableHead>{t("finance.period")}</TableHead>
+                <TableHead className="text-right">{t("finance.opex")}</TableHead>
+                <TableHead className="text-right">{t("finance.capex")}</TableHead>
+                <TableHead className="text-right">{t("finance.total")}</TableHead>
+                <TableHead>{t("tenant.status")}</TableHead>
+                <TableHead className="text-right">{t("common.continue")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {invoices.map((inv) => (
+                <TableRow key={inv.id}>
+                  <TableCell className="text-sm">{inv.properties?.buildings?.name} · {inv.properties?.unit_number}</TableCell>
+                  <TableCell className="text-xs">{inv.period_start} → {inv.period_end}</TableCell>
+                  <TableCell className="text-right">{formatBHD(inv.opex_amount)}</TableCell>
+                  <TableCell className="text-right">{formatBHD(inv.capex_amount)}</TableCell>
+                  <TableCell className="text-right font-medium">{formatBHD(inv.total_amount)}</TableCell>
+                  <TableCell>
+                    <Badge variant={inv.status === "paid" ? "secondary" : inv.status === "submitted" ? "default" : inv.status === "overdue" ? "destructive" : "outline"}>
+                      {inv.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {inv.receipt_path && (
+                      <Button size="icon" variant="ghost" onClick={() => void viewReceipt(inv.receipt_path)} aria-label="receipt"><Eye className="h-4 w-4" /></Button>
+                    )}
+                    {(inv.status === "pending" || inv.status === "overdue") && (
+                      <Button size="sm" onClick={() => setPayFor(inv)}>
+                        <Upload className="mr-1 h-3 w-3" />{t("finance.pay")}
+                      </Button>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {payFor && (
+        <PayDialog
+          invoice={payFor}
+          onClose={() => setPayFor(null)}
+          onPaid={() => { qc.invalidateQueries({ queryKey: ["landlord-sci"] }); setPayFor(null); }}
+        />
+      )}
+    </div>
+  );
+}
+
+function PayDialog({ invoice, onClose, onPaid }: { invoice: Invoice; onClose: () => void; onPaid: () => void }) {
+  const { t } = useTranslation();
+  const [method, setMethod] = useState("fawri");
+  const [file, setFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  async function save() {
+    if (!file) { toast.error(t("finance.receiptRequired")); return; }
+    setSaving(true);
+    try {
+      const path = await uploadToVault("receipts", file);
+      const { error } = await supabase.rpc("landlord_pay_service_charge", {
+        p_invoice_id: invoice.id,
+        p_paid_via: method,
+        p_receipt_path: path,
+      });
+      if (error) throw error;
+      toast.success(t("finance.paymentSubmitted"));
+      onPaid();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally { setSaving(false); }
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader><DialogTitle>{t("finance.payServiceCharge")}</DialogTitle></DialogHeader>
+        <div className="space-y-3">
+          <div className="rounded-md border bg-muted/40 p-3 text-sm space-y-1">
+            <p><strong>{t("finance.unit")}:</strong> {invoice.properties?.buildings?.name} · {invoice.properties?.unit_number}</p>
+            <p><strong>{t("finance.period")}:</strong> {invoice.period_start} → {invoice.period_end}</p>
+            <p><strong>{t("finance.opex")}:</strong> {formatBHD(invoice.opex_amount)}</p>
+            <p><strong>{t("finance.capex")}:</strong> {formatBHD(invoice.capex_amount)}</p>
+            <p className="text-base"><strong>{t("finance.total")}:</strong> {formatBHD(invoice.total_amount)}</p>
+          </div>
+          <div className="space-y-1.5">
+            <Label>{t("finance.paymentMethod")}</Label>
+            <Input value={method} onChange={(e) => setMethod(e.target.value)} placeholder="Fawri+, BenefitPay, bank transfer…" />
+          </div>
+          <div className="space-y-1.5">
+            <Label>{t("finance.uploadReceipt")}</Label>
+            <Input type="file" accept="application/pdf,image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            <p className="text-xs text-muted-foreground">{t("finance.uploadReceiptHint")}</p>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose} disabled={saving}>{t("common.cancel")}</Button>
+          <Button onClick={() => void save()} disabled={saving || !file}>{saving ? t("common.saving") : t("finance.submitPayment")}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

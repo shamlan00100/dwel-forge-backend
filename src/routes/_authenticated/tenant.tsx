@@ -9,6 +9,7 @@ import { RentTab } from "@/components/tenant/RentTab";
 import { AmenitiesTab } from "@/components/tenant/AmenitiesTab";
 import { LifestyleTab } from "@/components/tenant/LifestyleTab";
 import { MaintenanceTab } from "@/components/tenant/MaintenanceTab";
+import { StatementOfAccount } from "@/components/finance/StatementOfAccount";
 import { LinkInviteCard } from "@/components/LinkInviteCard";
 
 export const Route = createFileRoute("/_authenticated/tenant")({
@@ -44,13 +45,15 @@ function TenantHome() {
         />
       ) : (
         <Tabs defaultValue="rent" className="space-y-4">
-          <TabsList>
+          <TabsList className="flex-wrap">
             <TabsTrigger value="rent">{t("nav.rent")}</TabsTrigger>
+            <TabsTrigger value="soa">{t("finance.tabSoa")}</TabsTrigger>
             <TabsTrigger value="amenities">{t("nav.amenities")}</TabsTrigger>
             <TabsTrigger value="lifestyle">{t("nav.lifestyle")}</TabsTrigger>
             <TabsTrigger value="maintenance">{t("nav.maintenance")}</TabsTrigger>
           </TabsList>
           <TabsContent value="rent"><RentTab /></TabsContent>
+          <TabsContent value="soa"><StatementOfAccount variant="tenant" /></TabsContent>
           <TabsContent value="amenities"><AmenitiesTab /></TabsContent>
           <TabsContent value="lifestyle"><LifestyleTab /></TabsContent>
           <TabsContent value="maintenance"><MaintenanceTab /></TabsContent>
