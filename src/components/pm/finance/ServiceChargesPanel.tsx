@@ -288,18 +288,23 @@ function BuildingRatesDialog({ open, onOpenChange, building, onSaved }: {
   open: boolean; onOpenChange: (o: boolean) => void; building: Building; onSaved: () => void;
 }) {
   const { t } = useTranslation();
-  const [opex, setOpex] = useState(String(building.service_charge_rate_per_sqm));
-  const [capex, setCapex] = useState(String(building.capex_contribution_per_sqm));
+  const [rate, setRate] = useState(String(building.service_charge_rate_per_sqm));
+  const [capexPct, setCapexPct] = useState(String(building.capex_contribution_percent));
   const [saving, setSaving] = useState(false);
+
+  const rateNum = Number(rate) || 0;
+  const pctNum = Math.min(100, Math.max(0, Number(capexPct) || 0));
+  const capexPortion = (rateNum * pctNum) / 100;
+  const opexPortion = rateNum - capexPortion;
 
   async function save() {
     setSaving(true);
     const { error } = await supabase
       .from("buildings")
       .update({
-        service_charge_rate_per_sqm: Number(opex),
-        capex_contribution_per_sqm: Number(capex),
-      })
+        service_charge_rate_per_sqm: rateNum,
+        capex_contribution_percent: pctNum,
+      } as never)
       .eq("id", building.id);
     setSaving(false);
     if (error) return toast.error(error.message);
@@ -317,14 +322,18 @@ function BuildingRatesDialog({ open, onOpenChange, building, onSaved }: {
         </DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1.5">
-            <Label>{t("finance.opexRateLabel")}</Label>
-            <Input type="number" step="0.001" min="0" value={opex} onChange={(e) => setOpex(e.target.value)} />
-            <p className="text-xs text-muted-foreground">{t("finance.opexRateHint")}</p>
+            <Label>{t("finance.rateLabel")} (BHD/m²/month)</Label>
+            <Input type="number" step="0.001" min="0" value={rate} onChange={(e) => setRate(e.target.value)} />
+            <p className="text-xs text-muted-foreground">{t("finance.rateHint")}</p>
           </div>
           <div className="space-y-1.5">
-            <Label>{t("finance.capexRateLabel")}</Label>
-            <Input type="number" step="0.001" min="0" value={capex} onChange={(e) => setCapex(e.target.value)} />
-            <p className="text-xs text-muted-foreground">{t("finance.capexRateHint")}</p>
+            <Label>{t("finance.capexShare")} (%)</Label>
+            <Input type="number" step="0.01" min="0" max="100" value={capexPct} onChange={(e) => setCapexPct(e.target.value)} />
+            <p className="text-xs text-muted-foreground">{t("finance.capexShareHint")}</p>
+          </div>
+          <div className="rounded-md bg-muted p-3 text-xs space-y-1">
+            <div className="flex justify-between"><span className="text-muted-foreground">Opex portion</span><span>{formatBHD(opexPortion)}/m²</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Capex portion</span><span>{formatBHD(capexPortion)}/m²</span></div>
           </div>
         </div>
         <DialogFooter>
