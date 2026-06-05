@@ -14,7 +14,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { formatBHD } from "@/lib/currency";
 import { uploadToVault, getSignedUrl } from "@/lib/storage";
 import { toast } from "sonner";
-import { Building2, Upload, Eye, AlertCircle } from "lucide-react";
+import { Building2, Upload, Eye, AlertCircle, FileText } from "lucide-react";
+import { openInvoicePdf } from "@/lib/invoice-pdf";
 
 type Invoice = {
   id: string;
@@ -122,7 +123,28 @@ export function ServiceChargesCard() {
                       {inv.status}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right space-x-1">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      aria-label="invoice"
+                      onClick={() =>
+                        openInvoicePdf({
+                          invoiceRef: `SC-${inv.id.slice(0, 8).toUpperCase()}`,
+                          issuedOn: inv.period_start,
+                          dueDate: inv.due_date,
+                          type: `Service charge ${inv.period_start} → ${inv.period_end}`,
+                          amount: inv.opex_amount + inv.capex_amount,
+                          vatAmount: 0,
+                          landlordName: "Building Manager",
+                          tenantName: "Unit owner",
+                          propertyLabel: `${inv.properties?.buildings?.name ?? ""} · ${inv.properties?.unit_number ?? ""} (${inv.area_sqm} m²)`,
+                          paidOn: inv.paid_at ? new Date(inv.paid_at).toISOString().slice(0, 10) : null,
+                        })
+                      }
+                    >
+                      <FileText className="h-4 w-4" />
+                    </Button>
                     {inv.receipt_path && (
                       <Button size="icon" variant="ghost" onClick={() => void viewReceipt(inv.receipt_path)} aria-label="receipt"><Eye className="h-4 w-4" /></Button>
                     )}
