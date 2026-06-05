@@ -21,7 +21,7 @@ type Building = {
   id: string;
   name: string;
   service_charge_rate_per_sqm: number;
-  capex_contribution_per_sqm: number;
+  capex_contribution_percent: number;
   billing_frequency: string;
   reserve_fund_balance: number;
 };
@@ -58,15 +58,18 @@ export function ServiceChargesPanel() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("buildings")
-        .select("id, name, service_charge_rate_per_sqm, capex_contribution_per_sqm, billing_frequency, reserve_fund_balance")
+        .select("id, name, service_charge_rate_per_sqm, capex_contribution_percent, billing_frequency, reserve_fund_balance")
         .order("name");
       if (error) throw error;
-      return (data ?? []).map((b) => ({
-        ...b,
-        service_charge_rate_per_sqm: Number(b.service_charge_rate_per_sqm),
-        capex_contribution_per_sqm: Number(b.capex_contribution_per_sqm),
-        reserve_fund_balance: Number(b.reserve_fund_balance),
-      })) as Building[];
+      return (data ?? []).map((b) => {
+        const row = b as typeof b & { capex_contribution_percent: number | null };
+        return {
+          ...b,
+          service_charge_rate_per_sqm: Number(row.service_charge_rate_per_sqm),
+          capex_contribution_percent: Number(row.capex_contribution_percent ?? 0),
+          reserve_fund_balance: Number(row.reserve_fund_balance),
+        };
+      }) as Building[];
     },
   });
 
