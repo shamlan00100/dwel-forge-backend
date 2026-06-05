@@ -1,0 +1,172 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth-context";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { formatBHD } from "@/lib/currency";
+import { PayRentModal } from "./PayRentModal";
+import { CreditCard, BellOff } from "lucide-react";
+import { toast } from "sonner";
+
+type Invoice = {
+  id: string;
+  type: "rent" | "service_charge" | "utility";
+  amount: number;
+  vat_amount: number;
+  status: "pending" | "paid" | "unpaid" | "overdue";
+  due_date: string;
+  reference_code: string;
+  lease_id: string;
+  landlord_iban: string;
+  landlord_name: string | null;
+};
+
+const statusVariant: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
+  paid: "secondary",
+  pending: "outline",
+  unpaid: "outline",
+  overdue: "destructive",
+};
+
+export function RentTab() {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const [active, setActive] = useState<Invoice | null>(null);
+
+  const { data: invoices = [], isLoading } = useQuery({
+    enabled: !!user,
+    queryKey: ["tenant-invoices", user?.id],
+    queryFn: async () => {
+      // RLS narrows invoices to those on this tenant's lease(s)
+      const { data, error } = await supabase
+        .from("invoices")
+        .select(`
+          id, type, amount, vat_amount, status, due_date, reference_code, lease_id,
+          leases:lease_id ( property_id, properties:property_id ( landlord_id, landlords:landlord_id ( iban ) ) )
+        `)
+        .order("due_date", { ascending: true });
+      if (error) throw error;
+      type Row = {
+        id: string;
+        type: Invoice["type"];
+        amount: number | string;
+        vat_amount: number | string;
+        status: Invoice["status"];
+        due_date: string;
+        reference_code: string;
+        lease_id: string;
+        leases: { properties: { landlords: { iban: string } | null } | null } | null;
+      };
+      return ((data ?? []) as unknown as Row[]).map((row): Invoice => ({
+        id: row.id,
+        type: row.type,
+        amount: Number(row.amount),
+        vat_amount: Number(row.vat_amount),
+        status: row.status,
+        due_date: row.due_date,
+        reference_code: row.reference_code,
+        lease_id: row.lease_id,
+        landlord_iban: row.leases?.properties?.landlords?.iban ?? "",
+        landlord_name: null,
+      }));
+    },
+  });
+
+  const totals = {
+    pending: invoices.filter((i) => i.status !== "paid").reduce((s, i) => s + i.amount + i.vat_amount, 0),
+    count: invoices.filter((i) => i.status !== "paid").length,
+    overdue: invoices.filter((i) => i.status === "overdue").length,
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card>
+          <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">{t("tenant.outstanding")}</CardTitle></CardHeader>
+          <CardContent><p className="text-2xl font-semibold">{formatBHD(totals.pending)}</p></CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">{t("tenant.openBills")}</CardTitle></CardHeader>
+          <CardContent><p className="text-2xl font-semibold">{totals.count}</p></CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">{t("tenant.overdue")}</CardTitle></CardHeader>
+          <CardContent><p className="text-2xl font-semibold text-destructive">{totals.overdue}</p></CardContent>
+        </Card>
+      </div>
+
+      {totals.overdue > 0 && (
+        <Alert variant="destructive">
+          <AlertTitle>{t("tenant.reminderActive")}</AlertTitle>
+          <AlertDescription>{t("tenant.reminderCadence")}</AlertDescription>
+        </Alert>
+      )}
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle>{t("tenant.bills")}</CardTitle>
+          <Button variant="outline" size="sm" onClick={() => toast.info(t("tenant.mutedSoon"))}>
+            <BellOff className="mr-2 h-4 w-4" /> {t("tenant.muteReminders")}
+          </Button>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+          ) : invoices.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t("tenant.noBills")}</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("tenant.type")}</TableHead>
+                  <TableHead>{t("tenant.due")}</TableHead>
+                  <TableHead>{t("tenant.reference")}</TableHead>
+                  <TableHead className="text-right">{t("tenant.amount")}</TableHead>
+                  <TableHead>{t("tenant.status")}</TableHead>
+                  <TableHead className="text-right">{t("common.continue")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {invoices.map((inv) => (
+                  <TableRow key={inv.id}>
+                    <TableCell className="capitalize">{inv.type.replace("_", " ")}</TableCell>
+                    <TableCell>{inv.due_date}</TableCell>
+                    <TableCell className="font-mono text-xs">{inv.reference_code}</TableCell>
+                    <TableCell className="text-right font-medium">{formatBHD(inv.amount + inv.vat_amount)}</TableCell>
+                    <TableCell><Badge variant={statusVariant[inv.status]}>{inv.status}</Badge></TableCell>
+                    <TableCell className="text-right">
+                      {inv.status === "paid" ? (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      ) : inv.type === "rent" ? (
+                        <Button size="sm" disabled={!inv.landlord_iban} onClick={() => setActive(inv)}>
+                          {t("tenant.payRent")}
+                        </Button>
+                      ) : (
+                        <Button size="sm" variant="secondary" onClick={() => toast.info(t("tenant.cardCheckoutSoon"))}>
+                          <CreditCard className="mr-2 h-3 w-3" /> {t("tenant.payCard")}
+                        </Button>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      <PayRentModal
+        open={!!active}
+        onOpenChange={(v) => !v && setActive(null)}
+        invoice={active}
+        onUploaded={() => qc.invalidateQueries({ queryKey: ["tenant-invoices"] })}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,218 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * dwel.io brand design system
+ * Palette: sand canvas, emerald primary, gold accent, charcoal ink.
+ * Fonts: DM Serif Display (display), DM Sans (UI), Outfit (brand wordmark),
+ *        Geist Mono (mono labels), Cairo (Arabic).
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Brand-specific tokens */
+  --color-sand: var(--sand);
+  --color-sand-2: var(--sand-2);
+  --color-sand-3: var(--sand-3);
+  --color-emerald-brand: var(--emerald);
+  --color-emerald-2: var(--emerald-2);
+  --color-emerald-3: var(--emerald-3);
+  --color-gold: var(--gold);
+  --color-gold-2: var(--gold-2);
+  --color-gold-3: var(--gold-3);
+  --color-charcoal: var(--charcoal);
+  --color-ink: var(--ink);
+  --color-role-tenant: var(--role-tenant);
+  --color-role-landlord: var(--role-landlord);
+  --color-role-pm: var(--role-pm);
+  --color-role-vendor: var(--role-vendor);
+
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-serif: "DM Serif Display", Georgia, serif;
+  --font-brand: "Outfit", "DM Sans", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-arabic: "Cairo", "DM Sans", sans-serif;
+}
+
+:root {
+  --radius: 0.5rem;
+
+  /* Brand palette (hex from brand guide) */
+  --sand: #f7f3ec;
+  --sand-2: #f0ebe0;
+  --sand-3: #e8e1d4;
+  --emerald: #064e3b;
+  --emerald-2: #065f46;
+  --emerald-3: #10b981;
+  --gold: #b8800a;
+  --gold-2: #c9952a;
+  --gold-3: #d4a843;
+  --charcoal: #0f2419;
+  --ink: #1c1917;
+
+  --role-tenant: #0ea5e9;
+  --role-landlord: #10b981;
+  --role-pm: #7c3aed;
+  --role-vendor: #d97706;
+
+  /* Semantic mapping → shadcn tokens */
+  --background: var(--sand);
+  --foreground: var(--charcoal);
+  --card: #fdfbf7;
+  --card-foreground: var(--charcoal);
+  --popover: #fdfbf7;
+  --popover-foreground: var(--charcoal);
+  --primary: var(--emerald);
+  --primary-foreground: #f2ede4;
+  --secondary: var(--sand-2);
+  --secondary-foreground: var(--charcoal);
+  --muted: var(--sand-2);
+  --muted-foreground: #6b7f72;
+  --accent: var(--gold);
+  --accent-foreground: #0a0a08;
+  --destructive: #b91c1c;
+  --destructive-foreground: #f2ede4;
+  --border: rgba(6, 78, 59, 0.12);
+  --input: rgba(6, 78, 59, 0.18);
+  --ring: var(--emerald-2);
+  --chart-1: var(--emerald-2);
+  --chart-2: var(--gold-2);
+  --chart-3: var(--emerald-3);
+  --chart-4: var(--gold-3);
+  --chart-5: #6b7f72;
+
+  --sidebar: var(--charcoal);
+  --sidebar-foreground: #f2ede4;
+  --sidebar-primary: var(--gold);
+  --sidebar-primary-foreground: #0a0a08;
+  --sidebar-accent: rgba(255, 255, 255, 0.06);
+  --sidebar-accent-foreground: #f2ede4;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ring: var(--gold-2);
+}
+
+.dark {
+  --background: var(--charcoal);
+  --foreground: #f2ede4;
+  --card: #14291d;
+  --card-foreground: #f2ede4;
+  --popover: #14291d;
+  --popover-foreground: #f2ede4;
+  --primary: var(--emerald-3);
+  --primary-foreground: #052e22;
+  --secondary: #1a3326;
+  --secondary-foreground: #f2ede4;
+  --muted: #1a3326;
+  --muted-foreground: #8aa195;
+  --accent: var(--gold-2);
+  --accent-foreground: #0a0a08;
+  --destructive: #ef4444;
+  --destructive-foreground: #f2ede4;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.12);
+  --ring: var(--gold-2);
+  --chart-1: var(--emerald-3);
+  --chart-2: var(--gold-3);
+  --chart-3: var(--emerald-2);
+  --chart-4: var(--gold);
+  --chart-5: #8aa195;
+  --sidebar: #0a1a12;
+  --sidebar-foreground: #f2ede4;
+  --sidebar-primary: var(--gold);
+  --sidebar-primary-foreground: #0a0a08;
+  --sidebar-accent: rgba(255, 255, 255, 0.06);
+  --sidebar-accent-foreground: #f2ede4;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ring: var(--gold-2);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+  }
+
+  /* subtle brand grain overlay */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.022;
+    pointer-events: none;
+    z-index: 9999;
+    mix-blend-mode: multiply;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-serif);
+    letter-spacing: -0.02em;
+  }
+
+  [dir="rtl"] body,
+  [lang="ar"] body {
+    font-family: var(--font-arabic);
+  }
+}
+
+@utility font-brand {
+  font-family: var(--font-brand);
+}
+@utility font-display {
+  font-family: var(--font-serif);
+}

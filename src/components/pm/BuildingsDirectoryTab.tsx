@@ -1,0 +1,364 @@
+import { useEffect, useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth-context";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { BAHRAIN_AREAS } from "@/lib/bahrain-areas";
+import { Building2, Copy, Crown, Pencil, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+
+const UNIT_QUOTA = 30;
+
+type Building = {
+  id: string;
+  name: string;
+  address: string;
+  area: string | null;
+  rera_oa_number: string | null;
+  rera_strata_license: string | null;
+  building_code: string | null;
+};
+
+type UnitRow = {
+  id: string;
+  unit_number: string;
+  building_id: string;
+  building_name: string;
+  status: string;
+  landlord_id: string;
+};
+
+async function getCurrentPmId(userId: string): Promise<string | null> {
+  const { data } = await supabase
+    .from("building_manager_pm")
+    .select("pm_id")
+    .eq("profile_id", userId)
+    .maybeSingle();
+  return data?.pm_id ?? null;
+}
+
+export function BuildingsDirectoryTab() {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const [pmId, setPmId] = useState<string | null>(null);
+  const [buildings, setBuildings] = useState<Building[]>([]);
+  const [units, setUnits] = useState<UnitRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState<Building | null>(null);
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ name: "", address: "", area: "", rera_oa_number: "", rera_strata_license: "" });
+
+  const load = useCallback(async () => {
+    if (!user) return;
+    setLoading(true);
+    const pid = await getCurrentPmId(user.id);
+    setPmId(pid);
+    const { data: bs } = await supabase
+      .from("buildings")
+      .select("id,name,address,area,rera_oa_number,rera_strata_license,building_code")
+      .order("created_at", { ascending: true });
+    setBuildings(bs ?? []);
+    const ids = (bs ?? []).map((b) => b.id);
+    if (ids.length) {
+      const { data: ps } = await supabase
+        .from("properties")
+        .select("id,unit_number,building_id,status,landlord_id")
+        .in("building_id", ids)
+        .order("unit_number");
+      const map = new Map((bs ?? []).map((b) => [b.id, b.name]));
+      setUnits(
+        (ps ?? []).map((p) => ({
+          id: p.id,
+          unit_number: p.unit_number,
+          building_id: p.building_id,
+          building_name: map.get(p.building_id) ?? "—",
+          status: p.status,
+          landlord_id: p.landlord_id,
+        })),
+      );
+    } else {
+      setUnits([]);
+    }
+    setLoading(false);
+  }, [user]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  function openAdd() {
+    setEditing(null);
+    setForm({ name: "", address: "", area: "", rera_oa_number: "", rera_strata_license: "" });
+    setOpen(true);
+  }
+  function openEdit(b: Building) {
+    setEditing(b);
+    setForm({
+      name: b.name,
+      address: b.address,
+      area: b.area ?? "",
+      rera_oa_number: b.rera_oa_number ?? "",
+      rera_strata_license: b.rera_strata_license ?? "",
+    });
+    setOpen(true);
+  }
+
+  async function save() {
+    if (!pmId) {
+      toast.error(t("pm.noPm"));
+      return;
+    }
+    if (!form.name.trim() || !form.address.trim() || !form.rera_oa_number.trim() || !form.area.trim()) {
+      toast.error(t("pm.requiredFields"));
+      return;
+    }
+    const payload = {
+      pm_id: pmId,
+      name: form.name.trim(),
+      address: form.address.trim(),
+      area: form.area.trim(),
+      rera_oa_number: form.rera_oa_number.trim(),
+      rera_strata_license: form.rera_strata_license.trim() || null,
+    };
+    const { error } = editing
+      ? await supabase.from("buildings").update(payload).eq("id", editing.id)
+      : await supabase.from("buildings").insert(payload);
+    if (error) { toast.error(error.message); return; }
+    toast.success(t("common.save"));
+    setOpen(false);
+    void load();
+  }
+
+  async function remove(id: string) {
+    if (!confirm(t("pm.confirmDelete"))) return;
+    const { error } = await supabase.from("buildings").delete().eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    void load();
+  }
+
+  const overQuota = units.length > UNIT_QUOTA;
+  const nearQuota = units.length >= UNIT_QUOTA - 5;
+
+  const [setup, setSetup] = useState({ name: "", cr: "", email: "" });
+
+  async function bootstrap() {
+    if (!setup.name.trim() || !setup.cr.trim() || !setup.email.trim()) {
+      toast.error(t("pm.requiredFields"));
+      return;
+    }
+    const { error } = await supabase.rpc("pm_bootstrap_company", {
+      p_name: setup.name.trim(),
+      p_cr_number: setup.cr.trim(),
+      p_contact_email: setup.email.trim(),
+    });
+    if (error) { toast.error(error.message); return; }
+    toast.success(t("common.save"));
+    setSetup({ name: "", cr: "", email: "" });
+    void load();
+  }
+
+  if (!loading && !pmId) {
+    return (
+      <Card className="mx-auto max-w-xl border-dashed">
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <Building2 className="h-4 w-4 text-primary" /> {t("onboarding.pmCompany")}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-sm text-muted-foreground">{t("onboarding.pmCompanyHint")}</p>
+          <div className="space-y-2">
+            <Label>{t("onboarding.companyName")}</Label>
+            <Input value={setup.name} onChange={(e) => setSetup({ ...setup, name: e.target.value })} />
+          </div>
+          <div className="space-y-2">
+            <Label>{t("onboarding.crNumber")}</Label>
+            <Input value={setup.cr} onChange={(e) => setSetup({ ...setup, cr: e.target.value })} placeholder="12345-1" />
+          </div>
+          <div className="space-y-2">
+            <Label>{t("onboarding.contactEmail")}</Label>
+            <Input type="email" value={setup.email} onChange={(e) => setSetup({ ...setup, email: e.target.value })} />
+          </div>
+          <Button className="w-full" onClick={() => void bootstrap()}>{t("common.save")}</Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {(overQuota || nearQuota) && (
+        <Alert variant={overQuota ? "destructive" : "default"}>
+          <Crown className="h-4 w-4" />
+          <AlertTitle>
+            {overQuota ? t("pm.quotaExceeded") : t("pm.quotaNear")}
+          </AlertTitle>
+          <AlertDescription className="flex items-center justify-between gap-3">
+            <span>{t("pm.quotaUsage", { used: units.length, total: UNIT_QUOTA })}</span>
+            <Button size="sm" variant={overQuota ? "secondary" : "default"}>
+              {t("pm.upgrade")}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      <Tabs defaultValue="buildings">
+        <TabsList>
+          <TabsTrigger value="buildings">{t("nav.buildings")}</TabsTrigger>
+          <TabsTrigger value="units">{t("nav.units")}</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="buildings" className="space-y-3">
+          <div className="flex justify-end">
+            <Dialog open={open} onOpenChange={setOpen}>
+              <DialogTrigger asChild>
+                <Button onClick={openAdd}><Plus className="mr-2 h-4 w-4" />{t("pm.addBuilding")}</Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>{editing ? t("pm.editBuilding") : t("pm.addBuilding")}</DialogTitle>
+                  <DialogDescription>{t("pm.buildingDesc")}</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-3">
+                  <div>
+                    <Label>{t("pm.buildingName")}</Label>
+                    <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                  </div>
+                  <div>
+                    <Label>{t("pm.address")}</Label>
+                    <Input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+                  </div>
+                  <div>
+                    <Label>{t("pm.area")}</Label>
+                    <Select value={form.area} onValueChange={(v) => setForm({ ...form, area: v })}>
+                      <SelectTrigger><SelectValue placeholder={t("pm.areaPlaceholder")} /></SelectTrigger>
+                      <SelectContent>
+                        {BAHRAIN_AREAS.map((a) => <SelectItem key={a} value={a}>{a}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>{t("pm.reraOa")}</Label>
+                    <Input
+                      placeholder="OA2026/0620"
+                      value={form.rera_oa_number}
+                      onChange={(e) => setForm({ ...form, rera_oa_number: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <Label>{t("pm.strataLicense")}</Label>
+                    <Input
+                      placeholder="A-12345"
+                      value={form.rera_strata_license}
+                      onChange={(e) => setForm({ ...form, rera_strata_license: e.target.value })}
+                    />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setOpen(false)}>{t("common.cancel")}</Button>
+                  <Button onClick={save}>{t("common.save")}</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {loading && <p className="text-sm text-muted-foreground">{t("common.loading")}</p>}
+            {!loading && buildings.length === 0 && (
+              <Card><CardContent className="p-6 text-sm text-muted-foreground">{t("pm.noBuildings")}</CardContent></Card>
+            )}
+            {buildings.map((b) => (
+              <Card key={b.id}>
+                <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
+                  <div className="flex items-start gap-2">
+                    <Building2 className="mt-1 h-4 w-4 text-primary" />
+                    <div>
+                      <CardTitle className="text-base">{b.name}</CardTitle>
+                      <p className="mt-1 text-xs text-muted-foreground">{b.address}</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-1">
+                    <Button size="icon" variant="ghost" onClick={() => openEdit(b)}><Pencil className="h-4 w-4" /></Button>
+                    <Button size="icon" variant="ghost" onClick={() => void remove(b.id)}>
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-2 text-xs">
+                  {b.building_code && (
+                    <div className="flex items-center justify-between gap-2 rounded-md border bg-muted/50 p-2">
+                      <div className="min-w-0">
+                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{t("pm.buildingCode")}</p>
+                        <p className="font-mono text-sm">{b.building_code}</p>
+                      </div>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => {
+                          navigator.clipboard.writeText(b.building_code!);
+                          toast.success(t("pm.codeCopied"));
+                        }}
+                      >
+                        <Copy className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )}
+                  <div className="flex flex-wrap gap-1">
+                    {b.area && <Badge variant="secondary">{b.area}</Badge>}
+                    {b.rera_oa_number && <Badge variant="secondary">OA {b.rera_oa_number}</Badge>}
+                    {b.rera_strata_license && <Badge variant="outline">Strata {b.rera_strata_license}</Badge>}
+                  </div>
+                  <p className="text-muted-foreground">
+                    {units.filter((u) => u.building_id === b.id).length} {t("nav.units")}
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="units">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">{t("pm.unitDirectory")}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t("pm.unit")}</TableHead>
+                    <TableHead>{t("nav.buildings")}</TableHead>
+                    <TableHead>{t("pm.status")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {units.length === 0 && (
+                    <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground">{t("pm.noUnits")}</TableCell></TableRow>
+                  )}
+                  {units.map((u) => (
+                    <TableRow key={u.id}>
+                      <TableCell className="font-mono">{u.unit_number}</TableCell>
+                      <TableCell>{u.building_name}</TableCell>
+                      <TableCell>
+                        <Badge variant={u.status === "vacant" ? "outline" : "secondary"}>{u.status}</Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}

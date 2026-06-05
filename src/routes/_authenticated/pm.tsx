@@ -1,0 +1,38 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
+import { DashboardShell } from "@/components/DashboardShell";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { BuildingsDirectoryTab } from "@/components/pm/BuildingsDirectoryTab";
+import { AmenitiesAdminTab } from "@/components/pm/AmenitiesAdminTab";
+import { MaintenanceDispatcherTab } from "@/components/pm/MaintenanceDispatcherTab";
+import { HoaGovernanceTab } from "@/components/pm/HoaGovernanceTab";
+import { SecurityLogTab } from "@/components/pm/SecurityLogTab";
+import { ReraExporterTab } from "@/components/pm/ReraExporterTab";
+
+export const Route = createFileRoute("/_authenticated/pm")({
+  component: PMHome,
+});
+
+function PMHome() {
+  const { t } = useTranslation();
+  return (
+    <DashboardShell title={t("pm.workspaceTitle")} subtitle={t("pm.workspaceSubtitle")}>
+      <Tabs defaultValue="directory" className="w-full">
+        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
+          <TabsTrigger value="directory">{t("pm.tabDirectory")}</TabsTrigger>
+          <TabsTrigger value="amenities">{t("pm.tabAmenities")}</TabsTrigger>
+          <TabsTrigger value="maintenance">{t("pm.tabMaintenance")}</TabsTrigger>
+          <TabsTrigger value="hoa">{t("pm.tabHoa")}</TabsTrigger>
+          <TabsTrigger value="security">{t("pm.tabSecurity")}</TabsTrigger>
+          <TabsTrigger value="rera">{t("pm.tabRera")}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="directory" className="mt-4"><BuildingsDirectoryTab /></TabsContent>
+        <TabsContent value="amenities" className="mt-4"><AmenitiesAdminTab /></TabsContent>
+        <TabsContent value="maintenance" className="mt-4"><MaintenanceDispatcherTab /></TabsContent>
+        <TabsContent value="hoa" className="mt-4"><HoaGovernanceTab /></TabsContent>
+        <TabsContent value="security" className="mt-4"><SecurityLogTab /></TabsContent>
+        <TabsContent value="rera" className="mt-4"><ReraExporterTab /></TabsContent>
+      </Tabs>
+    </DashboardShell>
+  );
+}

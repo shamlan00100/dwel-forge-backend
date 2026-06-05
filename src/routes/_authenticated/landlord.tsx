@@ -1,0 +1,118 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth-context";
+import { DashboardShell } from "@/components/DashboardShell";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { PropertiesPanel } from "@/components/landlord/PropertiesPanel";
+import { ReceiptApprovalTab } from "@/components/landlord/ReceiptApprovalTab";
+import { YieldTab } from "@/components/landlord/YieldTab";
+import { HoaAgmTab } from "@/components/landlord/HoaAgmTab";
+import { AmenitiesTab } from "@/components/tenant/AmenitiesTab";
+import { LifestyleTab } from "@/components/tenant/LifestyleTab";
+import { LinkInviteCard } from "@/components/LinkInviteCard";
+import { AddUnitCard } from "@/components/landlord/AddUnitCard";
+import { ManageUnitsDialog } from "@/components/landlord/ManageUnitsDialog";
+
+export const Route = createFileRoute("/_authenticated/landlord")({
+  component: LandlordHome,
+});
+
+type Mode = "owner" | "leased" | "vacant" | "mixed" | "none";
+
+function LandlordHome() {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const qc = useQueryClient();
+
+
+  const { data: portfolioMode = "none" } = useQuery<Mode>({
+    enabled: !!user,
+    queryKey: ["landlord-mode", user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("properties")
+        .select("is_leased, is_owner_occupied");
+      if (error) throw error;
+      const rows = data ?? [];
+      if (rows.length === 0) return "none";
+      const hasOwner = rows.some((r) => r.is_owner_occupied);
+      const hasLeased = rows.some((r) => r.is_leased && !r.is_owner_occupied);
+      const hasVacant = rows.some((r) => !r.is_leased && !r.is_owner_occupied);
+      const flags = [hasOwner, hasLeased, hasVacant].filter(Boolean).length;
+      if (flags > 1) return "mixed";
+      if (hasOwner) return "owner";
+      if (hasLeased) return "leased";
+      return "vacant";
+    },
+  });
+
+  const modeLabel: Record<Mode, string> = {
+    owner: t("landlord.modeResident"),
+    leased: t("landlord.modeInvestor"),
+    vacant: t("landlord.modeVacant"),
+    mixed: t("landlord.modeMixed"),
+    none: t("landlord.noProperties"),
+  };
+  const showInvestor = portfolioMode === "leased" || portfolioMode === "mixed";
+
+  return (
+    <DashboardShell
+      title={t("nav.overview")}
+      subtitle={t("tagline")}
+      actions={
+        <div className="flex items-center gap-2">
+          <Badge variant="secondary">{modeLabel[portfolioMode]}</Badge>
+          {portfolioMode !== "none" && <ManageUnitsDialog />}
+        </div>
+      }
+    >
+      {portfolioMode === "none" ? (
+        (() => {
+          const linkedBuilding =
+            typeof window !== "undefined"
+              ? localStorage.getItem("dwel_default_building")
+              : null;
+          if (linkedBuilding) {
+            return (
+              <div className="space-y-3">
+                <p className="text-center text-sm text-muted-foreground">
+                  {t("landlord.linkedNoUnits")}
+                </p>
+                <AddUnitCard
+                  buildingId={linkedBuilding}
+                  onAdded={() => qc.invalidateQueries({ queryKey: ["landlord-mode"] })}
+                />
+              </div>
+            );
+          }
+          return (
+            <LinkInviteCard
+              variant="landlord"
+              onLinked={() => qc.invalidateQueries({ queryKey: ["landlord-mode"] })}
+            />
+          );
+        })()
+      ) : (
+        <Tabs defaultValue="properties" className="space-y-4">
+          <TabsList className="flex-wrap">
+            <TabsTrigger value="properties">{t("nav.properties")}</TabsTrigger>
+            {showInvestor && <TabsTrigger value="rent">{t("landlord.verificationQueue")}</TabsTrigger>}
+            {showInvestor && <TabsTrigger value="yield">{t("nav.investor")}</TabsTrigger>}
+            <TabsTrigger value="hoa">{t("nav.hoa")}</TabsTrigger>
+            <TabsTrigger value="amenities">{t("nav.amenities")}</TabsTrigger>
+            <TabsTrigger value="lifestyle">{t("nav.lifestyle")}</TabsTrigger>
+          </TabsList>
+          <TabsContent value="properties"><PropertiesPanel /></TabsContent>
+          {showInvestor && <TabsContent value="rent"><ReceiptApprovalTab /></TabsContent>}
+          {showInvestor && <TabsContent value="yield"><YieldTab /></TabsContent>}
+          <TabsContent value="hoa"><HoaAgmTab /></TabsContent>
+          <TabsContent value="amenities"><AmenitiesTab /></TabsContent>
+          <TabsContent value="lifestyle"><LifestyleTab /></TabsContent>
+        </Tabs>
+      )}
+    </DashboardShell>
+  );
+}
