@@ -6,7 +6,8 @@ import { useAuth } from "@/lib/auth-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Home, KeyRound, DoorOpen, Copy, CheckCircle2, Share2, FileText } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Home, KeyRound, DoorOpen, Copy, CheckCircle2, Share2, FileText, Ruler } from "lucide-react";
 import { toast } from "sonner";
 import { LeaseDetailsDialog } from "./LeaseDetailsDialog";
 
