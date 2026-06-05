@@ -58,9 +58,9 @@ export function ReceiptApprovalTab() {
     if (!user) return;
     let remarks: string | null = null;
     if (!approve) {
-      const reason = typeof window !== "undefined" ? window.prompt(t("landlord.rejectionReasonPrompt") ?? "Reason for rejection (shown to tenant):") : null;
+      const reason = typeof window !== "undefined" ? window.prompt(t("landlord_extra.rejectionReasonPrompt") ?? "Reason for rejection (shown to tenant):") : null;
       if (!reason || !reason.trim()) {
-        toast.error(t("landlord.rejectionReasonRequired"));
+        toast.error(t("landlord_extra.rejectionReasonRequired"));
         return;
       }
       remarks = reason.trim();
