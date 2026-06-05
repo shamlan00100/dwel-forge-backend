@@ -316,6 +316,7 @@ export type Database = {
           billing_frequency: string
           building_code: string | null
           capex_contribution_per_sqm: number
+          capex_contribution_percent: number
           created_at: string
           id: string
           name: string
@@ -332,6 +333,7 @@ export type Database = {
           billing_frequency?: string
           building_code?: string | null
           capex_contribution_per_sqm?: number
+          capex_contribution_percent?: number
           created_at?: string
           id?: string
           name: string
@@ -348,6 +350,7 @@ export type Database = {
           billing_frequency?: string
           building_code?: string | null
           capex_contribution_per_sqm?: number
+          capex_contribution_percent?: number
           created_at?: string
           id?: string
           name?: string
