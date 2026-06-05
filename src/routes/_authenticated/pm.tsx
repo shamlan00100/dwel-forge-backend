@@ -8,6 +8,9 @@ import { MaintenanceDispatcherTab } from "@/components/pm/MaintenanceDispatcherT
 import { HoaGovernanceTab } from "@/components/pm/HoaGovernanceTab";
 import { SecurityLogTab } from "@/components/pm/SecurityLogTab";
 import { ReraExporterTab } from "@/components/pm/ReraExporterTab";
+import { PmFinanceTab } from "@/components/pm/PmFinanceTab";
+
+
 
 export const Route = createFileRoute("/_authenticated/pm")({
   component: PMHome,
