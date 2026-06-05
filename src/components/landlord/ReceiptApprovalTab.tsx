@@ -56,12 +56,22 @@ export function ReceiptApprovalTab() {
 
   async function decide(r: Receipt, approve: boolean) {
     if (!user) return;
+    let remarks: string | null = null;
+    if (!approve) {
+      const reason = typeof window !== "undefined" ? window.prompt(t("landlord.rejectionReasonPrompt") ?? "Reason for rejection (shown to tenant):") : null;
+      if (!reason || !reason.trim()) {
+        toast.error(t("landlord.rejectionReasonRequired"));
+        return;
+      }
+      remarks = reason.trim();
+    }
     const { error } = await supabase
       .from("receipt_uploads")
       .update({
         verified_status: approve ? "approved" : "rejected",
         verified_at: new Date().toISOString(),
         verified_by: user.id,
+        ...(remarks ? { landlord_remarks: remarks } : {}),
       })
       .eq("id", r.id);
     if (error) return toast.error(error.message);
