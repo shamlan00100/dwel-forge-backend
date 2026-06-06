@@ -1,14 +1,29 @@
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatBHD } from "@/lib/currency";
 import { currentQuarter } from "@/lib/finance";
-import { Download, TrendingUp, TrendingDown, Vault } from "lucide-react";
+import { uploadToVault, getSignedUrl } from "@/lib/storage";
+import { toast } from "sonner";
+import { Download, TrendingUp, TrendingDown, Vault, FileText, Pencil } from "lucide-react";
 
-type Building = { id: string; name: string; reserve_fund_balance: number };
+type Building = {
+  id: string;
+  name: string;
+  reserve_fund_balance: number;
+  reserve_fund_notes: string | null;
+  reserve_fund_statement_path: string | null;
+  reserve_fund_updated_at: string | null;
+};
 type Sci = { building_id: string; total_amount: number; status: string; period_start: string };
 type Opex = { building_id: string; amount: number; expense_date: string };
 type CapexPay = { capex_project_id: string; amount: number; paid_on: string };
