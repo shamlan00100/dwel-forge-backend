@@ -11,7 +11,8 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ShieldCheck, ShieldAlert, Check, X, HelpCircle } from "lucide-react";
 import { formatBHD, bhd } from "@/lib/currency";
-import { uploadToVault } from "@/lib/storage";
+import { uploadToVault, getSignedUrl } from "@/lib/storage";
+import { DocAttachments } from "@/components/pm/DocAttachments";
 import { toast } from "sonner";
 
 type Building = { id: string; name: string; rera_oa_number: string | null };
@@ -119,6 +120,34 @@ export function HoaAgmTab() {
     },
   });
 
+  const capexIds = capex.map((c) => c.id);
+  const { data: capexDocs = [] } = useQuery({
+    enabled: capexIds.length > 0,
+    queryKey: ["capex-docs", capexIds.join(",")],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("capex_documents")
+        .select("id,capex_project_id,doc_type,file_name,file_path")
+        .in("capex_project_id", capexIds);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const boardIds = boardMembers.map((m) => m.id);
+  const { data: boardDocs = [] } = useQuery({
+    enabled: boardIds.length > 0,
+    queryKey: ["board-docs", boardIds.join(",")],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("oa_board_member_documents")
+        .select("id,board_member_id,doc_type,file_name,file_path")
+        .in("board_member_id", boardIds);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
   const grouped = useMemo(() => properties.map((b) => ({
     building: b,
     members: boardMembers.filter((m) => m.building_id === b.id),
@@ -222,16 +251,31 @@ export function HoaAgmTab() {
                 <ul className="space-y-2">
                   {members.map((m) => {
                     const compliant = m.good_conduct_status && m.is_resident;
+                    const mdocs = boardDocs.filter((d) => d.board_member_id === m.id);
                     return (
-                      <li key={m.id} className="flex items-center justify-between rounded-md border p-2 text-sm">
-                        <div>
-                          <p className="font-medium">{m.profiles?.full_name ?? "—"}</p>
-                          <p className="text-xs text-muted-foreground capitalize">{m.role.replace("_", " ")}</p>
+                      <li key={m.id} className="space-y-2 rounded-md border p-2 text-sm">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="font-medium">{m.profiles?.full_name ?? "—"}</p>
+                            <p className="text-xs text-muted-foreground capitalize">{m.role.replace("_", " ")}</p>
+                          </div>
+                          <Badge variant={compliant ? "secondary" : "destructive"} className="gap-1">
+                            {compliant ? <ShieldCheck className="h-3 w-3" /> : <ShieldAlert className="h-3 w-3" />}
+                            {compliant ? t("landlord.reraOk") : t("landlord.reraFail")}
+                          </Badge>
                         </div>
-                        <Badge variant={compliant ? "secondary" : "destructive"} className="gap-1">
-                          {compliant ? <ShieldCheck className="h-3 w-3" /> : <ShieldAlert className="h-3 w-3" />}
-                          {compliant ? t("landlord.reraOk") : t("landlord.reraFail")}
-                        </Badge>
+                        {mdocs.length > 0 && (
+                          <DocAttachments
+                            docs={mdocs}
+                            types={[]}
+                            onUpload={() => {}}
+                            onOpen={async (p) => {
+                              try { window.open(await getSignedUrl(p), "_blank", "noopener"); }
+                              catch (e) { toast.error(e instanceof Error ? e.message : "Cannot open file"); }
+                            }}
+                            readOnly
+                          />
+                        )}
                       </li>
                     );
                   })}
@@ -243,18 +287,33 @@ export function HoaAgmTab() {
               <div>
                 <h4 className="mb-2 text-sm font-medium text-muted-foreground">Capital projects</h4>
                 <ul className="space-y-2">
-                  {cx.map((c) => (
-                    <li key={c.id} className="rounded-md border p-2 text-sm">
-                      <div className="flex items-center justify-between gap-2">
-                        <div>
-                          <p className="font-medium">{c.title}</p>
-                          <p className="text-xs text-muted-foreground">est. {formatBHD(c.estimated_cost)}{c.contractor_name ? ` · ${c.contractor_name}` : ""}</p>
+                  {cx.map((c) => {
+                    const cdocs = capexDocs.filter((d) => d.capex_project_id === c.id);
+                    return (
+                      <li key={c.id} className="space-y-2 rounded-md border p-2 text-sm">
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <p className="font-medium">{c.title}</p>
+                            <p className="text-xs text-muted-foreground">est. {formatBHD(c.estimated_cost)}{c.contractor_name ? ` · ${c.contractor_name}` : ""}</p>
+                          </div>
+                          <Badge variant="outline">{c.status.replace("_", " ")}</Badge>
                         </div>
-                        <Badge variant="outline">{c.status.replace("_", " ")}</Badge>
-                      </div>
-                      {c.description && <p className="mt-1 text-xs">{c.description}</p>}
-                    </li>
-                  ))}
+                        {c.description && <p className="mt-1 text-xs">{c.description}</p>}
+                        {cdocs.length > 0 && (
+                          <DocAttachments
+                            docs={cdocs}
+                            types={[]}
+                            onUpload={() => {}}
+                            onOpen={async (p) => {
+                              try { window.open(await getSignedUrl(p), "_blank", "noopener"); }
+                              catch (e) { toast.error(e instanceof Error ? e.message : "Cannot open file"); }
+                            }}
+                            readOnly
+                          />
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             )}

@@ -13,10 +13,13 @@ import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
 import { formatBHD, bhd } from "@/lib/currency";
+import { uploadToVault, getSignedUrl } from "@/lib/storage";
 import {
   CheckCircle2, ShieldAlert, Gavel, AlertTriangle, CalendarPlus, Users, Hammer, Plus, Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { DocAttachments } from "./DocAttachments";
+
 
 type Building = { id: string; name: string };
 type Board = {
@@ -40,8 +43,12 @@ type Capex = {
   start_date: string | null; end_date: string | null; contractor_name: string | null;
 };
 type Property = { id: string; building_id: string; unit_number: string; landlord_id: string | null };
+type BoardDoc = { id: string; board_member_id: string; doc_type: string; file_name: string; file_path: string };
+type CapexDoc = { id: string; capex_project_id: string; doc_type: string; file_name: string; file_path: string };
 
 const BOARD_ROLES = ["chairman", "vice_chairman", "treasurer", "secretary", "board_member"] as const;
+const BOARD_DOC_TYPES = ["appointment_letter", "contract", "good_conduct_certificate", "registration", "other"] as const;
+const CAPEX_DOC_TYPES = ["quotation", "approval", "plan", "timetable", "contract", "other"] as const;
 const CAPEX_STATUSES = ["proposed", "approved", "in_progress", "completed", "cancelled"] as const;
 
 export function HoaGovernanceTab() {
@@ -54,6 +61,8 @@ export function HoaGovernanceTab() {
   const [rsvps, setRsvps] = useState<Rsvp[]>([]);
   const [capex, setCapex] = useState<Capex[]>([]);
   const [properties, setProperties] = useState<Property[]>([]);
+  const [boardDocs, setBoardDocs] = useState<BoardDoc[]>([]);
+  const [capexDocs, setCapexDocs] = useState<CapexDoc[]>([]);
 
   const [calcAmount, setCalcAmount] = useState("120");
   const [calcMonths, setCalcMonths] = useState("6");
@@ -80,7 +89,7 @@ export function HoaGovernanceTab() {
   const [capexContractor, setCapexContractor] = useState("");
 
   const load = useCallback(async () => {
-    const [{ data: bs }, { data: bm }, { data: bl }, { data: ms }, { data: rs }, { data: cx }, { data: pr }] =
+    const [{ data: bs }, { data: bm }, { data: bl }, { data: ms }, { data: rs }, { data: cx }, { data: pr }, { data: bd }, { data: cd }] =
       await Promise.all([
         supabase.from("buildings").select("id,name"),
         supabase.from("oa_board_members").select("id,building_id,profile_id,role,good_conduct_status,is_resident"),
@@ -89,6 +98,8 @@ export function HoaGovernanceTab() {
         supabase.from("agm_rsvps").select("id,meeting_id,owner_id,response"),
         supabase.from("capex_projects").select("id,building_id,title,description,estimated_cost,actual_cost,status,start_date,end_date,contractor_name").order("created_at", { ascending: false }),
         supabase.from("properties").select("id,building_id,unit_number,landlord_id"),
+        supabase.from("oa_board_member_documents").select("id,board_member_id,doc_type,file_name,file_path"),
+        supabase.from("capex_documents").select("id,capex_project_id,doc_type,file_name,file_path"),
       ]);
     setBuildings((bs ?? []) as Building[]);
     const props = (pr ?? []) as Property[];
@@ -108,6 +119,8 @@ export function HoaGovernanceTab() {
     setMeetings((ms ?? []) as Meeting[]);
     setRsvps((rs ?? []) as Rsvp[]);
     setCapex((cx ?? []) as Capex[]);
+    setBoardDocs((bd ?? []) as BoardDoc[]);
+    setCapexDocs((cd ?? []) as CapexDoc[]);
     setOwnerNames(nameMap);
   }, []);
   const [ownerNames, setOwnerNames] = useState<Map<string, string>>(new Map());
@@ -209,6 +222,50 @@ export function HoaGovernanceTab() {
   async function deleteCapex(id: string) {
     const { error } = await supabase.from("capex_projects").delete().eq("id", id);
     if (error) toast.error(error.message); else void load();
+  }
+
+  async function uploadBoardDoc(member: Board, docType: string, file: File) {
+    try {
+      const path = await uploadToVault("documents", file);
+      const { error } = await supabase.from("oa_board_member_documents").insert({
+        board_member_id: member.id, building_id: member.building_id,
+        doc_type: docType, file_name: file.name, file_path: path,
+        uploaded_by: (await supabase.auth.getUser()).data.user?.id ?? null,
+      });
+      if (error) throw error;
+      toast.success("Document uploaded");
+      void load();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Upload failed"); }
+  }
+
+  async function deleteBoardDoc(d: BoardDoc) {
+    await supabase.storage.from("dwel-vault").remove([d.file_path]);
+    const { error } = await supabase.from("oa_board_member_documents").delete().eq("id", d.id);
+    if (error) toast.error(error.message); else void load();
+  }
+
+  async function uploadCapexDoc(projectId: string, docType: string, file: File) {
+    try {
+      const path = await uploadToVault("documents", file);
+      const { error } = await supabase.from("capex_documents").insert({
+        capex_project_id: projectId, doc_type: docType, file_name: file.name, file_path: path,
+        uploaded_by: (await supabase.auth.getUser()).data.user?.id ?? null,
+      });
+      if (error) throw error;
+      toast.success("Document uploaded");
+      void load();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Upload failed"); }
+  }
+
+  async function deleteCapexDoc(d: CapexDoc) {
+    await supabase.storage.from("dwel-vault").remove([d.file_path]);
+    const { error } = await supabase.from("capex_documents").delete().eq("id", d.id);
+    if (error) toast.error(error.message); else void load();
+  }
+
+  async function openDoc(path: string) {
+    try { window.open(await getSignedUrl(path), "_blank", "noopener"); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Cannot open file"); }
   }
 
   const inputCls = "w-full rounded-md border bg-background p-2 text-sm";
@@ -351,20 +408,30 @@ export function HoaGovernanceTab() {
             <div className="grid gap-2">
               {board.map((m) => {
                 const compliant = m.good_conduct_status && m.is_resident;
+                const docs = boardDocs.filter((d) => d.board_member_id === m.id);
                 return (
-                  <div key={m.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
-                    <div>
-                      <p className="font-medium">{m.full_name ?? m.profile_id.slice(0, 8)}</p>
-                      <p className="text-xs text-muted-foreground capitalize">{m.role.replace("_", " ")} · {buildingName(m.building_id)}</p>
+                  <div key={m.id} className="space-y-2 rounded-md border p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-medium">{m.full_name ?? m.profile_id.slice(0, 8)}</p>
+                        <p className="text-xs text-muted-foreground capitalize">{m.role.replace("_", " ")} · {buildingName(m.building_id)}</p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1">
+                        <Badge variant={m.is_resident ? "secondary" : "destructive"}>{m.is_resident ? t("pm.resident") : t("pm.nonResident")}</Badge>
+                        <Badge variant={m.good_conduct_status ? "secondary" : "destructive"}>
+                          {m.good_conduct_status ? <><CheckCircle2 className="mr-1 h-3 w-3" />{t("pm.goodConduct")}</> : <><ShieldAlert className="mr-1 h-3 w-3" />{t("pm.goodConductMissing")}</>}
+                        </Badge>
+                        <Badge variant={compliant ? "default" : "outline"}>{compliant ? t("pm.reraVerified") : t("pm.reviewNeeded")}</Badge>
+                        <Button size="icon" variant="ghost" onClick={() => void removeBoardMember(m.id)}><Trash2 className="h-4 w-4" /></Button>
+                      </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-1">
-                      <Badge variant={m.is_resident ? "secondary" : "destructive"}>{m.is_resident ? t("pm.resident") : t("pm.nonResident")}</Badge>
-                      <Badge variant={m.good_conduct_status ? "secondary" : "destructive"}>
-                        {m.good_conduct_status ? <><CheckCircle2 className="mr-1 h-3 w-3" />{t("pm.goodConduct")}</> : <><ShieldAlert className="mr-1 h-3 w-3" />{t("pm.goodConductMissing")}</>}
-                      </Badge>
-                      <Badge variant={compliant ? "default" : "outline"}>{compliant ? t("pm.reraVerified") : t("pm.reviewNeeded")}</Badge>
-                      <Button size="icon" variant="ghost" onClick={() => void removeBoardMember(m.id)}><Trash2 className="h-4 w-4" /></Button>
-                    </div>
+                    <DocAttachments
+                      docs={docs}
+                      types={BOARD_DOC_TYPES as readonly string[]}
+                      onUpload={(type, file) => void uploadBoardDoc(m, type, file)}
+                      onOpen={openDoc}
+                      onDelete={(d) => void deleteBoardDoc(d as BoardDoc)}
+                    />
                   </div>
                 );
               })}
@@ -405,26 +472,36 @@ export function HoaGovernanceTab() {
             <p className="text-sm text-muted-foreground">No capex projects yet.</p>
           ) : (
             <div className="space-y-2">
-              {capex.map((c) => (
-                <div key={c.id} className="rounded-md border p-3">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <p className="font-medium">{c.title}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {buildingName(c.building_id)} · est. {formatBHD(c.estimated_cost)}{c.contractor_name ? ` · ${c.contractor_name}` : ""}
-                      </p>
-                      {c.description && <p className="mt-1 text-sm">{c.description}</p>}
+              {capex.map((c) => {
+                const docs = capexDocs.filter((d) => d.capex_project_id === c.id);
+                return (
+                  <div key={c.id} className="space-y-2 rounded-md border p-3">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <p className="font-medium">{c.title}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {buildingName(c.building_id)} · est. {formatBHD(c.estimated_cost)}{c.contractor_name ? ` · ${c.contractor_name}` : ""}
+                        </p>
+                        {c.description && <p className="mt-1 text-sm">{c.description}</p>}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1">
+                        <Badge variant={c.status === "completed" ? "secondary" : c.status === "cancelled" ? "outline" : "default"}>{c.status.replace("_", " ")}</Badge>
+                        <select className="rounded-md border bg-background p-1 text-xs" value={c.status} onChange={(e) => void updateCapexStatus(c.id, e.target.value)}>
+                          {CAPEX_STATUSES.map((s) => <option key={s} value={s}>{s.replace("_", " ")}</option>)}
+                        </select>
+                        <Button size="icon" variant="ghost" onClick={() => void deleteCapex(c.id)}><Trash2 className="h-4 w-4" /></Button>
+                      </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-1">
-                      <Badge variant={c.status === "completed" ? "secondary" : c.status === "cancelled" ? "outline" : "default"}>{c.status.replace("_", " ")}</Badge>
-                      <select className="rounded-md border bg-background p-1 text-xs" value={c.status} onChange={(e) => void updateCapexStatus(c.id, e.target.value)}>
-                        {CAPEX_STATUSES.map((s) => <option key={s} value={s}>{s.replace("_", " ")}</option>)}
-                      </select>
-                      <Button size="icon" variant="ghost" onClick={() => void deleteCapex(c.id)}><Trash2 className="h-4 w-4" /></Button>
-                    </div>
+                    <DocAttachments
+                      docs={docs}
+                      types={CAPEX_DOC_TYPES as readonly string[]}
+                      onUpload={(type, file) => void uploadCapexDoc(c.id, type, file)}
+                      onOpen={openDoc}
+                      onDelete={(d) => void deleteCapexDoc(d as CapexDoc)}
+                    />
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </CardContent>
