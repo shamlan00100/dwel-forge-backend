@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,12 +11,13 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { formatBHD } from "@/lib/currency";
 import { toast } from "sonner";
-import { Plus, Sparkles, Package } from "lucide-react";
-import { ExtractAssetsDialog } from "./ExtractAssetsDialog";
+import { Plus, Sparkles, Package, Check, X, Loader2 } from "lucide-react";
+import { extractAssetsFromCapex } from "@/lib/asset-extraction.functions";
 
 type Building = { id: string; name: string };
-type CapexProject = { id: string; title: string; building_id: string };
+type CapexProject = { id: string; title: string; building_id: string; document_path: string | null };
 type Asset = {
   id: string;
   building_id: string;
@@ -34,7 +36,7 @@ export function AssetRegisterTab({ scope }: { scope: "pm" | "owner" }) {
   const qc = useQueryClient();
   const [buildingFilter, setBuildingFilter] = useState<string>("all");
   const [addOpen, setAddOpen] = useState(false);
-  const [extractOpen, setExtractOpen] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
 
   const { data: buildings = [] } = useQuery<Building[]>({
     queryKey: ["asset-buildings", scope],
@@ -62,7 +64,7 @@ export function AssetRegisterTab({ scope }: { scope: "pm" | "owner" }) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("capex_projects")
-        .select("id, title, building_id")
+        .select("id, title, building_id, document_path")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as CapexProject[];
@@ -81,13 +83,32 @@ export function AssetRegisterTab({ scope }: { scope: "pm" | "owner" }) {
     },
   });
 
-  const filtered = useMemo(
+  const scoped = useMemo(
     () => (buildingFilter === "all" ? assets : assets.filter((a) => a.building_id === buildingFilter)),
     [assets, buildingFilter],
   );
+  const pending = scoped.filter((a) => a.status === "pending");
+  const live = scoped.filter((a) => a.status !== "pending");
 
   const buildingName = (id: string) => buildings.find((b) => b.id === id)?.name ?? "—";
   const projectTitle = (id: string | null) => (id ? capexProjects.find((p) => p.id === id)?.title ?? id.slice(0, 8) : "—");
+
+  async function approve(a: Asset) {
+    const { error } = await supabase
+      .from("assets")
+      .update({ status: a.warranty_until ? "warranty" : "active", install_date: new Date().toISOString().slice(0, 10) })
+      .eq("id", a.id);
+    if (error) { toast.error(error.message); return; }
+    toast.success(`Approved: ${a.name}`);
+    qc.invalidateQueries({ queryKey: ["assets-list"] });
+  }
+
+  async function reject(a: Asset) {
+    const { error } = await supabase.from("assets").delete().eq("id", a.id);
+    if (error) { toast.error(error.message); return; }
+    toast.success(`Rejected: ${a.name}`);
+    qc.invalidateQueries({ queryKey: ["assets-list"] });
+  }
 
   return (
     <div className="space-y-4">
@@ -103,8 +124,8 @@ export function AssetRegisterTab({ scope }: { scope: "pm" | "owner" }) {
         </div>
         {scope === "pm" && (
           <div className="flex items-center gap-2">
-            <Button variant="outline" onClick={() => setExtractOpen(true)}>
-              <Sparkles className="mr-1.5 h-4 w-4" />AI extract from document
+            <Button variant="outline" onClick={() => setScanOpen(true)}>
+              <Sparkles className="mr-1.5 h-4 w-4" />Scan CAPEX document
             </Button>
             <Dialog open={addOpen} onOpenChange={setAddOpen}>
               <DialogTrigger asChild>
@@ -121,17 +142,57 @@ export function AssetRegisterTab({ scope }: { scope: "pm" | "owner" }) {
         )}
       </div>
 
+      {scope === "pm" && pending.length > 0 && (
+        <Card className="border-amber-500/50">
+          <CardHeader className="pb-2">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Sparkles className="h-4 w-4 text-amber-600" />Pending review
+              <Badge variant="secondary" className="ml-2">{pending.length}</Badge>
+            </CardTitle>
+            <p className="text-xs text-muted-foreground">
+              Items the AI extracted from CAPEX documents. Approve to add to the register, reject to discard.
+            </p>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              {pending.map((a) => (
+                <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3">
+                  <div className="flex-1 min-w-[200px]">
+                    <div className="font-medium">{a.name}</div>
+                    <div className="flex flex-wrap gap-2 text-xs text-muted-foreground mt-0.5">
+                      {a.category && <span>{a.category}</span>}
+                      <span>· {buildingName(a.building_id)}</span>
+                      <span>· {projectTitle(a.capex_project_id)}</span>
+                      {a.cost != null && <span>· {formatBHD(a.cost)}</span>}
+                      {a.useful_life_years && <span>· {a.useful_life_years} yrs</span>}
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button size="sm" onClick={() => void approve(a)}>
+                      <Check className="mr-1 h-3.5 w-3.5" />Approve
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => void reject(a)}>
+                      <X className="mr-1 h-3.5 w-3.5" />Reject
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center gap-2 text-base">
             <Package className="h-4 w-4" />Asset Register
-            <Badge variant="secondary" className="ml-2">{filtered.length}</Badge>
+            <Badge variant="secondary" className="ml-2">{live.length}</Badge>
           </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
             <p className="py-6 text-center text-sm text-muted-foreground">Loading…</p>
-          ) : filtered.length === 0 ? (
+          ) : live.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">No assets tracked yet.</p>
           ) : (
             <div className="overflow-x-auto">
@@ -147,7 +208,7 @@ export function AssetRegisterTab({ scope }: { scope: "pm" | "owner" }) {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filtered.map((a) => (
+                  {live.map((a) => (
                     <TableRow key={a.id}>
                       <TableCell>
                         <div className="font-medium">{a.name}</div>
@@ -171,16 +232,79 @@ export function AssetRegisterTab({ scope }: { scope: "pm" | "owner" }) {
         </CardContent>
       </Card>
 
-      {scope === "pm" && extractOpen && (
-        <ExtractAssetsDialog
-          buildings={buildings}
+      {scope === "pm" && scanOpen && (
+        <ScanCapexDialog
           capexProjects={capexProjects}
-          existingAssets={assets}
-          onClose={() => setExtractOpen(false)}
-          onSaved={() => { qc.invalidateQueries({ queryKey: ["assets-list"] }); setExtractOpen(false); }}
+          onClose={() => setScanOpen(false)}
+          onDone={() => { qc.invalidateQueries({ queryKey: ["assets-list"] }); setScanOpen(false); }}
         />
       )}
     </div>
+  );
+}
+
+function ScanCapexDialog({
+  capexProjects, onClose, onDone,
+}: {
+  capexProjects: CapexProject[];
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const extractFn = useServerFn(extractAssetsFromCapex);
+  const eligible = capexProjects.filter((p) => p.document_path);
+  const [capexId, setCapexId] = useState<string>(eligible[0]?.id ?? "");
+  const [running, setRunning] = useState(false);
+
+  async function run() {
+    if (!capexId) { toast.error("Pick a CAPEX project with an attached document"); return; }
+    setRunning(true);
+    try {
+      const result = await extractFn({ data: { capexProjectId: capexId } });
+      const bits = [
+        `${result.staged} asset(s) staged for review`,
+        `${result.skipped_expenses} expense line(s) filtered`,
+        `${result.skipped_low_value} item(s) under BHD ${result.threshold_bhd} filtered`,
+      ];
+      toast.success("Scan complete", { description: bits.join(" · ") });
+      onDone();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Extraction failed");
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && !running && onClose()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Sparkles className="h-4 w-4" />Scan CAPEX document</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3">
+          <p className="text-sm text-muted-foreground">
+            The AI reads the quote/invoice already attached to a CAPEX project, extracts physical assets, and stages them for your review.
+            Installation fees, labor, and items under BHD 100 are filtered automatically.
+          </p>
+          <div className="space-y-1.5">
+            <Label>CAPEX project</Label>
+            <Select value={capexId} onValueChange={setCapexId}>
+              <SelectTrigger><SelectValue placeholder="Select project" /></SelectTrigger>
+              <SelectContent>
+                {eligible.length === 0 ? (
+                  <div className="p-2 text-xs text-muted-foreground">No CAPEX projects with attached documents.</div>
+                ) : eligible.map((p) => <SelectItem key={p.id} value={p.id}>{p.title}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose} disabled={running}>Cancel</Button>
+          <Button onClick={() => void run()} disabled={running || !capexId}>
+            {running ? <><Loader2 className="mr-1.5 h-4 w-4 animate-spin" />Scanning…</> : <><Sparkles className="mr-1.5 h-4 w-4" />Scan with AI</>}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -214,6 +338,7 @@ function AddAssetDialog({
         capex_project_id: capexId || null,
         name,
         category: category || null,
+        status: "active",
         install_date: installDate || null,
         useful_life_years: life ? Number(life) : null,
         vendor_name: vendor || null,
