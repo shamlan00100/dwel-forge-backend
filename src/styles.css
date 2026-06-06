@@ -300,7 +300,15 @@
   border: 1px solid var(--border);
   overflow: hidden;
 }
-@utility role-header::before {
+@utility role-header {
+  position: relative;
+  border-radius: calc(var(--radius) + 4px);
+  padding: 1rem 1.25rem;
+  background: linear-gradient(135deg, var(--role-wash, transparent) 0%, transparent 70%);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.role-header::before {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
