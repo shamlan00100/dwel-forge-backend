@@ -11,7 +11,8 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ShieldCheck, ShieldAlert, Check, X, HelpCircle } from "lucide-react";
 import { formatBHD, bhd } from "@/lib/currency";
-import { uploadToVault } from "@/lib/storage";
+import { uploadToVault, getSignedUrl } from "@/lib/storage";
+import { DocAttachments } from "@/components/pm/DocAttachments";
 import { toast } from "sonner";
 
 type Building = { id: string; name: string; rera_oa_number: string | null };
