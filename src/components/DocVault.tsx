@@ -441,6 +441,11 @@ export function DocVault({ scope }: { scope: "pm" | "owner" }) {
                         {i.period}
                       </span>
                     )}
+                    {isDemoPath(i.path) && (
+                      <span className="rounded-full border border-dashed bg-muted/40 px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                        Demo
+                      </span>
+                    )}
                   </div>
                   <p className="mt-1 truncate text-sm font-medium hover:underline">{i.name}</p>
                   {i.sub && (
