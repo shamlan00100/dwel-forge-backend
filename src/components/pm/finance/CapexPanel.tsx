@@ -61,6 +61,8 @@ export function CapexPanel() {
   const [newProjOpen, setNewProjOpen] = useState(false);
   const [payFor, setPayFor] = useState<Project | null>(null);
   const [attachFor, setAttachFor] = useState<Project | null>(null);
+  const [deleteFor, setDeleteFor] = useState<Project | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
 
   const { data: buildings = [] } = useQuery<Building[]>({
