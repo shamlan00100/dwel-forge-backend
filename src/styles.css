@@ -261,6 +261,14 @@
   --role: var(--tenant);
   --role-stem: var(--tenant-stem);
   --role-wash: var(--tenant-bg);
+  --sidebar: #051a2a;
+  --sidebar-foreground: #e6f4ff;
+  --sidebar-primary: var(--tenant);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgba(14, 165, 233, 0.16);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(14, 165, 233, 0.18);
+  --sidebar-ring: var(--tenant);
 }
 .role-owner,
 .role-landlord {
@@ -271,6 +279,14 @@
   --role: var(--owner);
   --role-stem: var(--owner-stem);
   --role-wash: var(--owner-bg);
+  --sidebar: #042018;
+  --sidebar-foreground: #e6fff5;
+  --sidebar-primary: var(--owner);
+  --sidebar-primary-foreground: #042018;
+  --sidebar-accent: rgba(16, 185, 129, 0.16);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(16, 185, 129, 0.18);
+  --sidebar-ring: var(--owner);
 }
 .role-manager,
 .role-pm {
@@ -281,6 +297,14 @@
   --role: var(--manager);
   --role-stem: var(--manager-stem);
   --role-wash: var(--manager-bg);
+  --sidebar: #150f24;
+  --sidebar-foreground: #f1ecff;
+  --sidebar-primary: var(--manager);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgba(124, 58, 237, 0.2);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(124, 58, 237, 0.22);
+  --sidebar-ring: var(--manager);
 }
 .role-vendor {
   --accent: var(--vendor);
@@ -290,22 +314,51 @@
   --role: var(--vendor);
   --role-stem: var(--vendor-stem);
   --role-wash: var(--vendor-bg);
+  --sidebar: #1f1607;
+  --sidebar-foreground: #fff5e0;
+  --sidebar-primary: var(--vendor);
+  --sidebar-primary-foreground: #1f1607;
+  --sidebar-accent: rgba(245, 158, 11, 0.2);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(245, 158, 11, 0.22);
+  --sidebar-ring: var(--vendor);
+}
+
+/* ── Sidebar active state: role-colored left bar + soft wash ── */
+[data-sidebar="menu-button"][data-active="true"] {
+  position: relative;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--role, var(--sidebar-primary)) 24%, transparent),
+    color-mix(in oklab, var(--role, var(--sidebar-primary)) 6%, transparent)
+  );
+  color: #ffffff;
+}
+[data-sidebar="menu-button"][data-active="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--role, var(--sidebar-primary));
+}
+[data-sidebar="menu-button"]:hover {
+  background: color-mix(in oklab, var(--role, var(--sidebar-primary)) 10%, transparent);
 }
 
 @utility role-header {
   position: relative;
-  border-radius: calc(var(--radius) + 4px);
-  padding: 1rem 1.25rem;
-  background: linear-gradient(135deg, var(--role-wash, transparent) 0%, transparent 70%);
-  border: 1px solid var(--border);
-  overflow: hidden;
-}
-@utility role-header {
-  position: relative;
-  border-radius: calc(var(--radius) + 4px);
-  padding: 1rem 1.25rem;
-  background: linear-gradient(135deg, var(--role-wash, transparent) 0%, transparent 70%);
-  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 6px);
+  padding: 1.125rem 1.25rem;
+  background:
+    linear-gradient(135deg, color-mix(in oklab, var(--role, var(--accent)) 14%, transparent) 0%, transparent 65%),
+    var(--card);
+  border: 1px solid color-mix(in oklab, var(--role, var(--accent)) 18%, var(--border));
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 8px 24px -12px color-mix(in oklab, var(--role, var(--accent)) 40%, transparent);
   overflow: hidden;
 }
 .role-header::before {
@@ -314,8 +367,9 @@
   inset: 0 auto 0 0;
   width: 4px;
   background: var(--role, var(--accent));
-  opacity: 0.85;
+  opacity: 0.9;
 }
+
 @utility role-chip {
   display: inline-flex;
   align-items: center;
@@ -330,3 +384,101 @@
   color: var(--role, var(--accent));
   border: 1px solid color-mix(in oklab, var(--role, var(--accent)) 25%, transparent);
 }
+
+@utility surface-soft {
+  background: var(--role-wash, var(--muted));
+  border-radius: var(--radius-lg);
+  padding: 0.875rem 1rem;
+}
+
+/* ── Auto-elevate every shadcn Card inside a role scope ──
+ * Targets the base classes shadcn Card emits (rounded-{lg|xl} + border + bg-card)
+ * so we get depth + faint role wash everywhere without touching JSX.
+ */
+:where(.role-tenant, .role-owner, .role-landlord, .role-manager, .role-pm, .role-vendor)
+  :is(.rounded-lg, .rounded-xl).border.bg-card {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--role, var(--accent)) 6%, var(--card)) 0%,
+      var(--card) 65%
+    );
+  border-color: color-mix(in oklab, var(--role, var(--accent)) 14%, var(--border));
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.5) inset,
+    0 1px 3px rgba(15, 23, 42, 0.04),
+    0 10px 28px -14px color-mix(in oklab, var(--role, var(--accent)) 30%, transparent);
+  transition: box-shadow 200ms ease, border-color 200ms ease, transform 200ms ease;
+}
+
+.dark :where(.role-tenant, .role-owner, .role-landlord, .role-manager, .role-pm, .role-vendor)
+  :is(.rounded-lg, .rounded-xl).border.bg-card {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--role, var(--accent)) 12%, var(--card)) 0%,
+      var(--card) 70%
+    );
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 10px 30px -14px color-mix(in oklab, var(--role, var(--accent)) 60%, transparent);
+}
+
+@utility card-feature {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--role, var(--accent)) 12%, var(--card)) 0%,
+      var(--card) 60%
+    );
+  border: 1px solid color-mix(in oklab, var(--role, var(--accent)) 22%, var(--border));
+  border-radius: calc(var(--radius) + 8px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 14px 36px -16px color-mix(in oklab, var(--role, var(--accent)) 50%, transparent);
+}
+.card-feature::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--role, var(--accent)),
+    color-mix(in oklab, var(--role, var(--accent)) 35%, transparent)
+  );
+}
+
+/* ── Tabs: pill segmented-control feel with role tint ── */
+:where(.role-tenant, .role-owner, .role-landlord, .role-manager, .role-pm, .role-vendor)
+  [role="tablist"] {
+  background: color-mix(in oklab, var(--role, var(--accent)) 8%, var(--muted));
+  border: 1px solid color-mix(in oklab, var(--role, var(--accent)) 14%, var(--border));
+  border-radius: 999px;
+  padding: 4px;
+  height: auto;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) inset;
+}
+:where(.role-tenant, .role-owner, .role-landlord, .role-manager, .role-pm, .role-vendor)
+  [role="tab"] {
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  transition: color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+:where(.role-tenant, .role-owner, .role-landlord, .role-manager, .role-pm, .role-vendor)
+  [role="tab"]:hover {
+  color: var(--role, var(--accent));
+}
+:where(.role-tenant, .role-owner, .role-landlord, .role-manager, .role-pm, .role-vendor)
+  [role="tab"][data-state="active"] {
+  background: var(--card);
+  color: var(--role, var(--accent));
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    0 4px 12px -6px color-mix(in oklab, var(--role, var(--accent)) 50%, transparent);
+}
+
