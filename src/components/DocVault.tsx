@@ -330,13 +330,25 @@ export function DocVault({ scope }: { scope: "pm" | "owner" }) {
     });
   }, [items, search, activeSources]);
 
+  function isDemoPath(p: string) {
+    return /^(seed\/|simulated\/|demo\/)/i.test(p);
+  }
+
   async function open(path: string) {
+    if (isDemoPath(path)) {
+      toast.info("This is a demo/seed entry — no actual file was uploaded.");
+      return;
+    }
     try {
-      // If path is already a full URL, open directly; otherwise sign it.
       if (/^https?:\/\//.test(path)) window.open(path, "_blank", "noopener");
       else window.open(await getSignedUrl(path), "_blank", "noopener");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Cannot open file");
+      const msg = e instanceof Error ? e.message : String(e);
+      if (/not found|object/i.test(msg)) {
+        toast.error("File is missing from storage. It may have been deleted or never uploaded.");
+      } else {
+        toast.error(msg || "Cannot open file");
+      }
     }
   }
 
@@ -427,6 +439,11 @@ export function DocVault({ scope }: { scope: "pm" | "owner" }) {
                     {i.period && (
                       <span className="rounded-full border bg-muted/40 px-1.5 py-0.5 text-[10px] text-muted-foreground">
                         {i.period}
+                      </span>
+                    )}
+                    {isDemoPath(i.path) && (
+                      <span className="rounded-full border border-dashed bg-muted/40 px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                        Demo
                       </span>
                     )}
                   </div>
