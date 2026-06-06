@@ -119,6 +119,34 @@ export function HoaAgmTab() {
     },
   });
 
+  const capexIds = capex.map((c) => c.id);
+  const { data: capexDocs = [] } = useQuery({
+    enabled: capexIds.length > 0,
+    queryKey: ["capex-docs", capexIds.join(",")],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("capex_documents")
+        .select("id,capex_project_id,doc_type,file_name,file_path")
+        .in("capex_project_id", capexIds);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const boardIds = boardMembers.map((m) => m.id);
+  const { data: boardDocs = [] } = useQuery({
+    enabled: boardIds.length > 0,
+    queryKey: ["board-docs", boardIds.join(",")],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("oa_board_member_documents")
+        .select("id,board_member_id,doc_type,file_name,file_path")
+        .in("board_member_id", boardIds);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
   const grouped = useMemo(() => properties.map((b) => ({
     building: b,
     members: boardMembers.filter((m) => m.building_id === b.id),
