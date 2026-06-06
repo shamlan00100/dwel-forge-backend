@@ -212,10 +212,19 @@ export const extractAssetsFromCapex = createServerFn({ method: "POST" })
       if (insErr) throw new Error(insErr.message);
     }
 
+    // Record which paths have now been scanned so re-runs skip them
+    if (scannedPaths.length > 0) {
+      await supabase.from("capex_scanned_documents").upsert(
+        scannedPaths.map((p) => ({ capex_project_id: project.id, path: p, scanned_by: userId })),
+        { onConflict: "capex_project_id,path", ignoreDuplicates: true },
+      );
+    }
+
     return {
       staged: toInsert.length,
       skipped_expenses,
       skipped_low_value,
+      skipped_already_scanned: alreadySet.size,
       files_processed: filesProcessed,
       threshold_bhd: MIN_ASSET_VALUE_BHD,
     };
