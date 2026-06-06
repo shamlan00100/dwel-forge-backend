@@ -222,6 +222,50 @@ export function HoaGovernanceTab() {
     if (error) toast.error(error.message); else void load();
   }
 
+  async function uploadBoardDoc(member: Board, docType: string, file: File) {
+    try {
+      const path = await uploadToVault("documents", file);
+      const { error } = await supabase.from("oa_board_member_documents").insert({
+        board_member_id: member.id, building_id: member.building_id,
+        doc_type: docType, file_name: file.name, file_path: path,
+        uploaded_by: (await supabase.auth.getUser()).data.user?.id ?? null,
+      });
+      if (error) throw error;
+      toast.success("Document uploaded");
+      void load();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Upload failed"); }
+  }
+
+  async function deleteBoardDoc(d: BoardDoc) {
+    await supabase.storage.from("dwel-vault").remove([d.file_path]);
+    const { error } = await supabase.from("oa_board_member_documents").delete().eq("id", d.id);
+    if (error) toast.error(error.message); else void load();
+  }
+
+  async function uploadCapexDoc(projectId: string, docType: string, file: File) {
+    try {
+      const path = await uploadToVault("documents", file);
+      const { error } = await supabase.from("capex_documents").insert({
+        capex_project_id: projectId, doc_type: docType, file_name: file.name, file_path: path,
+        uploaded_by: (await supabase.auth.getUser()).data.user?.id ?? null,
+      });
+      if (error) throw error;
+      toast.success("Document uploaded");
+      void load();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Upload failed"); }
+  }
+
+  async function deleteCapexDoc(d: CapexDoc) {
+    await supabase.storage.from("dwel-vault").remove([d.file_path]);
+    const { error } = await supabase.from("capex_documents").delete().eq("id", d.id);
+    if (error) toast.error(error.message); else void load();
+  }
+
+  async function openDoc(path: string) {
+    try { window.open(await getSignedUrl(path), "_blank", "noopener"); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Cannot open file"); }
+  }
+
   const inputCls = "w-full rounded-md border bg-background p-2 text-sm";
 
   return (
