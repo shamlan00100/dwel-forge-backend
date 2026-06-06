@@ -17,6 +17,7 @@ import { LifestyleTab } from "@/components/tenant/LifestyleTab";
 import { LinkInviteCard } from "@/components/LinkInviteCard";
 import { AddUnitCard } from "@/components/landlord/AddUnitCard";
 import { ManageUnitsDialog } from "@/components/landlord/ManageUnitsDialog";
+import { useHashTab } from "@/hooks/use-hash-tab";
 
 export const Route = createFileRoute("/_authenticated/landlord")({
   component: LandlordHome,
@@ -28,6 +29,7 @@ function LandlordHome() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const qc = useQueryClient();
+  const tabs = useHashTab("properties");
 
 
   const { data: portfolioMode = "none" } = useQuery<Mode>({
@@ -98,7 +100,7 @@ function LandlordHome() {
           );
         })()
       ) : (
-        <Tabs defaultValue="properties" className="space-y-4">
+        <Tabs value={tabs.value} onValueChange={tabs.onValueChange} className="space-y-4">
           <TabsList className="flex-wrap">
             <TabsTrigger value="properties">{t("nav.properties")}</TabsTrigger>
             {showInvestor && <TabsTrigger value="rent">{t("landlord.verificationQueue")}</TabsTrigger>}
