@@ -149,7 +149,12 @@ export function CapexPanel() {
                       </CardTitle>
                       <p className="mt-1 text-xs text-muted-foreground">{buildingName(p.building_id)} {p.contractor_name && `· ${p.contractor_name}`}</p>
                     </div>
-                    <Badge variant={p.status === "completed" ? "secondary" : p.status === "in_progress" ? "default" : "outline"}>{p.status}</Badge>
+                    <div className="flex items-center gap-2">
+                      {p.document_path && (
+                        <Button size="icon" variant="ghost" onClick={() => void viewInvoice(p.document_path)} aria-label="quote"><FileText className="h-4 w-4" /></Button>
+                      )}
+                      <Badge variant={p.status === "completed" ? "secondary" : p.status === "in_progress" ? "default" : "outline"}>{p.status}</Badge>
+                    </div>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-3">
