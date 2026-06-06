@@ -261,7 +261,7 @@
   --role: var(--tenant);
   --role-stem: var(--tenant-stem);
   --role-wash: var(--tenant-bg);
-  --sidebar: #051a2a;
+  --sidebar: #0c3354;
   --sidebar-foreground: #e6f4ff;
   --sidebar-primary: var(--tenant);
   --sidebar-primary-foreground: #ffffff;
@@ -279,7 +279,7 @@
   --role: var(--owner);
   --role-stem: var(--owner-stem);
   --role-wash: var(--owner-bg);
-  --sidebar: #042018;
+  --sidebar: #0b3d2e;
   --sidebar-foreground: #e6fff5;
   --sidebar-primary: var(--owner);
   --sidebar-primary-foreground: #042018;
@@ -297,7 +297,7 @@
   --role: var(--manager);
   --role-stem: var(--manager-stem);
   --role-wash: var(--manager-bg);
-  --sidebar: #150f24;
+  --sidebar: #2a1d4d;
   --sidebar-foreground: #f1ecff;
   --sidebar-primary: var(--manager);
   --sidebar-primary-foreground: #ffffff;
@@ -314,7 +314,7 @@
   --role: var(--vendor);
   --role-stem: var(--vendor-stem);
   --role-wash: var(--vendor-bg);
-  --sidebar: #1f1607;
+  --sidebar: #4a3210;
   --sidebar-foreground: #fff5e0;
   --sidebar-primary: var(--vendor);
   --sidebar-primary-foreground: #1f1607;
