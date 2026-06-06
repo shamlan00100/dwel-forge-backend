@@ -32,9 +32,20 @@ function AuthenticatedLayout() {
     );
   }
 
+  const roleClass =
+    profile.role === "tenant"
+      ? "role-tenant"
+      : profile.role === "landlord"
+        ? "role-owner"
+        : profile.role === "building_manager"
+          ? "role-manager"
+          : profile.role === "vendor"
+            ? "role-vendor"
+            : "";
+
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full">
+      <div className={`flex min-h-screen w-full ${roleClass}`}>
         <AppSidebar />
         <div className="flex flex-1 flex-col">
           <header className="flex h-12 items-center border-b px-3">

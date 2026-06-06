@@ -38,6 +38,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { LangSwitcher } from "./LangSwitcher";
 import { useAuth } from "@/lib/auth-context";
+import { AppIcon } from "@/components/brand/AppIcon";
 import type { Database } from "@/integrations/supabase/types";
 
 type Role = Database["public"]["Enums"]["app_role"];
@@ -93,14 +94,26 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <div className="flex items-center gap-2.5 px-2 py-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[var(--gold)] font-brand text-[18px] font-bold leading-none text-[#0a0a08]">
-            d
-          </div>
+          <AppIcon
+            role={
+              role === "tenant"
+                ? "tenant"
+                : role === "landlord"
+                  ? "owner"
+                  : role === "building_manager"
+                    ? "manager"
+                    : role === "vendor"
+                      ? "vendor"
+                      : "neutral"
+            }
+            variant="dark"
+            size={32}
+          />
           <div className="flex flex-col leading-tight">
             <span className="font-brand text-base font-bold tracking-tight">
               dwel<span className="font-extralight tracking-wider opacity-60">.io</span>
             </span>
-            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-[var(--gold-3)] opacity-70">
+            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-[color:var(--accent)] opacity-90">
               {role ? t(`roles.${role}`) : ""}
             </span>
           </div>
