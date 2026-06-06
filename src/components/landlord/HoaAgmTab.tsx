@@ -145,10 +145,10 @@ export function HoaAgmTab() {
 
   const rsvpFor = (mid: string) => myRsvps.find((r) => r.meeting_id === mid);
 
-  async function setRsvp(meetingId: string, response: "accepted" | "declined" | "tentative", notes?: string) {
+  async function setRsvp(meetingId: string, response: "accepted" | "declined" | "tentative", notes?: string | null) {
     if (!user) return;
     const existing = myRsvps.find((r) => r.meeting_id === meetingId);
-    const payload: { response: string; notes?: string | null } = { response };
+    const payload: { response: string; notes?: string | null | null } = { response };
     if (notes !== undefined) payload.notes = notes;
     const { error } = existing
       ? await supabase.from("agm_rsvps").update(payload).eq("id", existing.id)
@@ -159,7 +159,7 @@ export function HoaAgmTab() {
 
   async function submitDecline() {
     if (!declineFor) return;
-    await setRsvp(declineFor.id, "declined", declineNote.trim() || null as unknown as string);
+    await setRsvp(declineFor.id, "declined", declineNote.trim() || null);
     setDeclineFor(null); setDeclineNote("");
   }
 
@@ -198,7 +198,7 @@ export function HoaAgmTab() {
               {status === "declined" && mine?.notes && (
                 <span className="text-xs text-muted-foreground">Suggested: {mine.notes}</span>
               )}
-              <Button size="sm" variant="ghost" onClick={() => void setRsvp(m.id, "accepted", null as unknown as string)}>Change to accept</Button>
+              <Button size="sm" variant="ghost" onClick={() => void setRsvp(m.id, "accepted", null)}>Change to accept</Button>
               {status !== "declined" && (
                 <Button size="sm" variant="ghost" onClick={() => { setDeclineFor(m); setDeclineNote(mine?.notes ?? ""); }}>Decline instead</Button>
               )}
@@ -207,8 +207,8 @@ export function HoaAgmTab() {
           ) : (
             <>
               <span className="text-xs text-muted-foreground">Your response:</span>
-              <Button size="sm" onClick={() => void setRsvp(m.id, "accepted", null as unknown as string)}><Check className="mr-1 h-3 w-3" />Accept</Button>
-              <Button size="sm" variant="outline" onClick={() => void setRsvp(m.id, "tentative", null as unknown as string)}><HelpCircle className="mr-1 h-3 w-3" />Tentative</Button>
+              <Button size="sm" onClick={() => void setRsvp(m.id, "accepted", null)}><Check className="mr-1 h-3 w-3" />Accept</Button>
+              <Button size="sm" variant="outline" onClick={() => void setRsvp(m.id, "tentative", null)}><HelpCircle className="mr-1 h-3 w-3" />Tentative</Button>
               <Button size="sm" variant="outline" onClick={() => { setDeclineFor(m); setDeclineNote(""); }}><X className="mr-1 h-3 w-3" />Decline</Button>
               <Button size="sm" variant="outline" onClick={() => setProxyOpen(m)}><FileSignature className="mr-1 h-3 w-3" />Assign proxy</Button>
             </>
