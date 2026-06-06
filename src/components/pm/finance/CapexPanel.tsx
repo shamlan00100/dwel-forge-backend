@@ -242,8 +242,40 @@ export function CapexPanel() {
                       )}
                     </CollapsibleContent>
                   </Collapsible>
+
+                  <Collapsible>
+                    <div className="flex items-center justify-between">
+                      <CollapsibleTrigger asChild>
+                        <Button variant="ghost" size="sm">
+                          <Paperclip className="mr-1.5 h-3.5 w-3.5" />Attachments ({projectAttachments(p.id).length})
+                        </Button>
+                      </CollapsibleTrigger>
+                      <Button size="sm" variant="outline" onClick={() => setAttachFor(p)}>
+                        <Upload className="mr-1 h-3 w-3" />Attach document
+                      </Button>
+                    </div>
+                    <CollapsibleContent>
+                      {projectAttachments(p.id).length === 0 ? (
+                        <p className="py-2 text-center text-xs text-muted-foreground">No documents attached yet. Anything you upload here is readable by the Asset Register scanner.</p>
+                      ) : (
+                        <ul className="mt-1 space-y-1">
+                          {projectAttachments(p.id).map((a) => (
+                            <li key={a.id} className="flex items-center justify-between gap-2 rounded border px-2 py-1.5 text-xs">
+                              <div className="min-w-0 flex-1 truncate">
+                                <span className="font-medium">{a.label || a.path.split("/").pop()}</span>
+                                <span className="ml-2 text-muted-foreground">{new Date(a.created_at).toLocaleDateString()}</span>
+                              </div>
+                              <Button size="icon" variant="ghost" onClick={() => void viewInvoice(a.path)} aria-label="view"><FileText className="h-4 w-4" /></Button>
+                              <Button size="icon" variant="ghost" onClick={() => void deleteAttachment(a.id)} aria-label="delete"><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </CollapsibleContent>
+                  </Collapsible>
                 </CardContent>
               </Card>
+
             );
           })}
         </div>
