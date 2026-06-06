@@ -324,6 +324,9 @@ export type Database = {
           rera_oa_number: string | null
           rera_strata_license: string | null
           reserve_fund_balance: number
+          reserve_fund_notes: string | null
+          reserve_fund_statement_path: string | null
+          reserve_fund_updated_at: string | null
           service_charge_rate_per_sqm: number
           updated_at: string
         }
@@ -341,6 +344,9 @@ export type Database = {
           rera_oa_number?: string | null
           rera_strata_license?: string | null
           reserve_fund_balance?: number
+          reserve_fund_notes?: string | null
+          reserve_fund_statement_path?: string | null
+          reserve_fund_updated_at?: string | null
           service_charge_rate_per_sqm?: number
           updated_at?: string
         }
@@ -358,6 +364,9 @@ export type Database = {
           rera_oa_number?: string | null
           rera_strata_license?: string | null
           reserve_fund_balance?: number
+          reserve_fund_notes?: string | null
+          reserve_fund_statement_path?: string | null
+          reserve_fund_updated_at?: string | null
           service_charge_rate_per_sqm?: number
           updated_at?: string
         }
@@ -421,6 +430,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           description: string | null
+          document_path: string | null
           end_date: string | null
           estimated_cost: number
           id: string
@@ -436,6 +446,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           description?: string | null
+          document_path?: string | null
           end_date?: string | null
           estimated_cost?: number
           id?: string
@@ -451,6 +462,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           description?: string | null
+          document_path?: string | null
           end_date?: string | null
           estimated_cost?: number
           id?: string

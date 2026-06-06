@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -30,6 +30,7 @@ type Project = {
   contractor_name: string | null;
   start_date: string | null;
   end_date: string | null;
+  document_path: string | null;
 };
 type Payment = {
   id: string;
@@ -64,7 +65,7 @@ export function CapexPanel() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("capex_projects")
-        .select("id, building_id, title, description, estimated_cost, actual_cost, status, contractor_name, start_date, end_date")
+        .select("id, building_id, title, description, estimated_cost, actual_cost, status, contractor_name, start_date, end_date, document_path")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []).map((r) => ({
@@ -86,6 +87,22 @@ export function CapexPanel() {
       return (data ?? []).map((r) => ({ ...r, amount: Number(r.amount) })) as Payment[];
     },
   });
+
+  useEffect(() => {
+    const ch = supabase
+      .channel("pm-capex-rt")
+      .on("postgres_changes", { event: "*", schema: "public", table: "capex_projects" }, () => {
+        qc.invalidateQueries({ queryKey: ["pm-capex"] });
+        qc.invalidateQueries({ queryKey: ["pm-pl-capex-projects"] });
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "capex_payments" }, () => {
+        qc.invalidateQueries({ queryKey: ["pm-capex-payments"] });
+        qc.invalidateQueries({ queryKey: ["pm-pl-capex-pay"] });
+        qc.invalidateQueries({ queryKey: ["pm-buildings-finance"] });
+      })
+      .subscribe();
+    return () => { void supabase.removeChannel(ch); };
+  }, [qc]);
 
   const buildingName = (id: string) => buildings.find((b) => b.id === id)?.name ?? "—";
   const projectPayments = (id: string) => payments.filter((p) => p.capex_project_id === id);
@@ -132,7 +149,12 @@ export function CapexPanel() {
                       </CardTitle>
                       <p className="mt-1 text-xs text-muted-foreground">{buildingName(p.building_id)} {p.contractor_name && `· ${p.contractor_name}`}</p>
                     </div>
-                    <Badge variant={p.status === "completed" ? "secondary" : p.status === "in_progress" ? "default" : "outline"}>{p.status}</Badge>
+                    <div className="flex items-center gap-2">
+                      {p.document_path && (
+                        <Button size="icon" variant="ghost" onClick={() => void viewInvoice(p.document_path)} aria-label="quote"><FileText className="h-4 w-4" /></Button>
+                      )}
+                      <Badge variant={p.status === "completed" ? "secondary" : p.status === "in_progress" ? "default" : "outline"}>{p.status}</Badge>
+                    </div>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-3">
@@ -218,6 +240,7 @@ function NewProjectDialog({ buildings, userId, onClose, onSaved }: {
   const [estimated, setEstimated] = useState("");
   const [contractor, setContractor] = useState("");
   const [description, setDescription] = useState("");
+  const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
 
   async function save() {
@@ -226,19 +249,27 @@ function NewProjectDialog({ buildings, userId, onClose, onSaved }: {
       return;
     }
     setSaving(true);
-    const { error } = await supabase.from("capex_projects").insert({
-      building_id: buildingId,
-      title,
-      description: description || null,
-      contractor_name: contractor || null,
-      estimated_cost: Number(estimated),
-      status: "approved",
-      created_by: userId,
-    });
-    setSaving(false);
-    if (error) return toast.error(error.message);
-    toast.success(t("common.saved"));
-    onSaved();
+    try {
+      let documentPath: string | null = null;
+      if (file) documentPath = await uploadToVault("documents", file);
+      const { error } = await supabase.from("capex_projects").insert({
+        building_id: buildingId,
+        title,
+        description: description || null,
+        contractor_name: contractor || null,
+        estimated_cost: Number(estimated),
+        status: "approved",
+        document_path: documentPath,
+        created_by: userId,
+      });
+      if (error) throw error;
+      toast.success(t("common.saved"));
+      onSaved();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -269,6 +300,10 @@ function NewProjectDialog({ buildings, userId, onClose, onSaved }: {
         <div className="space-y-1.5">
           <Label>{t("finance.description")}</Label>
           <Textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
+        </div>
+        <div className="space-y-1.5">
+          <Label>{t("finance.quoteOrSupportingDoc", "Quote / supporting document")}</Label>
+          <Input type="file" accept="application/pdf,image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         </div>
       </div>
       <DialogFooter>
