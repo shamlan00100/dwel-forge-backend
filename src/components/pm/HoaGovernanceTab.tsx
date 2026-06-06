@@ -406,20 +406,30 @@ export function HoaGovernanceTab() {
             <div className="grid gap-2">
               {board.map((m) => {
                 const compliant = m.good_conduct_status && m.is_resident;
+                const docs = boardDocs.filter((d) => d.board_member_id === m.id);
                 return (
-                  <div key={m.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
-                    <div>
-                      <p className="font-medium">{m.full_name ?? m.profile_id.slice(0, 8)}</p>
-                      <p className="text-xs text-muted-foreground capitalize">{m.role.replace("_", " ")} · {buildingName(m.building_id)}</p>
+                  <div key={m.id} className="space-y-2 rounded-md border p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-medium">{m.full_name ?? m.profile_id.slice(0, 8)}</p>
+                        <p className="text-xs text-muted-foreground capitalize">{m.role.replace("_", " ")} · {buildingName(m.building_id)}</p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1">
+                        <Badge variant={m.is_resident ? "secondary" : "destructive"}>{m.is_resident ? t("pm.resident") : t("pm.nonResident")}</Badge>
+                        <Badge variant={m.good_conduct_status ? "secondary" : "destructive"}>
+                          {m.good_conduct_status ? <><CheckCircle2 className="mr-1 h-3 w-3" />{t("pm.goodConduct")}</> : <><ShieldAlert className="mr-1 h-3 w-3" />{t("pm.goodConductMissing")}</>}
+                        </Badge>
+                        <Badge variant={compliant ? "default" : "outline"}>{compliant ? t("pm.reraVerified") : t("pm.reviewNeeded")}</Badge>
+                        <Button size="icon" variant="ghost" onClick={() => void removeBoardMember(m.id)}><Trash2 className="h-4 w-4" /></Button>
+                      </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-1">
-                      <Badge variant={m.is_resident ? "secondary" : "destructive"}>{m.is_resident ? t("pm.resident") : t("pm.nonResident")}</Badge>
-                      <Badge variant={m.good_conduct_status ? "secondary" : "destructive"}>
-                        {m.good_conduct_status ? <><CheckCircle2 className="mr-1 h-3 w-3" />{t("pm.goodConduct")}</> : <><ShieldAlert className="mr-1 h-3 w-3" />{t("pm.goodConductMissing")}</>}
-                      </Badge>
-                      <Badge variant={compliant ? "default" : "outline"}>{compliant ? t("pm.reraVerified") : t("pm.reviewNeeded")}</Badge>
-                      <Button size="icon" variant="ghost" onClick={() => void removeBoardMember(m.id)}><Trash2 className="h-4 w-4" /></Button>
-                    </div>
+                    <DocAttachments
+                      docs={docs}
+                      types={BOARD_DOC_TYPES as readonly string[]}
+                      onUpload={(type, file) => void uploadBoardDoc(m, type, file)}
+                      onOpen={openDoc}
+                      onDelete={(d) => void deleteBoardDoc(d as BoardDoc)}
+                    />
                   </div>
                 );
               })}
