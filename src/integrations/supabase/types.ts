@@ -1549,6 +1549,14 @@ export type Database = {
         }
         Returns: string
       }
+      list_building_co_owners: {
+        Args: { p_building: string }
+        Returns: {
+          full_name: string
+          profile_id: string
+          units: string
+        }[]
+      }
       pm_bootstrap_company: {
         Args: { p_contact_email: string; p_cr_number: string; p_name: string }
         Returns: string
