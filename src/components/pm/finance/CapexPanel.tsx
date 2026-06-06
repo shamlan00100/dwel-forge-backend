@@ -330,10 +330,32 @@ export function CapexPanel() {
           onClose={() => setAttachFor(null)}
           onSaved={() => {
             qc.invalidateQueries({ queryKey: ["pm-capex-attachments"] });
+            qc.invalidateQueries({ queryKey: ["pm-capex-payments"] });
             setAttachFor(null);
           }}
         />
       )}
+
+      <AlertDialog open={!!deleteFor} onOpenChange={(o) => !o && !deleting && setDeleteFor(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this CAPEX project?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {deleteFor ? `"${deleteFor.title}" and all of its payments, attachments, and scan history will be permanently removed. Any assets created from this project will remain in the Asset Register but will no longer be linked to a CAPEX project.` : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deleting}
+              onClick={(e) => { e.preventDefault(); if (deleteFor) void deleteProject(deleteFor); }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleting ? "Deleting…" : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
