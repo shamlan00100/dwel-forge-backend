@@ -12,11 +12,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { formatBHD } from "@/lib/currency";
 import { uploadToVault, getSignedUrl } from "@/lib/storage";
 import { toast } from "sonner";
-import { Plus, ChevronDown, FileText, Building2, Paperclip, Upload, Trash2 } from "lucide-react";
+import { Plus, ChevronDown, FileText, Building2, Paperclip, Upload, Trash2, Trash } from "lucide-react";
 
 type Building = { id: string; name: string };
 type Project = {
