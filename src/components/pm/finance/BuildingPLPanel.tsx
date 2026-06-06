@@ -274,12 +274,12 @@ function ReserveFundDialog({ buildings, onClose, onSaved }: {
     try {
       let statementPath: string | null | undefined = undefined;
       if (file) statementPath = await uploadToVault("documents", file);
-      const patch: Record<string, unknown> = {
+      const patch = {
         reserve_fund_balance: Number(balance),
         reserve_fund_notes: notes || null,
         reserve_fund_updated_at: new Date().toISOString(),
+        ...(statementPath !== undefined ? { reserve_fund_statement_path: statementPath } : {}),
       };
-      if (statementPath !== undefined) patch.reserve_fund_statement_path = statementPath;
       const { error } = await supabase.from("buildings").update(patch).eq("id", buildingId);
       if (error) throw error;
       toast.success(t("common.saved"));
