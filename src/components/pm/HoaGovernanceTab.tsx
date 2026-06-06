@@ -39,6 +39,7 @@ type Capex = {
   estimated_cost: number; actual_cost: number | null; status: string;
   start_date: string | null; end_date: string | null; contractor_name: string | null;
 };
+type Property = { id: string; building_id: string; unit_number: string; landlord_id: string | null };
 
 const BOARD_ROLES = ["chairman", "vice_chairman", "treasurer", "secretary", "board_member"] as const;
 const CAPEX_STATUSES = ["proposed", "approved", "in_progress", "completed", "cancelled"] as const;
@@ -52,6 +53,7 @@ export function HoaGovernanceTab() {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [rsvps, setRsvps] = useState<Rsvp[]>([]);
   const [capex, setCapex] = useState<Capex[]>([]);
+  const [properties, setProperties] = useState<Property[]>([]);
 
   const [calcAmount, setCalcAmount] = useState("120");
   const [calcMonths, setCalcMonths] = useState("6");
@@ -78,7 +80,7 @@ export function HoaGovernanceTab() {
   const [capexContractor, setCapexContractor] = useState("");
 
   const load = useCallback(async () => {
-    const [{ data: bs }, { data: bm }, { data: bl }, { data: ms }, { data: rs }, { data: cx }] =
+    const [{ data: bs }, { data: bm }, { data: bl }, { data: ms }, { data: rs }, { data: cx }, { data: pr }] =
       await Promise.all([
         supabase.from("buildings").select("id,name"),
         supabase.from("oa_board_members").select("id,building_id,profile_id,role,good_conduct_status,is_resident"),
@@ -86,9 +88,16 @@ export function HoaGovernanceTab() {
         supabase.from("agm_meetings").select("id,building_id,title,scheduled_at,location,status,agenda").order("scheduled_at", { ascending: false }),
         supabase.from("agm_rsvps").select("id,meeting_id,owner_id,response"),
         supabase.from("capex_projects").select("id,building_id,title,description,estimated_cost,actual_cost,status,start_date,end_date,contractor_name").order("created_at", { ascending: false }),
+        supabase.from("properties").select("id,building_id,unit_number,landlord_id"),
       ]);
     setBuildings((bs ?? []) as Building[]);
-    const ids = Array.from(new Set([...(bm ?? []).map((b) => b.profile_id), ...(bl ?? []).map((b) => b.landlord_id)]));
+    const props = (pr ?? []) as Property[];
+    setProperties(props);
+    const ids = Array.from(new Set([
+      ...(bm ?? []).map((b) => b.profile_id),
+      ...(bl ?? []).map((b) => b.landlord_id),
+      ...props.map((p) => p.landlord_id).filter((x): x is string => !!x),
+    ]));
     let nameMap = new Map<string, string>();
     if (ids.length) {
       const { data: ps } = await supabase.from("profiles").select("id,full_name").in("id", ids);
@@ -99,7 +108,26 @@ export function HoaGovernanceTab() {
     setMeetings((ms ?? []) as Meeting[]);
     setRsvps((rs ?? []) as Rsvp[]);
     setCapex((cx ?? []) as Capex[]);
+    setOwnerNames(nameMap);
   }, []);
+  const [ownerNames, setOwnerNames] = useState<Map<string, string>>(new Map());
+
+  const boardOwnerOptions = useMemo(() => {
+    if (!boardBuilding) return [] as { profile_id: string; label: string }[];
+    const byOwner = new Map<string, string[]>();
+    for (const p of properties) {
+      if (p.building_id !== boardBuilding || !p.landlord_id) continue;
+      const arr = byOwner.get(p.landlord_id) ?? [];
+      arr.push(p.unit_number);
+      byOwner.set(p.landlord_id, arr);
+    }
+    return Array.from(byOwner.entries())
+      .map(([profile_id, units]) => ({
+        profile_id,
+        label: `${ownerNames.get(profile_id) ?? profile_id.slice(0, 8)} — Unit ${units.sort().join(", ")}`,
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, [boardBuilding, properties, ownerNames]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -281,8 +309,24 @@ export function HoaGovernanceTab() {
               </select>
             </div>
             <div className="space-y-1 md:col-span-2">
-              <Label>Profile ID (owner)</Label>
-              <Input value={boardProfile} onChange={(e) => setBoardProfile(e.target.value)} placeholder="uuid" />
+              <Label>Owner</Label>
+              <select
+                className={inputCls}
+                value={boardProfile}
+                onChange={(e) => setBoardProfile(e.target.value)}
+                disabled={!boardBuilding}
+              >
+                <option value="">
+                  {boardBuilding
+                    ? boardOwnerOptions.length
+                      ? "Select owner…"
+                      : "No owners registered for this building"
+                    : "Select a building first"}
+                </option>
+                {boardOwnerOptions.map((o) => (
+                  <option key={o.profile_id} value={o.profile_id}>{o.label}</option>
+                ))}
+              </select>
             </div>
             <div className="space-y-1">
               <Label>Role</Label>
