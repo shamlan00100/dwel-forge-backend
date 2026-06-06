@@ -85,7 +85,70 @@ export function AssetRegisterTab({ scope }: { scope: "pm" | "owner" }) {
       if (error) throw error;
       return (data ?? []).map((r: any) => ({ ...r, cost: r.cost == null ? null : Number(r.cost) })) as Asset[];
     },
-  });
+  const extractFnAuto = useServerFn(extractAssetsFromCapex);
+  const autoRan = useRef(false);
+  const [autoScanning, setAutoScanning] = useState(false);
+
+  useEffect(() => {
+    if (scope !== "pm") return;
+    if (autoRan.current) return;
+    if (capexProjects.length === 0) return;
+    autoRan.current = true;
+
+    (async () => {
+      const projectIds = capexProjects.map((p) => p.id);
+      const [{ data: scannedRows }, { data: paymentRows }, { data: attachmentRows }] = await Promise.all([
+        supabase.from("capex_scanned_documents").select("capex_project_id, path").in("capex_project_id", projectIds),
+        supabase.from("capex_payments").select("capex_project_id, invoice_path").in("capex_project_id", projectIds),
+        supabase.from("capex_attachments").select("capex_project_id, path").in("capex_project_id", projectIds),
+      ]);
+
+      const scannedByProject = new Map<string, Set<string>>();
+      (scannedRows ?? []).forEach((r: any) => {
+        if (!scannedByProject.has(r.capex_project_id)) scannedByProject.set(r.capex_project_id, new Set());
+        scannedByProject.get(r.capex_project_id)!.add(r.path);
+      });
+      const pathsByProject = new Map<string, Set<string>>();
+      const add = (id: string, p?: string | null) => {
+        if (!p) return;
+        if (!pathsByProject.has(id)) pathsByProject.set(id, new Set());
+        pathsByProject.get(id)!.add(p);
+      };
+      capexProjects.forEach((p) => add(p.id, p.document_path));
+      (paymentRows ?? []).forEach((r: any) => add(r.capex_project_id, r.invoice_path));
+      (attachmentRows ?? []).forEach((r: any) => add(r.capex_project_id, r.path));
+
+      const needsScan: string[] = [];
+      pathsByProject.forEach((paths, projectId) => {
+        const scanned = scannedByProject.get(projectId) ?? new Set();
+        for (const p of paths) {
+          if (!scanned.has(p)) { needsScan.push(projectId); break; }
+        }
+      });
+
+      if (needsScan.length === 0) return;
+      setAutoScanning(true);
+      let totalStaged = 0;
+      let projectsScanned = 0;
+      for (const id of needsScan) {
+        try {
+          const r = await extractFnAuto({ data: { capexProjectId: id } });
+          totalStaged += r.staged;
+          if (r.files_processed > 0) projectsScanned++;
+        } catch {
+          // skip failures silently in auto mode
+        }
+      }
+      setAutoScanning(false);
+      if (totalStaged > 0) {
+        toast.success("New assets detected", {
+          description: `${totalStaged} item(s) staged for review across ${projectsScanned} CAPEX project(s).`,
+        });
+        qc.invalidateQueries({ queryKey: ["assets-list"] });
+      }
+    })();
+  }, [scope, capexProjects, extractFnAuto, qc]);
+
 
   const scoped = useMemo(
     () => (buildingFilter === "all" ? assets : assets.filter((a) => a.building_id === buildingFilter)),
