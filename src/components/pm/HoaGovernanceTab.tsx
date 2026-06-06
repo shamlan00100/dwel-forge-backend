@@ -18,6 +18,8 @@ import {
   CheckCircle2, ShieldAlert, Gavel, AlertTriangle, CalendarPlus, Users, Hammer, Plus, Trash2, Paperclip, FileText,
 } from "lucide-react";
 import { toast } from "sonner";
+import { DocAttachments } from "./DocAttachments";
+
 
 type Building = { id: string; name: string };
 type Board = {
