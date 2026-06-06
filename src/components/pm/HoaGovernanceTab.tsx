@@ -358,9 +358,6 @@ export function HoaGovernanceTab() {
           </div>
         </CardContent>
       </Card>
-
-        </CardContent>
-      </Card>
         </TabsContent>
 
         <TabsContent value="board" className="space-y-4">
@@ -369,7 +366,6 @@ export function HoaGovernanceTab() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <Users className="h-4 w-4" /> {t("pm.boardRegistry")}
-          </CardTitle>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
