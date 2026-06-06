@@ -98,6 +98,18 @@ export function CapexPanel() {
     },
   });
 
+  const { data: attachments = [] } = useQuery<Attachment[]>({
+    queryKey: ["pm-capex-attachments"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("capex_attachments")
+        .select("id, capex_project_id, path, label, kind, created_at")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as Attachment[];
+    },
+  });
+
   useEffect(() => {
     const ch = supabase
       .channel("pm-capex-rt")
@@ -110,13 +122,25 @@ export function CapexPanel() {
         qc.invalidateQueries({ queryKey: ["pm-pl-capex-pay"] });
         qc.invalidateQueries({ queryKey: ["pm-buildings-finance"] });
       })
+      .on("postgres_changes", { event: "*", schema: "public", table: "capex_attachments" }, () => {
+        qc.invalidateQueries({ queryKey: ["pm-capex-attachments"] });
+      })
       .subscribe();
     return () => { void supabase.removeChannel(ch); };
   }, [qc]);
 
   const buildingName = (id: string) => buildings.find((b) => b.id === id)?.name ?? "—";
   const projectPayments = (id: string) => payments.filter((p) => p.capex_project_id === id);
+  const projectAttachments = (id: string) => attachments.filter((a) => a.capex_project_id === id);
   const projectSpent = (id: string) => projectPayments(id).reduce((s, p) => s + p.amount, 0);
+
+  async function deleteAttachment(id: string) {
+    const { error } = await supabase.from("capex_attachments").delete().eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Removed");
+    qc.invalidateQueries({ queryKey: ["pm-capex-attachments"] });
+  }
+
 
   async function viewInvoice(path: string | null) {
     if (!path) return;
