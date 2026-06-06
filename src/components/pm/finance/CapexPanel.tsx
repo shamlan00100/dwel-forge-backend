@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -86,6 +86,22 @@ export function CapexPanel() {
       return (data ?? []).map((r) => ({ ...r, amount: Number(r.amount) })) as Payment[];
     },
   });
+
+  useEffect(() => {
+    const ch = supabase
+      .channel("pm-capex-rt")
+      .on("postgres_changes", { event: "*", schema: "public", table: "capex_projects" }, () => {
+        qc.invalidateQueries({ queryKey: ["pm-capex"] });
+        qc.invalidateQueries({ queryKey: ["pm-pl-capex-projects"] });
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "capex_payments" }, () => {
+        qc.invalidateQueries({ queryKey: ["pm-capex-payments"] });
+        qc.invalidateQueries({ queryKey: ["pm-pl-capex-pay"] });
+        qc.invalidateQueries({ queryKey: ["pm-buildings-finance"] });
+      })
+      .subscribe();
+    return () => { void supabase.removeChannel(ch); };
+  }, [qc]);
 
   const buildingName = (id: string) => buildings.find((b) => b.id === id)?.name ?? "—";
   const projectPayments = (id: string) => payments.filter((p) => p.capex_project_id === id);
