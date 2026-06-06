@@ -96,7 +96,6 @@ export const extractAssetsFromCapex = createServerFn({ method: "POST" })
       .eq("capex_project_id", project.id);
     const alreadySet = new Set<string>((alreadyRows ?? []).map((r: any) => r.path));
     const paths = Array.from(new Set(allPaths)).filter((p) => !alreadySet.has(p));
-    const skipped_already_scanned = allPaths.length - paths.length - (allPaths.length - new Set(allPaths).size);
     if (paths.length === 0) {
       return {
         staged: 0,
