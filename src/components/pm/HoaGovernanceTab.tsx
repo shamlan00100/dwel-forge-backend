@@ -41,8 +41,12 @@ type Capex = {
   start_date: string | null; end_date: string | null; contractor_name: string | null;
 };
 type Property = { id: string; building_id: string; unit_number: string; landlord_id: string | null };
+type BoardDoc = { id: string; board_member_id: string; doc_type: string; file_name: string; file_path: string };
+type CapexDoc = { id: string; capex_project_id: string; doc_type: string; file_name: string; file_path: string };
 
 const BOARD_ROLES = ["chairman", "vice_chairman", "treasurer", "secretary", "board_member"] as const;
+const BOARD_DOC_TYPES = ["appointment_letter", "contract", "good_conduct_certificate", "registration", "other"] as const;
+const CAPEX_DOC_TYPES = ["quotation", "approval", "plan", "timetable", "contract", "other"] as const;
 const CAPEX_STATUSES = ["proposed", "approved", "in_progress", "completed", "cancelled"] as const;
 
 export function HoaGovernanceTab() {
