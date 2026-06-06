@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,8 +8,21 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { formatBHD } from "@/lib/currency";
 import { uploadToVault, getSignedUrl } from "@/lib/storage";
@@ -46,7 +59,9 @@ export function ServiceChargesCard() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("service_charge_invoices")
-        .select("id, building_id, property_id, period_start, period_end, due_date, area_sqm, opex_amount, capex_amount, total_amount, status, paid_at, receipt_path, properties:property_id ( unit_number, buildings:building_id ( name ) )")
+        .select(
+          "id, building_id, property_id, period_start, period_end, due_date, area_sqm, opex_amount, capex_amount, total_amount, status, paid_at, receipt_path, properties:property_id ( unit_number, buildings:building_id ( name ) )",
+        )
         .order("due_date", { ascending: false });
       if (error) throw error;
       return (data ?? []).map((r) => ({
@@ -59,15 +74,41 @@ export function ServiceChargesCard() {
     },
   });
 
+  useEffect(() => {
+    if (!user) return;
+    const channel = supabase
+      .channel(`landlord-service-charges-${user.id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "service_charge_invoices",
+          filter: `landlord_id=eq.${user.id}`,
+        },
+        () => void qc.invalidateQueries({ queryKey: ["landlord-sci"] }),
+      )
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [qc, user]);
+
   const outstanding = invoices.filter((i) => i.status === "pending" || i.status === "overdue");
   const totalDue = outstanding.reduce((s, i) => s + i.total_amount, 0);
 
   async function viewReceipt(path: string | null) {
     if (!path) return;
+    if (path.startsWith("simulated/")) {
+      toast.info("Simulated payment confirmation — awaiting PM verification");
+      return;
+    }
     try {
       const url = await getSignedUrl(path, 600);
       window.open(url, "_blank");
-    } catch (e) { toast.error(e instanceof Error ? e.message : "Cannot open"); }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Cannot open");
+    }
   }
 
   if (isLoading) return <p className="text-sm text-muted-foreground">{t("common.loading")}</p>;
@@ -165,7 +206,7 @@ export function ServiceChargesCard() {
         <PayDialog
           invoice={payFor}
           onClose={() => setPayFor(null)}
-          onPaid={() => { qc.invalidateQueries({ queryKey: ["landlord-sci"] }); setPayFor(null); }}
+          onPaid={() => { void qc.invalidateQueries({ queryKey: ["landlord-sci"] }); setPayFor(null); }}
         />
       )}
     </div>
@@ -178,18 +219,18 @@ function PayDialog({ invoice, onClose, onPaid }: { invoice: Invoice; onClose: ()
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
 
-  async function save() {
-    if (!file) { toast.error(t("finance.receiptRequired")); return; }
+  async function save(opts: { simulated: boolean }) {
+    if (!opts.simulated && !file) { toast.error(t("finance.receiptRequired")); return; }
     setSaving(true);
     try {
-      const path = await uploadToVault("receipts", file);
+      const path = opts.simulated ? `simulated/service-charge-${invoice.id}-${Date.now()}.txt` : await uploadToVault("receipts", file!);
       const { error } = await supabase.rpc("landlord_pay_service_charge", {
         p_invoice_id: invoice.id,
         p_paid_via: method,
         p_receipt_path: path,
       });
       if (error) throw error;
-      toast.success(t("finance.paymentSubmitted"));
+      toast.success(opts.simulated ? "Payment confirmation sent — awaiting PM verification" : t("finance.paymentSubmitted"));
       onPaid();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed");
@@ -220,7 +261,8 @@ function PayDialog({ invoice, onClose, onPaid }: { invoice: Invoice; onClose: ()
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose} disabled={saving}>{t("common.cancel")}</Button>
-          <Button onClick={() => void save()} disabled={saving || !file}>{saving ? t("common.saving") : t("finance.submitPayment")}</Button>
+          <Button variant="secondary" onClick={() => void save({ simulated: true })} disabled={saving}>Confirm payment (simulated)</Button>
+          <Button onClick={() => void save({ simulated: false })} disabled={saving || !file}>{saving ? t("common.saving") : t("finance.submitPayment")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

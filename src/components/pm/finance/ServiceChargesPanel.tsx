@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -97,6 +97,24 @@ export function ServiceChargesPanel() {
     },
   });
 
+  useEffect(() => {
+    if (!activeId) return;
+    const channel = supabase
+      .channel(`pm-service-charges-${activeId}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "service_charge_invoices", filter: `building_id=eq.${activeId}` },
+        () => {
+          void qc.invalidateQueries({ queryKey: ["pm-sci"] });
+          void qc.invalidateQueries({ queryKey: ["pm-buildings-finance"] });
+        },
+      )
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [activeId, qc]);
+
   const totals = invoices.reduce(
     (acc, i) => {
       acc.billed += i.total_amount;
@@ -145,6 +163,10 @@ export function ServiceChargesPanel() {
 
   async function viewReceipt(path: string | null) {
     if (!path) return;
+    if (path.startsWith("simulated/")) {
+      toast.info("Simulated payment confirmation — verify funds manually before approving");
+      return;
+    }
     try {
       const url = await getSignedUrl(path, 600);
       window.open(url, "_blank");
