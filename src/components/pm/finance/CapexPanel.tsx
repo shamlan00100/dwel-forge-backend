@@ -240,6 +240,7 @@ function NewProjectDialog({ buildings, userId, onClose, onSaved }: {
   const [estimated, setEstimated] = useState("");
   const [contractor, setContractor] = useState("");
   const [description, setDescription] = useState("");
+  const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
 
   async function save() {
@@ -248,19 +249,27 @@ function NewProjectDialog({ buildings, userId, onClose, onSaved }: {
       return;
     }
     setSaving(true);
-    const { error } = await supabase.from("capex_projects").insert({
-      building_id: buildingId,
-      title,
-      description: description || null,
-      contractor_name: contractor || null,
-      estimated_cost: Number(estimated),
-      status: "approved",
-      created_by: userId,
-    });
-    setSaving(false);
-    if (error) return toast.error(error.message);
-    toast.success(t("common.saved"));
-    onSaved();
+    try {
+      let documentPath: string | null = null;
+      if (file) documentPath = await uploadToVault("documents", file);
+      const { error } = await supabase.from("capex_projects").insert({
+        building_id: buildingId,
+        title,
+        description: description || null,
+        contractor_name: contractor || null,
+        estimated_cost: Number(estimated),
+        status: "approved",
+        document_path: documentPath,
+        created_by: userId,
+      });
+      if (error) throw error;
+      toast.success(t("common.saved"));
+      onSaved();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -291,6 +300,10 @@ function NewProjectDialog({ buildings, userId, onClose, onSaved }: {
         <div className="space-y-1.5">
           <Label>{t("finance.description")}</Label>
           <Textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
+        </div>
+        <div className="space-y-1.5">
+          <Label>{t("finance.quoteOrSupportingDoc", "Quote / supporting document")}</Label>
+          <Input type="file" accept="application/pdf,image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         </div>
       </div>
       <DialogFooter>
