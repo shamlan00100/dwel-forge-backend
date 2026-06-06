@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -65,6 +65,17 @@ export function OperatingExpensesPanel() {
       return (data ?? []).map((r) => ({ ...r, amount: Number(r.amount) })) as Expense[];
     },
   });
+
+  useEffect(() => {
+    const ch = supabase
+      .channel("pm-opex-rt")
+      .on("postgres_changes", { event: "*", schema: "public", table: "operating_expenses" }, () => {
+        qc.invalidateQueries({ queryKey: ["pm-opex"] });
+        qc.invalidateQueries({ queryKey: ["pm-pl-opex"] });
+      })
+      .subscribe();
+    return () => { void supabase.removeChannel(ch); };
+  }, [qc]);
 
   const total = expenses.reduce((s, e) => s + e.amount, 0);
 
