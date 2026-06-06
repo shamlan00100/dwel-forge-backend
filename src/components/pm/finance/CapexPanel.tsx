@@ -531,9 +531,21 @@ function AttachDocumentDialog({ project, userId, onClose, onSaved }: {
   const [label, setLabel] = useState("");
   const [kind, setKind] = useState<"quote" | "invoice" | "photo" | "document">("invoice");
   const [saving, setSaving] = useState(false);
+  // Payment fields surface when the document is an invoice marked as paid
+  const [isPaid, setIsPaid] = useState(false);
+  const [payAmount, setPayAmount] = useState("");
+  const [payVendor, setPayVendor] = useState(project.contractor_name ?? "");
+  const [payDate, setPayDate] = useState(new Date().toISOString().slice(0, 10));
+  const [payInvoiceNo, setPayInvoiceNo] = useState("");
+  const [payFundedFrom, setPayFundedFrom] = useState<"reserve" | "operating" | "special_assessment">("reserve");
+
+  const showPaymentBlock = kind === "invoice" && isPaid;
 
   async function save() {
     if (!file) { toast.error("Pick a file"); return; }
+    if (showPaymentBlock) {
+      if (!payAmount || !payVendor) { toast.error("Enter the amount and vendor for the payment"); return; }
+    }
     setSaving(true);
     try {
       const path = await uploadToVault("documents", file);
@@ -545,7 +557,23 @@ function AttachDocumentDialog({ project, userId, onClose, onSaved }: {
         uploaded_by: userId,
       });
       if (error) throw error;
-      toast.success("Attached — readable by Asset Register scan");
+
+      if (showPaymentBlock) {
+        const { error: payErr } = await supabase.from("capex_payments").insert({
+          capex_project_id: project.id,
+          amount: Number(payAmount),
+          paid_on: payDate,
+          vendor_name: payVendor,
+          invoice_no: payInvoiceNo || null,
+          invoice_path: path,
+          funded_from: payFundedFrom,
+          created_by: userId,
+        });
+        if (payErr) throw payErr;
+        toast.success("Invoice attached and payment recorded");
+      } else {
+        toast.success("Attached — readable by Asset Register scan");
+      }
       onSaved();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed");
@@ -584,10 +612,43 @@ function AttachDocumentDialog({ project, userId, onClose, onSaved }: {
               <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Phase 2 invoice" />
             </div>
           </div>
+
+          {kind === "invoice" && (
+            <div className="rounded-md border bg-muted/30 p-3 space-y-3">
+              <label className="flex items-center gap-2 text-sm font-medium">
+                <Checkbox checked={isPaid} onCheckedChange={(v) => setIsPaid(!!v)} />
+                Has this invoice been paid?
+              </label>
+              {showPaymentBlock && (
+                <div className="space-y-3">
+                  <p className="text-xs text-muted-foreground">We&apos;ll log this as a payment against the project so your spend totals stay in sync.</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5"><Label>Amount (BHD)</Label><Input type="number" step="0.001" min="0" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} /></div>
+                    <div className="space-y-1.5"><Label>Paid on</Label><Input type="date" value={payDate} onChange={(e) => setPayDate(e.target.value)} /></div>
+                  </div>
+                  <div className="space-y-1.5"><Label>Vendor</Label><Input value={payVendor} onChange={(e) => setPayVendor(e.target.value)} /></div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5"><Label>Invoice #</Label><Input value={payInvoiceNo} onChange={(e) => setPayInvoiceNo(e.target.value)} /></div>
+                    <div className="space-y-1.5">
+                      <Label>Funded from</Label>
+                      <Select value={payFundedFrom} onValueChange={(v) => setPayFundedFrom(v as typeof payFundedFrom)}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="reserve">Reserve fund</SelectItem>
+                          <SelectItem value="operating">Operating</SelectItem>
+                          <SelectItem value="special_assessment">Special assessment</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose} disabled={saving}>Cancel</Button>
-          <Button onClick={() => void save()} disabled={saving || !file}>{saving ? "Uploading…" : "Attach"}</Button>
+          <Button onClick={() => void save()} disabled={saving || !file}>{saving ? "Uploading…" : showPaymentBlock ? "Attach & record payment" : "Attach"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
