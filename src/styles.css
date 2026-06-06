@@ -5,10 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * dwel.io brand design system
- * Palette: sand canvas, emerald primary, gold accent, charcoal ink.
- * Fonts: DM Serif Display (display), DM Sans (UI), Outfit (brand wordmark),
- *        Geist Mono (mono labels), Cairo (Arabic).
+ * dwel.io brand design system — Palette v2 (mobile-first)
+ * Slate scale for ink, emerald as brand anchor, role accents for dashboards.
  */
 
 @theme inline {
@@ -54,22 +52,22 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Brand-specific tokens */
-  --color-sand: var(--sand);
-  --color-sand-2: var(--sand-2);
-  --color-sand-3: var(--sand-3);
+  /* Brand-specific tokens (legacy aliases kept so existing class names resolve) */
+  --color-sand: var(--off);
+  --color-sand-2: var(--slate-100);
+  --color-sand-3: var(--slate-100);
   --color-emerald-brand: var(--emerald);
   --color-emerald-2: var(--emerald-2);
-  --color-emerald-3: var(--emerald-3);
-  --color-gold: var(--gold);
-  --color-gold-2: var(--gold-2);
-  --color-gold-3: var(--gold-3);
-  --color-charcoal: var(--charcoal);
-  --color-ink: var(--ink);
-  --color-role-tenant: var(--role-tenant);
-  --color-role-landlord: var(--role-landlord);
-  --color-role-pm: var(--role-pm);
-  --color-role-vendor: var(--role-vendor);
+  --color-emerald-3: var(--emerald-leaf);
+  --color-gold: var(--emerald-leaf);
+  --color-gold-2: var(--emerald-leaf);
+  --color-gold-3: var(--emerald-leaf);
+  --color-charcoal: var(--slate-900);
+  --color-ink: var(--slate-900);
+  --color-role-tenant: var(--tenant);
+  --color-role-landlord: var(--owner);
+  --color-role-pm: var(--manager);
+  --color-role-vendor: var(--vendor);
 
   --font-sans: "DM Sans", system-ui, sans-serif;
   --font-serif: "DM Serif Display", Georgia, serif;
@@ -79,95 +77,126 @@
 }
 
 :root {
-  --radius: 0.5rem;
+  --radius: 0.25rem; /* sharper, per v2 spec */
 
-  /* Brand palette (hex from brand guide) */
-  --sand: #f7f3ec;
-  --sand-2: #f0ebe0;
-  --sand-3: #e8e1d4;
+  /* ── Palette v2 tokens ── */
+  --white: #ffffff;
+  --off: #f8f9fb;
+  --border-soft: rgba(15, 23, 42, 0.05);
+
+  --slate-900: #0f172a;
+  --slate-700: #334155;
+  --slate-500: #64748b;
+  --slate-300: #cbd5e1;
+  --slate-100: #f1f5f9;
+
   --emerald: #064e3b;
   --emerald-2: #065f46;
-  --emerald-3: #10b981;
-  --gold: #b8800a;
-  --gold-2: #c9952a;
-  --gold-3: #d4a843;
-  --charcoal: #0f2419;
-  --ink: #1c1917;
+  --emerald-leaf: #10b981;
+  --emerald-bg: rgba(16, 185, 129, 0.07);
 
-  --role-tenant: #0ea5e9;
-  --role-landlord: #10b981;
-  --role-pm: #7c3aed;
-  --role-vendor: #d97706;
+  --tenant: #0ea5e9;
+  --tenant-stem: #bae6fd;
+  --tenant-bg: rgba(14, 165, 233, 0.06);
 
-  /* Semantic mapping → shadcn tokens */
-  --background: var(--sand);
-  --foreground: var(--charcoal);
-  --card: #fdfbf7;
-  --card-foreground: var(--charcoal);
-  --popover: #fdfbf7;
-  --popover-foreground: var(--charcoal);
-  --primary: var(--emerald);
-  --primary-foreground: #f2ede4;
-  --secondary: var(--sand-2);
-  --secondary-foreground: var(--charcoal);
-  --muted: var(--sand-2);
-  --muted-foreground: #6b7f72;
-  --accent: var(--gold);
-  --accent-foreground: #0a0a08;
+  --owner: #10b981;
+  --owner-stem: #a7f3d0;
+  --owner-bg: rgba(16, 185, 129, 0.06);
+
+  --manager: #7c3aed;
+  --manager-stem: #ddd6fe;
+  --manager-bg: rgba(124, 58, 237, 0.06);
+
+  --vendor: #f59e0b;
+  --vendor-stem: #fde68a;
+  --vendor-bg: rgba(245, 158, 11, 0.06);
+
+  /* Glass */
+  --glass-light: rgba(255, 255, 255, 0.72);
+  --glass-dark: rgba(15, 23, 42, 0.6);
+
+  /* Shadows */
+  --shadow-sm: 0 1px 4px rgba(15, 23, 42, 0.05), 0 2px 8px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 24px rgba(15, 23, 42, 0.08), 0 1px 4px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 16px 48px rgba(15, 23, 42, 0.1), 0 4px 16px rgba(15, 23, 42, 0.05);
+  --shadow-xl: 0 32px 72px rgba(15, 23, 42, 0.14), 0 8px 24px rgba(15, 23, 42, 0.06);
+
+  /* Legacy role aliases for any code referencing old names */
+  --role-tenant: var(--tenant);
+  --role-landlord: var(--owner);
+  --role-pm: var(--manager);
+  --role-vendor: var(--vendor);
+
+  /* ── Semantic mapping → shadcn tokens ── */
+  --background: var(--white);
+  --foreground: var(--slate-900);
+  --card: var(--white);
+  --card-foreground: var(--slate-900);
+  --popover: var(--white);
+  --popover-foreground: var(--slate-900);
+  --primary: var(--slate-900);
+  --primary-foreground: #ffffff;
+  --secondary: var(--slate-100);
+  --secondary-foreground: var(--slate-900);
+  --muted: var(--slate-100);
+  --muted-foreground: var(--slate-500);
+  --accent: var(--emerald-leaf);
+  --accent-foreground: var(--slate-900);
   --destructive: #b91c1c;
-  --destructive-foreground: #f2ede4;
-  --border: rgba(6, 78, 59, 0.12);
-  --input: rgba(6, 78, 59, 0.18);
-  --ring: var(--emerald-2);
-  --chart-1: var(--emerald-2);
-  --chart-2: var(--gold-2);
-  --chart-3: var(--emerald-3);
-  --chart-4: var(--gold-3);
-  --chart-5: #6b7f72;
+  --destructive-foreground: #ffffff;
+  --border: rgba(15, 23, 42, 0.08);
+  --input: rgba(15, 23, 42, 0.12);
+  --ring: var(--emerald-leaf);
 
-  --sidebar: var(--charcoal);
-  --sidebar-foreground: #f2ede4;
-  --sidebar-primary: var(--gold);
-  --sidebar-primary-foreground: #0a0a08;
+  --chart-1: var(--emerald-leaf);
+  --chart-2: var(--tenant);
+  --chart-3: var(--manager);
+  --chart-4: var(--vendor);
+  --chart-5: var(--slate-500);
+
+  --sidebar: var(--slate-900);
+  --sidebar-foreground: #f1f5f9;
+  --sidebar-primary: var(--emerald-leaf);
+  --sidebar-primary-foreground: var(--slate-900);
   --sidebar-accent: rgba(255, 255, 255, 0.06);
-  --sidebar-accent-foreground: #f2ede4;
+  --sidebar-accent-foreground: #f1f5f9;
   --sidebar-border: rgba(255, 255, 255, 0.08);
-  --sidebar-ring: var(--gold-2);
+  --sidebar-ring: var(--emerald-leaf);
 }
 
 .dark {
-  --background: var(--charcoal);
-  --foreground: #f2ede4;
-  --card: #14291d;
-  --card-foreground: #f2ede4;
-  --popover: #14291d;
-  --popover-foreground: #f2ede4;
-  --primary: var(--emerald-3);
-  --primary-foreground: #052e22;
-  --secondary: #1a3326;
-  --secondary-foreground: #f2ede4;
-  --muted: #1a3326;
-  --muted-foreground: #8aa195;
-  --accent: var(--gold-2);
-  --accent-foreground: #0a0a08;
+  --background: var(--slate-900);
+  --foreground: #f1f5f9;
+  --card: #142033;
+  --card-foreground: #f1f5f9;
+  --popover: #142033;
+  --popover-foreground: #f1f5f9;
+  --primary: var(--emerald-leaf);
+  --primary-foreground: #04231a;
+  --secondary: #1e293b;
+  --secondary-foreground: #f1f5f9;
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --accent: var(--emerald-leaf);
+  --accent-foreground: #04231a;
   --destructive: #ef4444;
-  --destructive-foreground: #f2ede4;
+  --destructive-foreground: #f1f5f9;
   --border: rgba(255, 255, 255, 0.08);
   --input: rgba(255, 255, 255, 0.12);
-  --ring: var(--gold-2);
-  --chart-1: var(--emerald-3);
-  --chart-2: var(--gold-3);
-  --chart-3: var(--emerald-2);
-  --chart-4: var(--gold);
-  --chart-5: #8aa195;
-  --sidebar: #0a1a12;
-  --sidebar-foreground: #f2ede4;
-  --sidebar-primary: var(--gold);
-  --sidebar-primary-foreground: #0a0a08;
+  --ring: var(--emerald-leaf);
+  --chart-1: var(--emerald-leaf);
+  --chart-2: var(--tenant);
+  --chart-3: var(--manager);
+  --chart-4: var(--vendor);
+  --chart-5: #94a3b8;
+  --sidebar: #0a1220;
+  --sidebar-foreground: #f1f5f9;
+  --sidebar-primary: var(--emerald-leaf);
+  --sidebar-primary-foreground: var(--slate-900);
   --sidebar-accent: rgba(255, 255, 255, 0.06);
-  --sidebar-accent-foreground: #f2ede4;
+  --sidebar-accent-foreground: #f1f5f9;
   --sidebar-border: rgba(255, 255, 255, 0.08);
-  --sidebar-ring: var(--gold-2);
+  --sidebar-ring: var(--emerald-leaf);
 }
 
 @layer base {
@@ -187,13 +216,13 @@
     position: relative;
   }
 
-  /* subtle brand grain overlay */
+  /* subtle brand grain overlay — reduced per v2 spec */
   body::after {
     content: "";
     position: fixed;
     inset: 0;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-    opacity: 0.022;
+    opacity: 0.018;
     pointer-events: none;
     z-index: 9999;
     mix-blend-mode: multiply;
@@ -215,4 +244,7 @@
 }
 @utility font-display {
   font-family: var(--font-serif);
+}
+@utility font-mono-ui {
+  font-family: var(--font-mono);
 }
