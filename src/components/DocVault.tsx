@@ -5,10 +5,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Search, FileText, Download, FolderOpen } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Search, FileText, Download, FolderOpen, Eye } from "lucide-react";
 import { getSignedUrl } from "@/lib/storage";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { buildVaultPdf, openBlob, downloadBlob } from "@/lib/vault-pdf";
 
 type Source =
   | "Service Charge"
