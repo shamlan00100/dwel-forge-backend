@@ -30,6 +30,7 @@ type Project = {
   contractor_name: string | null;
   start_date: string | null;
   end_date: string | null;
+  document_path: string | null;
 };
 type Payment = {
   id: string;
@@ -64,7 +65,7 @@ export function CapexPanel() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("capex_projects")
-        .select("id, building_id, title, description, estimated_cost, actual_cost, status, contractor_name, start_date, end_date")
+        .select("id, building_id, title, description, estimated_cost, actual_cost, status, contractor_name, start_date, end_date, document_path")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []).map((r) => ({
