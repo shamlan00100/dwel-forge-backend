@@ -484,6 +484,44 @@ export type Database = {
           },
         ]
       }
+      capex_attachments: {
+        Row: {
+          capex_project_id: string
+          created_at: string
+          id: string
+          kind: string
+          label: string | null
+          path: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          capex_project_id: string
+          created_at?: string
+          id?: string
+          kind?: string
+          label?: string | null
+          path: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          capex_project_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          label?: string | null
+          path?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "capex_attachments_capex_project_id_fkey"
+            columns: ["capex_project_id"]
+            isOneToOne: false
+            referencedRelation: "capex_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       capex_documents: {
         Row: {
           capex_project_id: string

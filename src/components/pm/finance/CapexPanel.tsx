@@ -16,7 +16,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { formatBHD } from "@/lib/currency";
 import { uploadToVault, getSignedUrl } from "@/lib/storage";
 import { toast } from "sonner";
-import { Plus, ChevronDown, FileText, Building2 } from "lucide-react";
+import { Plus, ChevronDown, FileText, Building2, Paperclip, Upload, Trash2 } from "lucide-react";
 
 type Building = { id: string; name: string };
 type Project = {
@@ -43,6 +43,14 @@ type Payment = {
   notes: string | null;
   funded_from: string;
 };
+type Attachment = {
+  id: string;
+  capex_project_id: string;
+  path: string;
+  label: string | null;
+  kind: string;
+  created_at: string;
+};
 
 export function CapexPanel() {
   const { t } = useTranslation();
@@ -50,6 +58,8 @@ export function CapexPanel() {
   const qc = useQueryClient();
   const [newProjOpen, setNewProjOpen] = useState(false);
   const [payFor, setPayFor] = useState<Project | null>(null);
+  const [attachFor, setAttachFor] = useState<Project | null>(null);
+
 
   const { data: buildings = [] } = useQuery<Building[]>({
     queryKey: ["pm-buildings-list"],
@@ -88,6 +98,18 @@ export function CapexPanel() {
     },
   });
 
+  const { data: attachments = [] } = useQuery<Attachment[]>({
+    queryKey: ["pm-capex-attachments"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("capex_attachments")
+        .select("id, capex_project_id, path, label, kind, created_at")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as Attachment[];
+    },
+  });
+
   useEffect(() => {
     const ch = supabase
       .channel("pm-capex-rt")
@@ -100,13 +122,25 @@ export function CapexPanel() {
         qc.invalidateQueries({ queryKey: ["pm-pl-capex-pay"] });
         qc.invalidateQueries({ queryKey: ["pm-buildings-finance"] });
       })
+      .on("postgres_changes", { event: "*", schema: "public", table: "capex_attachments" }, () => {
+        qc.invalidateQueries({ queryKey: ["pm-capex-attachments"] });
+      })
       .subscribe();
     return () => { void supabase.removeChannel(ch); };
   }, [qc]);
 
   const buildingName = (id: string) => buildings.find((b) => b.id === id)?.name ?? "—";
   const projectPayments = (id: string) => payments.filter((p) => p.capex_project_id === id);
+  const projectAttachments = (id: string) => attachments.filter((a) => a.capex_project_id === id);
   const projectSpent = (id: string) => projectPayments(id).reduce((s, p) => s + p.amount, 0);
+
+  async function deleteAttachment(id: string) {
+    const { error } = await supabase.from("capex_attachments").delete().eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Removed");
+    qc.invalidateQueries({ queryKey: ["pm-capex-attachments"] });
+  }
+
 
   async function viewInvoice(path: string | null) {
     if (!path) return;
@@ -208,8 +242,40 @@ export function CapexPanel() {
                       )}
                     </CollapsibleContent>
                   </Collapsible>
+
+                  <Collapsible>
+                    <div className="flex items-center justify-between">
+                      <CollapsibleTrigger asChild>
+                        <Button variant="ghost" size="sm">
+                          <Paperclip className="mr-1.5 h-3.5 w-3.5" />Attachments ({projectAttachments(p.id).length})
+                        </Button>
+                      </CollapsibleTrigger>
+                      <Button size="sm" variant="outline" onClick={() => setAttachFor(p)}>
+                        <Upload className="mr-1 h-3 w-3" />Attach document
+                      </Button>
+                    </div>
+                    <CollapsibleContent>
+                      {projectAttachments(p.id).length === 0 ? (
+                        <p className="py-2 text-center text-xs text-muted-foreground">No documents attached yet. Anything you upload here is readable by the Asset Register scanner.</p>
+                      ) : (
+                        <ul className="mt-1 space-y-1">
+                          {projectAttachments(p.id).map((a) => (
+                            <li key={a.id} className="flex items-center justify-between gap-2 rounded border px-2 py-1.5 text-xs">
+                              <div className="min-w-0 flex-1 truncate">
+                                <span className="font-medium">{a.label || a.path.split("/").pop()}</span>
+                                <span className="ml-2 text-muted-foreground">{new Date(a.created_at).toLocaleDateString()}</span>
+                              </div>
+                              <Button size="icon" variant="ghost" onClick={() => void viewInvoice(a.path)} aria-label="view"><FileText className="h-4 w-4" /></Button>
+                              <Button size="icon" variant="ghost" onClick={() => void deleteAttachment(a.id)} aria-label="delete"><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </CollapsibleContent>
+                  </Collapsible>
                 </CardContent>
               </Card>
+
             );
           })}
         </div>
@@ -227,9 +293,22 @@ export function CapexPanel() {
           }}
         />
       )}
+
+      {attachFor && (
+        <AttachDocumentDialog
+          project={attachFor}
+          userId={user?.id ?? ""}
+          onClose={() => setAttachFor(null)}
+          onSaved={() => {
+            qc.invalidateQueries({ queryKey: ["pm-capex-attachments"] });
+            setAttachFor(null);
+          }}
+        />
+      )}
     </div>
   );
 }
+
 
 function NewProjectDialog({ buildings, userId, onClose, onSaved }: {
   buildings: Building[]; userId: string; onClose: () => void; onSaved: () => void;
@@ -388,6 +467,76 @@ function RecordPaymentDialog({ project, userId, onClose, onSaved }: {
         <DialogFooter>
           <Button variant="ghost" onClick={onClose} disabled={saving}>{t("common.cancel")}</Button>
           <Button onClick={() => void save()} disabled={saving}>{saving ? t("common.saving") : t("common.save")}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function AttachDocumentDialog({ project, userId, onClose, onSaved }: {
+  project: Project; userId: string; onClose: () => void; onSaved: () => void;
+}) {
+  const [file, setFile] = useState<File | null>(null);
+  const [label, setLabel] = useState("");
+  const [kind, setKind] = useState<"quote" | "invoice" | "photo" | "document">("invoice");
+  const [saving, setSaving] = useState(false);
+
+  async function save() {
+    if (!file) { toast.error("Pick a file"); return; }
+    setSaving(true);
+    try {
+      const path = await uploadToVault("documents", file);
+      const { error } = await supabase.from("capex_attachments").insert({
+        capex_project_id: project.id,
+        path,
+        label: label || null,
+        kind,
+        uploaded_by: userId,
+      });
+      if (error) throw error;
+      toast.success("Attached — readable by Asset Register scan");
+      onSaved();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && !saving && onClose()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader><DialogTitle>Attach document — {project.title}</DialogTitle></DialogHeader>
+        <div className="space-y-3">
+          <p className="text-xs text-muted-foreground">
+            Add quotes, invoices, delivery notes, or photos. Multiple files are supported — the Asset Register scanner reads every attachment on this project.
+          </p>
+          <div className="space-y-1.5">
+            <Label>File</Label>
+            <Input type="file" accept="application/pdf,image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label>Kind</Label>
+              <Select value={kind} onValueChange={(v) => setKind(v as typeof kind)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="quote">Quote</SelectItem>
+                  <SelectItem value="invoice">Invoice</SelectItem>
+                  <SelectItem value="photo">Photo</SelectItem>
+                  <SelectItem value="document">Document</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Label (optional)</Label>
+              <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Phase 2 invoice" />
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose} disabled={saving}>Cancel</Button>
+          <Button onClick={() => void save()} disabled={saving || !file}>{saving ? "Uploading…" : "Attach"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

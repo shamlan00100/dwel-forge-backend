@@ -17,7 +17,7 @@ import { Plus, Sparkles, Package, Check, X, Loader2 } from "lucide-react";
 import { extractAssetsFromCapex } from "@/lib/asset-extraction.functions";
 
 type Building = { id: string; name: string };
-type CapexProject = { id: string; title: string; building_id: string; document_path: string | null };
+type CapexProject = { id: string; title: string; building_id: string; document_path: string | null; attachment_count: number };
 type Asset = {
   id: string;
   building_id: string;
@@ -64,12 +64,16 @@ export function AssetRegisterTab({ scope }: { scope: "pm" | "owner" }) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("capex_projects")
-        .select("id, title, building_id, document_path")
+        .select("id, title, building_id, document_path, capex_attachments(id)")
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return (data ?? []) as CapexProject[];
+      return (data ?? []).map((r: any) => ({
+        id: r.id, title: r.title, building_id: r.building_id, document_path: r.document_path,
+        attachment_count: Array.isArray(r.capex_attachments) ? r.capex_attachments.length : 0,
+      })) as CapexProject[];
     },
   });
+
 
   const { data: assets = [], isLoading } = useQuery<Asset[]>({
     queryKey: ["assets-list"],
@@ -251,7 +255,7 @@ function ScanCapexDialog({
   onDone: () => void;
 }) {
   const extractFn = useServerFn(extractAssetsFromCapex);
-  const eligible = capexProjects.filter((p) => p.document_path);
+  const eligible = capexProjects.filter((p) => p.document_path || p.attachment_count > 0);
   const [capexId, setCapexId] = useState<string>(eligible[0]?.id ?? "");
   const [running, setRunning] = useState(false);
 
