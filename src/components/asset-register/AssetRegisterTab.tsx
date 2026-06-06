@@ -17,7 +17,7 @@ import { Plus, Sparkles, Package, Check, X, Loader2 } from "lucide-react";
 import { extractAssetsFromCapex } from "@/lib/asset-extraction.functions";
 
 type Building = { id: string; name: string };
-type CapexProject = { id: string; title: string; building_id: string; document_path: string | null };
+type CapexProject = { id: string; title: string; building_id: string; document_path: string | null; attachment_count: number };
 type Asset = {
   id: string;
   building_id: string;
