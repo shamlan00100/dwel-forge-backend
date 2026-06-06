@@ -59,6 +59,8 @@ export function HoaGovernanceTab() {
   const [rsvps, setRsvps] = useState<Rsvp[]>([]);
   const [capex, setCapex] = useState<Capex[]>([]);
   const [properties, setProperties] = useState<Property[]>([]);
+  const [boardDocs, setBoardDocs] = useState<BoardDoc[]>([]);
+  const [capexDocs, setCapexDocs] = useState<CapexDoc[]>([]);
 
   const [calcAmount, setCalcAmount] = useState("120");
   const [calcMonths, setCalcMonths] = useState("6");
