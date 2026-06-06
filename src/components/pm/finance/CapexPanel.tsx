@@ -216,6 +216,7 @@ export function CapexPanel() {
                         <Button size="icon" variant="ghost" onClick={() => void viewInvoice(p.document_path)} aria-label="quote"><FileText className="h-4 w-4" /></Button>
                       )}
                       <Badge variant={p.status === "completed" ? "secondary" : p.status === "in_progress" ? "default" : "outline"}>{p.status}</Badge>
+                      <Button size="icon" variant="ghost" onClick={() => setDeleteFor(p)} aria-label="delete project"><Trash className="h-4 w-4 text-destructive" /></Button>
                     </div>
                   </div>
                 </CardHeader>
