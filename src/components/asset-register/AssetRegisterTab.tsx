@@ -255,7 +255,7 @@ function ScanCapexDialog({
   onDone: () => void;
 }) {
   const extractFn = useServerFn(extractAssetsFromCapex);
-  const eligible = capexProjects.filter((p) => p.document_path);
+  const eligible = capexProjects.filter((p) => p.document_path || p.attachment_count > 0);
   const [capexId, setCapexId] = useState<string>(eligible[0]?.id ?? "");
   const [running, setRunning] = useState(false);
 
