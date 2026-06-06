@@ -127,14 +127,47 @@ export function ServiceChargesCard() {
     }
   }
 
+  function renderBacklog() {
+    if (backlogs.length === 0) return null;
+    return (
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <History className="h-4 w-4" />Service charge backlog
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ul className="space-y-3">
+            {backlogs.map((b) => (
+              <li key={b.id} className="rounded-md border p-3 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="font-medium">{formatBHD(Number(b.total_backlog_amount))} outstanding</p>
+                    <p className="text-xs text-muted-foreground">
+                      Add {bhd(Number(b.suggested_monthly_add_on)).toFixed(3)} BHD per month for {b.plan_duration_months} months to clear it.
+                    </p>
+                  </div>
+                  <Badge variant="outline">{b.direct_debit_status}</Badge>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </CardContent>
+      </Card>
+    );
+  }
+
   if (isLoading) return <p className="text-sm text-muted-foreground">{t("common.loading")}</p>;
   if (invoices.length === 0) {
     return (
-      <Card>
-        <CardContent className="py-8 text-center text-sm text-muted-foreground">
-          {t("finance.noServiceCharges")}
-        </CardContent>
-      </Card>
+      <div className="space-y-4">
+        <Card>
+          <CardContent className="py-8 text-center text-sm text-muted-foreground">
+            {t("finance.noServiceCharges")}
+          </CardContent>
+        </Card>
+        {renderBacklog()}
+      </div>
     );
   }
 
