@@ -251,6 +251,9 @@ export function ServiceChargesCard() {
         </CardContent>
       </Card>
 
+      {renderBacklog()}
+
+
       {payFor && (
         <PayDialog
           invoice={payFor}
