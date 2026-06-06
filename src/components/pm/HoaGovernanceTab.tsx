@@ -470,26 +470,36 @@ export function HoaGovernanceTab() {
             <p className="text-sm text-muted-foreground">No capex projects yet.</p>
           ) : (
             <div className="space-y-2">
-              {capex.map((c) => (
-                <div key={c.id} className="rounded-md border p-3">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <p className="font-medium">{c.title}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {buildingName(c.building_id)} · est. {formatBHD(c.estimated_cost)}{c.contractor_name ? ` · ${c.contractor_name}` : ""}
-                      </p>
-                      {c.description && <p className="mt-1 text-sm">{c.description}</p>}
+              {capex.map((c) => {
+                const docs = capexDocs.filter((d) => d.capex_project_id === c.id);
+                return (
+                  <div key={c.id} className="space-y-2 rounded-md border p-3">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <p className="font-medium">{c.title}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {buildingName(c.building_id)} · est. {formatBHD(c.estimated_cost)}{c.contractor_name ? ` · ${c.contractor_name}` : ""}
+                        </p>
+                        {c.description && <p className="mt-1 text-sm">{c.description}</p>}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1">
+                        <Badge variant={c.status === "completed" ? "secondary" : c.status === "cancelled" ? "outline" : "default"}>{c.status.replace("_", " ")}</Badge>
+                        <select className="rounded-md border bg-background p-1 text-xs" value={c.status} onChange={(e) => void updateCapexStatus(c.id, e.target.value)}>
+                          {CAPEX_STATUSES.map((s) => <option key={s} value={s}>{s.replace("_", " ")}</option>)}
+                        </select>
+                        <Button size="icon" variant="ghost" onClick={() => void deleteCapex(c.id)}><Trash2 className="h-4 w-4" /></Button>
+                      </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-1">
-                      <Badge variant={c.status === "completed" ? "secondary" : c.status === "cancelled" ? "outline" : "default"}>{c.status.replace("_", " ")}</Badge>
-                      <select className="rounded-md border bg-background p-1 text-xs" value={c.status} onChange={(e) => void updateCapexStatus(c.id, e.target.value)}>
-                        {CAPEX_STATUSES.map((s) => <option key={s} value={s}>{s.replace("_", " ")}</option>)}
-                      </select>
-                      <Button size="icon" variant="ghost" onClick={() => void deleteCapex(c.id)}><Trash2 className="h-4 w-4" /></Button>
-                    </div>
+                    <DocAttachments
+                      docs={docs}
+                      types={CAPEX_DOC_TYPES as readonly string[]}
+                      onUpload={(type, file) => void uploadCapexDoc(c.id, type, file)}
+                      onOpen={openDoc}
+                      onDelete={(d) => void deleteCapexDoc(d as CapexDoc)}
+                    />
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </CardContent>
