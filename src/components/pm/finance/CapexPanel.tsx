@@ -43,6 +43,14 @@ type Payment = {
   notes: string | null;
   funded_from: string;
 };
+type Attachment = {
+  id: string;
+  capex_project_id: string;
+  path: string;
+  label: string | null;
+  kind: string;
+  created_at: string;
+};
 
 export function CapexPanel() {
   const { t } = useTranslation();
@@ -50,6 +58,8 @@ export function CapexPanel() {
   const qc = useQueryClient();
   const [newProjOpen, setNewProjOpen] = useState(false);
   const [payFor, setPayFor] = useState<Project | null>(null);
+  const [attachFor, setAttachFor] = useState<Project | null>(null);
+
 
   const { data: buildings = [] } = useQuery<Building[]>({
     queryKey: ["pm-buildings-list"],
