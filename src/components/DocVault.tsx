@@ -332,25 +332,64 @@ export function DocVault({ scope }: { scope: "pm" | "owner" }) {
     });
   }, [items, search, activeSources]);
 
+  const [selected, setSelected] = useState<VaultItem | null>(null);
+
   function isDemoPath(p: string) {
     return /^(seed\/|simulated\/|demo\/)/i.test(p);
   }
 
-  async function open(path: string) {
-    if (isDemoPath(path)) {
-      toast.info("This is a demo/seed entry — no actual file was uploaded.");
+  function pdfFor(item: VaultItem): Blob {
+    return buildVaultPdf({
+      title: item.name?.replace(/\.[a-z0-9]+$/i, "") || `${item.source} document`,
+      source: item.source,
+      building: item.building,
+      period: item.period,
+      sub: item.sub,
+      date: item.date,
+    });
+  }
+
+  function safeName(item: VaultItem) {
+    const base = `${item.source}-${item.building ?? ""}-${item.period ?? ""}-${item.name ?? ""}`
+      .replace(/[^a-zA-Z0-9._-]+/g, "_")
+      .replace(/_+/g, "_")
+      .replace(/^_|_$/g, "");
+    return `${base || "document"}.pdf`;
+  }
+
+  async function viewItem(item: VaultItem) {
+    if (isDemoPath(item.path) || !item.path) {
+      openBlob(pdfFor(item));
       return;
     }
     try {
-      if (/^https?:\/\//.test(path)) window.open(path, "_blank", "noopener");
-      else window.open(await getSignedUrl(path), "_blank", "noopener");
+      if (/^https?:\/\//.test(item.path)) window.open(item.path, "_blank", "noopener");
+      else window.open(await getSignedUrl(item.path), "_blank", "noopener");
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       if (/not found|object/i.test(msg)) {
-        toast.error("File is missing from storage. It may have been deleted or never uploaded.");
+        toast.message("Original file unavailable — generated a summary PDF instead.");
+        openBlob(pdfFor(item));
       } else {
         toast.error(msg || "Cannot open file");
       }
+    }
+  }
+
+  async function downloadItem(item: VaultItem) {
+    if (isDemoPath(item.path) || !item.path) {
+      downloadBlob(pdfFor(item), safeName(item));
+      return;
+    }
+    try {
+      const url = /^https?:\/\//.test(item.path) ? item.path : await getSignedUrl(item.path);
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("not found");
+      const blob = await res.blob();
+      downloadBlob(blob, item.name || safeName(item));
+    } catch {
+      toast.message("Original file unavailable — downloaded a summary PDF instead.");
+      downloadBlob(pdfFor(item), safeName(item));
     }
   }
 
