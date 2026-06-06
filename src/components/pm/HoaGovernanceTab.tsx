@@ -279,6 +279,15 @@ export function HoaGovernanceTab() {
         <AlertDescription>{t("pm.votingCapDesc")}</AlertDescription>
       </Alert>
 
+      <Tabs defaultValue="meetings" className="w-full space-y-4">
+        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
+          <TabsTrigger value="meetings">Meetings</TabsTrigger>
+          <TabsTrigger value="board">Board</TabsTrigger>
+          <TabsTrigger value="capex">CAPEX</TabsTrigger>
+          <TabsTrigger value="backlog">Backlog</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="meetings" className="space-y-4">
       {/* AGM MEETINGS */}
       <Card>
         <CardHeader>
