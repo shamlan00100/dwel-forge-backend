@@ -13,6 +13,7 @@ export type ExtractionResult = {
   staged: number;
   skipped_expenses: number;
   skipped_low_value: number;
+  skipped_already_scanned: number;
   files_processed: number;
   threshold_bhd: number;
 };
