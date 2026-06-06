@@ -24,11 +24,17 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { formatBHD } from "@/lib/currency";
+import { formatBHD, bhd } from "@/lib/currency";
 import { uploadToVault, getSignedUrl } from "@/lib/storage";
 import { toast } from "sonner";
-import { Building2, Upload, Eye, AlertCircle, FileText } from "lucide-react";
+import { Building2, Upload, Eye, AlertCircle, FileText, History } from "lucide-react";
 import { openInvoicePdf } from "@/lib/invoice-pdf";
+
+type Backlog = {
+  id: string; building_id: string; total_backlog_amount: number;
+  suggested_monthly_add_on: number; plan_duration_months: number; is_active: boolean;
+  direct_debit_status: string;
+};
 
 type Invoice = {
   id: string;
@@ -52,6 +58,16 @@ export function ServiceChargesCard() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [payFor, setPayFor] = useState<Invoice | null>(null);
+
+  const { data: backlogs = [] } = useQuery<Backlog[]>({
+    enabled: !!user,
+    queryKey: ["sc-backlog", user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("hoa_backlog_plans").select("*").eq("is_active", true);
+      if (error) throw error;
+      return (data ?? []) as Backlog[];
+    },
+  });
 
   const { data: invoices = [], isLoading } = useQuery<Invoice[]>({
     enabled: !!user,
@@ -111,14 +127,47 @@ export function ServiceChargesCard() {
     }
   }
 
+  function renderBacklog() {
+    if (backlogs.length === 0) return null;
+    return (
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <History className="h-4 w-4" />Service charge backlog
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ul className="space-y-3">
+            {backlogs.map((b) => (
+              <li key={b.id} className="rounded-md border p-3 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="font-medium">{formatBHD(Number(b.total_backlog_amount))} outstanding</p>
+                    <p className="text-xs text-muted-foreground">
+                      Add {bhd(Number(b.suggested_monthly_add_on)).toFixed(3)} BHD per month for {b.plan_duration_months} months to clear it.
+                    </p>
+                  </div>
+                  <Badge variant="outline">{b.direct_debit_status}</Badge>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </CardContent>
+      </Card>
+    );
+  }
+
   if (isLoading) return <p className="text-sm text-muted-foreground">{t("common.loading")}</p>;
   if (invoices.length === 0) {
     return (
-      <Card>
-        <CardContent className="py-8 text-center text-sm text-muted-foreground">
-          {t("finance.noServiceCharges")}
-        </CardContent>
-      </Card>
+      <div className="space-y-4">
+        <Card>
+          <CardContent className="py-8 text-center text-sm text-muted-foreground">
+            {t("finance.noServiceCharges")}
+          </CardContent>
+        </Card>
+        {renderBacklog()}
+      </div>
     );
   }
 
@@ -201,6 +250,9 @@ export function ServiceChargesCard() {
           </Table>
         </CardContent>
       </Card>
+
+      {renderBacklog()}
+
 
       {payFor && (
         <PayDialog
