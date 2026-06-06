@@ -71,8 +71,8 @@ export function YieldTab() {
             <ChartContainer
               className="h-[320px] w-full"
               config={{
-                gross: { label: t("landlord.grossYield"), color: "hsl(var(--primary))" },
-                net: { label: t("landlord.netYield"), color: "hsl(var(--secondary))" },
+                gross: { label: t("landlord.grossYield"), color: "var(--chart-1)" },
+                net: { label: t("landlord.netYield"), color: "var(--chart-2)" },
               }}
             >
               <BarChart data={rows} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
