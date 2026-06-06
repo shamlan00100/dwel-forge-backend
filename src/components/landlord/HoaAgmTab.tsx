@@ -6,12 +6,16 @@ import { useAuth } from "@/lib/auth-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { ShieldCheck, ShieldAlert, Check, X, HelpCircle } from "lucide-react";
-import { formatBHD, bhd } from "@/lib/currency";
-import { uploadToVault, getSignedUrl } from "@/lib/storage";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { ShieldCheck, ShieldAlert, Check, X, HelpCircle, FileSignature } from "lucide-react";
+import { formatBHD } from "@/lib/currency";
+import { getSignedUrl } from "@/lib/storage";
 import { DocAttachments } from "@/components/pm/DocAttachments";
 import { toast } from "sonner";
 
@@ -21,30 +25,24 @@ type BoardMember = {
   good_conduct_status: boolean; is_resident: boolean; profile_id: string;
   profiles: { full_name: string | null } | null;
 };
-type Backlog = {
-  id: string; building_id: string; total_backlog_amount: number;
-  suggested_monthly_add_on: number; plan_duration_months: number; is_active: boolean;
-  direct_debit_status: string;
-};
 type Meeting = {
   id: string; building_id: string; title: string; scheduled_at: string;
   location: string | null; status: string; agenda: unknown;
 };
-type Rsvp = { id: string; meeting_id: string; response: string };
+type Rsvp = { id: string; meeting_id: string; response: string; notes: string | null };
 type Capex = {
   id: string; building_id: string; title: string; description: string | null;
   estimated_cost: number; status: string; contractor_name: string | null;
 };
+type CoOwner = { profile_id: string; full_name: string; units: string };
 
 export function HoaAgmTab() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const qc = useQueryClient();
-  const [proxyMeeting, setProxyMeeting] = useState<string>("");
-  const [proxyHolder, setProxyHolder] = useState("");
-  const [vote, setVote] = useState<"yes" | "no" | "abstain">("yes");
-  const [proxyFile, setProxyFile] = useState<File | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [declineFor, setDeclineFor] = useState<Meeting | null>(null);
+  const [declineNote, setDeclineNote] = useState("");
+  const [proxyOpen, setProxyOpen] = useState<Meeting | null>(null);
 
   const { data: properties = [] } = useQuery({
     enabled: !!user,
@@ -92,7 +90,7 @@ export function HoaAgmTab() {
     queryKey: ["agm-rsvps-mine", user?.id, meetings.map((m) => m.id).join(",")],
     queryFn: async () => {
       const { data, error } = await supabase.from("agm_rsvps")
-        .select("id,meeting_id,response").eq("owner_id", user!.id);
+        .select("id,meeting_id,response,notes").eq("owner_id", user!.id);
       if (error) throw error;
       return (data ?? []) as Rsvp[];
     },
@@ -107,16 +105,6 @@ export function HoaAgmTab() {
         .in("building_id", buildingIds).order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as Capex[];
-    },
-  });
-
-  const { data: backlogs = [] } = useQuery<Backlog[]>({
-    enabled: !!user,
-    queryKey: ["hoa-backlog", user?.id],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("hoa_backlog_plans").select("*").eq("is_active", true);
-      if (error) throw error;
-      return (data ?? []) as Backlog[];
     },
   });
 
@@ -155,43 +143,79 @@ export function HoaAgmTab() {
     capex: capex.filter((c) => c.building_id === b.id),
   })), [properties, boardMembers, meetings, capex]);
 
-  const rsvpFor = (mid: string) => myRsvps.find((r) => r.meeting_id === mid)?.response;
+  const rsvpFor = (mid: string) => myRsvps.find((r) => r.meeting_id === mid);
 
-  async function setRsvp(meetingId: string, response: "accepted" | "declined" | "tentative") {
+  async function setRsvp(meetingId: string, response: "accepted" | "declined" | "tentative", notes?: string) {
     if (!user) return;
     const existing = myRsvps.find((r) => r.meeting_id === meetingId);
+    const payload: { response: string; notes?: string | null } = { response };
+    if (notes !== undefined) payload.notes = notes;
     const { error } = existing
-      ? await supabase.from("agm_rsvps").update({ response }).eq("id", existing.id)
-      : await supabase.from("agm_rsvps").insert({ meeting_id: meetingId, owner_id: user.id, response });
+      ? await supabase.from("agm_rsvps").update(payload).eq("id", existing.id)
+      : await supabase.from("agm_rsvps").insert({ meeting_id: meetingId, owner_id: user.id, response, notes: notes ?? null });
     if (error) toast.error(error.message);
-    else { toast.success("Response saved"); qc.invalidateQueries({ queryKey: ["agm-rsvps-mine"] }); }
+    else { toast.success("Response saved"); await qc.invalidateQueries({ queryKey: ["agm-rsvps-mine"] }); }
   }
 
-  async function submitProxy() {
-    if (!user || !proxyMeeting || !proxyHolder) return;
-    const meeting = meetings.find((m) => m.id === proxyMeeting);
-    if (!meeting) return;
-    setBusy(true);
-    try {
-      let docPath: string | null = null;
-      if (proxyFile) docPath = await uploadToVault("documents", proxyFile);
-      const { error } = await supabase.from("agm_proxies").insert({
-        building_id: meeting.building_id,
-        owner_id: user.id,
-        proxy_holder_id: proxyHolder,
-        meeting_date: meeting.scheduled_at.slice(0, 10),
-        agm_meeting_id: meeting.id,
-        agenda_votes: { vote },
-        document_url: docPath,
-      });
-      if (error) throw error;
-      toast.success(t("landlord.proxySubmitted"));
-      setProxyHolder(""); setProxyFile(null);
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Error");
-    } finally {
-      setBusy(false);
-    }
+  async function submitDecline() {
+    if (!declineFor) return;
+    await setRsvp(declineFor.id, "declined", declineNote.trim() || null as unknown as string);
+    setDeclineFor(null); setDeclineNote("");
+  }
+
+  function renderMeetingItem(m: Meeting) {
+    const mine = rsvpFor(m.id);
+    const status = mine?.response;
+    const agenda = Array.isArray(m.agenda) ? (m.agenda as string[]) : [];
+    return (
+      <li key={m.id} className="rounded-md border p-3 text-sm">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <p className="font-medium">{m.title}</p>
+            <p className="text-xs text-muted-foreground">
+              {new Date(m.scheduled_at).toLocaleString()}{m.location ? ` · ${m.location}` : ""}
+            </p>
+          </div>
+          <Badge variant="outline">{m.status}</Badge>
+        </div>
+        {agenda.length > 0 && (
+          <ul className="mt-2 list-disc pl-5 text-xs text-muted-foreground">
+            {agenda.map((a, i) => <li key={i}>{a}</li>)}
+          </ul>
+        )}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {status ? (
+            <>
+              <Badge
+                variant={status === "accepted" ? "secondary" : status === "declined" ? "destructive" : "outline"}
+                className="gap-1"
+              >
+                {status === "accepted" && <Check className="h-3 w-3" />}
+                {status === "declined" && <X className="h-3 w-3" />}
+                {status === "tentative" && <HelpCircle className="h-3 w-3" />}
+                You {status}
+              </Badge>
+              {status === "declined" && mine?.notes && (
+                <span className="text-xs text-muted-foreground">Suggested: {mine.notes}</span>
+              )}
+              <Button size="sm" variant="ghost" onClick={() => void setRsvp(m.id, "accepted", null as unknown as string)}>Change to accept</Button>
+              {status !== "declined" && (
+                <Button size="sm" variant="ghost" onClick={() => { setDeclineFor(m); setDeclineNote(mine?.notes ?? ""); }}>Decline instead</Button>
+              )}
+              <Button size="sm" variant="outline" onClick={() => setProxyOpen(m)}><FileSignature className="mr-1 h-3 w-3" />Assign proxy</Button>
+            </>
+          ) : (
+            <>
+              <span className="text-xs text-muted-foreground">Your response:</span>
+              <Button size="sm" onClick={() => void setRsvp(m.id, "accepted", null as unknown as string)}><Check className="mr-1 h-3 w-3" />Accept</Button>
+              <Button size="sm" variant="outline" onClick={() => void setRsvp(m.id, "tentative", null as unknown as string)}><HelpCircle className="mr-1 h-3 w-3" />Tentative</Button>
+              <Button size="sm" variant="outline" onClick={() => { setDeclineFor(m); setDeclineNote(""); }}><X className="mr-1 h-3 w-3" />Decline</Button>
+              <Button size="sm" variant="outline" onClick={() => setProxyOpen(m)}><FileSignature className="mr-1 h-3 w-3" />Assign proxy</Button>
+            </>
+          )}
+        </div>
+      </li>
+    );
   }
 
   return (
@@ -204,187 +228,250 @@ export function HoaAgmTab() {
               <Badge variant="outline" className="font-mono text-xs">{building.rera_oa_number ?? t("landlord.noOA")}</Badge>
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <h4 className="mb-2 text-sm font-medium text-muted-foreground">Upcoming AGM meetings</h4>
-              {ms.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No meetings scheduled by your property manager.</p>
-              ) : (
-                <ul className="space-y-2">
-                  {ms.map((m) => {
-                    const mine = rsvpFor(m.id);
-                    const agenda = Array.isArray(m.agenda) ? (m.agenda as string[]) : [];
-                    return (
-                      <li key={m.id} className="rounded-md border p-3 text-sm">
-                        <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div>
-                            <p className="font-medium">{m.title}</p>
-                            <p className="text-xs text-muted-foreground">
-                              {new Date(m.scheduled_at).toLocaleString()}{m.location ? ` · ${m.location}` : ""}
-                            </p>
-                          </div>
-                          <Badge variant="outline">{m.status}</Badge>
-                        </div>
-                        {agenda.length > 0 && (
-                          <ul className="mt-2 list-disc pl-5 text-xs text-muted-foreground">
-                            {agenda.map((a, i) => <li key={i}>{a}</li>)}
-                          </ul>
-                        )}
-                        <div className="mt-2 flex flex-wrap items-center gap-2">
-                          <span className="text-xs text-muted-foreground">Your response:</span>
-                          <Button size="sm" variant={mine === "accepted" ? "default" : "outline"} onClick={() => void setRsvp(m.id, "accepted")}><Check className="mr-1 h-3 w-3" />Accept</Button>
-                          <Button size="sm" variant={mine === "tentative" ? "default" : "outline"} onClick={() => void setRsvp(m.id, "tentative")}><HelpCircle className="mr-1 h-3 w-3" />Tentative</Button>
-                          <Button size="sm" variant={mine === "declined" ? "destructive" : "outline"} onClick={() => void setRsvp(m.id, "declined")}><X className="mr-1 h-3 w-3" />Decline</Button>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </div>
+          <CardContent>
+            <Tabs defaultValue="meetings">
+              <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
+                <TabsTrigger value="meetings">Meetings</TabsTrigger>
+                <TabsTrigger value="board">Board</TabsTrigger>
+                <TabsTrigger value="capex">CAPEX</TabsTrigger>
+              </TabsList>
 
-            <div>
-              <h4 className="mb-2 text-sm font-medium text-muted-foreground">{t("landlord.board")}</h4>
-              {members.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t("landlord.noBoard")}</p>
-              ) : (
-                <ul className="space-y-2">
-                  {members.map((m) => {
-                    const compliant = m.good_conduct_status && m.is_resident;
-                    const mdocs = boardDocs.filter((d) => d.board_member_id === m.id);
-                    return (
-                      <li key={m.id} className="space-y-2 rounded-md border p-2 text-sm">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <p className="font-medium">{m.profiles?.full_name ?? "—"}</p>
-                            <p className="text-xs text-muted-foreground capitalize">{m.role.replace("_", " ")}</p>
-                          </div>
-                          <Badge variant={compliant ? "secondary" : "destructive"} className="gap-1">
-                            {compliant ? <ShieldCheck className="h-3 w-3" /> : <ShieldAlert className="h-3 w-3" />}
-                            {compliant ? t("landlord.reraOk") : t("landlord.reraFail")}
-                          </Badge>
-                        </div>
-                        {mdocs.length > 0 && (
-                          <DocAttachments
-                            docs={mdocs}
-                            types={[]}
-                            onUpload={() => {}}
-                            onOpen={async (p) => {
-                              try { window.open(await getSignedUrl(p), "_blank", "noopener"); }
-                              catch (e) { toast.error(e instanceof Error ? e.message : "Cannot open file"); }
-                            }}
-                            readOnly
-                          />
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </div>
+              <TabsContent value="meetings" className="mt-4">
+                {ms.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No meetings scheduled by your property manager.</p>
+                ) : (
+                  <ul className="space-y-2">{ms.map(renderMeetingItem)}</ul>
+                )}
+              </TabsContent>
 
-            {cx.length > 0 && (
-              <div>
-                <h4 className="mb-2 text-sm font-medium text-muted-foreground">Capital projects</h4>
-                <ul className="space-y-2">
-                  {cx.map((c) => {
-                    const cdocs = capexDocs.filter((d) => d.capex_project_id === c.id);
-                    return (
-                      <li key={c.id} className="space-y-2 rounded-md border p-2 text-sm">
-                        <div className="flex items-center justify-between gap-2">
-                          <div>
-                            <p className="font-medium">{c.title}</p>
-                            <p className="text-xs text-muted-foreground">est. {formatBHD(c.estimated_cost)}{c.contractor_name ? ` · ${c.contractor_name}` : ""}</p>
+              <TabsContent value="board" className="mt-4">
+                {members.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">{t("landlord.noBoard")}</p>
+                ) : (
+                  <ul className="space-y-2">
+                    {members.map((m) => {
+                      const compliant = m.good_conduct_status && m.is_resident;
+                      const mdocs = boardDocs.filter((d) => d.board_member_id === m.id);
+                      return (
+                        <li key={m.id} className="space-y-2 rounded-md border p-2 text-sm">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <p className="font-medium">{m.profiles?.full_name ?? "—"}</p>
+                              <p className="text-xs text-muted-foreground capitalize">{m.role.replace("_", " ")}</p>
+                            </div>
+                            <Badge variant={compliant ? "secondary" : "destructive"} className="gap-1">
+                              {compliant ? <ShieldCheck className="h-3 w-3" /> : <ShieldAlert className="h-3 w-3" />}
+                              {compliant ? t("landlord.reraOk") : t("landlord.reraFail")}
+                            </Badge>
                           </div>
-                          <Badge variant="outline">{c.status.replace("_", " ")}</Badge>
-                        </div>
-                        {c.description && <p className="mt-1 text-xs">{c.description}</p>}
-                        {cdocs.length > 0 && (
-                          <DocAttachments
-                            docs={cdocs}
-                            types={[]}
-                            onUpload={() => {}}
-                            onOpen={async (p) => {
-                              try { window.open(await getSignedUrl(p), "_blank", "noopener"); }
-                              catch (e) { toast.error(e instanceof Error ? e.message : "Cannot open file"); }
-                            }}
-                            readOnly
-                          />
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            )}
+                          {mdocs.length > 0 && (
+                            <DocAttachments
+                              docs={mdocs}
+                              types={[]}
+                              onUpload={() => {}}
+                              onOpen={async (p) => {
+                                try { window.open(await getSignedUrl(p), "_blank", "noopener"); }
+                                catch (e) { toast.error(e instanceof Error ? e.message : "Cannot open file"); }
+                              }}
+                              readOnly
+                            />
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </TabsContent>
+
+              <TabsContent value="capex" className="mt-4">
+                {cx.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No capital projects yet.</p>
+                ) : (
+                  <ul className="space-y-2">
+                    {cx.map((c) => {
+                      const cdocs = capexDocs.filter((d) => d.capex_project_id === c.id);
+                      return (
+                        <li key={c.id} className="space-y-2 rounded-md border p-2 text-sm">
+                          <div className="flex items-center justify-between gap-2">
+                            <div>
+                              <p className="font-medium">{c.title}</p>
+                              <p className="text-xs text-muted-foreground">est. {formatBHD(c.estimated_cost)}{c.contractor_name ? ` · ${c.contractor_name}` : ""}</p>
+                            </div>
+                            <Badge variant="outline">{c.status.replace("_", " ")}</Badge>
+                          </div>
+                          {c.description && <p className="mt-1 text-xs">{c.description}</p>}
+                          {cdocs.length > 0 && (
+                            <DocAttachments
+                              docs={cdocs}
+                              types={[]}
+                              onUpload={() => {}}
+                              onOpen={async (p) => {
+                                try { window.open(await getSignedUrl(p), "_blank", "noopener"); }
+                                catch (e) { toast.error(e instanceof Error ? e.message : "Cannot open file"); }
+                              }}
+                              readOnly
+                            />
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </TabsContent>
+            </Tabs>
           </CardContent>
         </Card>
       ))}
-
-      <Card>
-        <CardHeader><CardTitle>{t("landlord.backlogTitle")}</CardTitle></CardHeader>
-        <CardContent>
-          {backlogs.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("landlord.noBacklog")}</p>
-          ) : (
-            <ul className="space-y-3">
-              {backlogs.map((b) => (
-                <li key={b.id} className="rounded-md border p-3 text-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className="font-medium">{formatBHD(Number(b.total_backlog_amount))} {t("landlord.outstanding")}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {t("landlord.backlogHelperBody", {
-                          amount: bhd(Number(b.suggested_monthly_add_on)).toFixed(3),
-                          months: b.plan_duration_months,
-                        })}
-                      </p>
-                    </div>
-                    <Badge variant="outline">{b.direct_debit_status}</Badge>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader><CardTitle>{t("landlord.agmProxyTitle")}</CardTitle></CardHeader>
-        <CardContent className="grid gap-3 md:grid-cols-2">
-          <div className="space-y-2 md:col-span-2">
-            <Label>Meeting</Label>
-            <select className="w-full rounded-md border bg-background p-2 text-sm" value={proxyMeeting} onChange={(e) => setProxyMeeting(e.target.value)}>
-              <option value="">{t("common.continue")}…</option>
-              {meetings.map((m) => <option key={m.id} value={m.id}>{m.title} — {new Date(m.scheduled_at).toLocaleDateString()}</option>)}
-            </select>
-          </div>
-          <div className="space-y-2">
-            <Label>{t("landlord.proxyHolder")}</Label>
-            <Input value={proxyHolder} onChange={(e) => setProxyHolder(e.target.value)} placeholder="user-id (uuid)" />
-          </div>
-          <div className="space-y-2">
-            <Label>{t("landlord.vote")}</Label>
-            <select className="w-full rounded-md border bg-background p-2 text-sm" value={vote} onChange={(e) => setVote(e.target.value as "yes" | "no" | "abstain")}>
-              <option value="yes">{t("landlord.voteYes")}</option>
-              <option value="no">{t("landlord.voteNo")}</option>
-              <option value="abstain">{t("landlord.voteAbstain")}</option>
-            </select>
-          </div>
-          <div className="space-y-2 md:col-span-2">
-            <Label>{t("landlord.proxyDoc")}</Label>
-            <Input type="file" accept="image/*,application/pdf" onChange={(e) => setProxyFile(e.target.files?.[0] ?? null)} />
-          </div>
-          <div className="md:col-span-2 flex justify-end">
-            <Button onClick={submitProxy} disabled={busy || !proxyMeeting || !proxyHolder}>{busy ? t("common.loading") : t("landlord.submitProxy")}</Button>
-          </div>
-        </CardContent>
-      </Card>
 
       <Alert>
         <AlertTitle>{t("landlord.capexTitle")}</AlertTitle>
         <AlertDescription>{t("landlord.capexBody")}</AlertDescription>
       </Alert>
+
+      {/* Decline dialog */}
+      <Dialog open={!!declineFor} onOpenChange={(o) => { if (!o) { setDeclineFor(null); setDeclineNote(""); } }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader><DialogTitle>Decline & suggest a time</DialogTitle></DialogHeader>
+          <div className="space-y-2">
+            <p className="text-sm text-muted-foreground">{declineFor?.title}</p>
+            <Label htmlFor="decline-note">When would you be available?</Label>
+            <Textarea
+              id="decline-note"
+              value={declineNote}
+              onChange={(e) => setDeclineNote(e.target.value)}
+              placeholder="e.g. Weekday evenings after 6pm, or Saturday mornings"
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => { setDeclineFor(null); setDeclineNote(""); }}>Cancel</Button>
+            <Button variant="destructive" onClick={() => void submitDecline()}>Decline meeting</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Proxy assignment dialog */}
+      {proxyOpen && user && (
+        <ProxyDialog
+          meeting={proxyOpen}
+          ownerId={user.id}
+          ownerName={user.user_metadata?.full_name ?? user.email ?? "Owner"}
+          onClose={() => setProxyOpen(null)}
+          onDone={() => { setProxyOpen(null); }}
+        />
+      )}
     </div>
+  );
+}
+
+function ProxyDialog({
+  meeting, ownerId, ownerName, onClose, onDone,
+}: {
+  meeting: Meeting; ownerId: string; ownerName: string;
+  onClose: () => void; onDone: () => void;
+}) {
+  const [holder, setHolder] = useState<string>("");
+  const [vote, setVote] = useState<"yes" | "no" | "abstain">("yes");
+  const [signature, setSignature] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const { data: coOwners = [], isLoading } = useQuery<CoOwner[]>({
+    queryKey: ["co-owners", meeting.building_id],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("list_building_co_owners", { p_building: meeting.building_id });
+      if (error) throw error;
+      return (data ?? []) as CoOwner[];
+    },
+  });
+
+  const selected = coOwners.find((c) => c.profile_id === holder);
+  const meetingDate = new Date(meeting.scheduled_at).toLocaleString();
+
+  async function submit() {
+    if (!holder) { toast.error("Select a proxy holder"); return; }
+    if (signature.trim().toLowerCase() !== ownerName.trim().toLowerCase()) {
+      toast.error("Type your full name to e-sign");
+      return;
+    }
+    setBusy(true);
+    try {
+      const { error } = await supabase.from("agm_proxies").insert({
+        building_id: meeting.building_id,
+        owner_id: ownerId,
+        proxy_holder_id: holder,
+        meeting_date: meeting.scheduled_at.slice(0, 10),
+        agm_meeting_id: meeting.id,
+        agenda_votes: { vote, signed_name: signature.trim(), signed_at: new Date().toISOString() },
+        document_url: null,
+      });
+      if (error) throw error;
+      toast.success("Proxy authorization signed");
+      onDone();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader><DialogTitle>Assign a proxy</DialogTitle></DialogHeader>
+        <div className="space-y-3">
+          <div className="space-y-1.5">
+            <Label>Proxy holder (co-owner)</Label>
+            <Select value={holder} onValueChange={setHolder} disabled={isLoading}>
+              <SelectTrigger><SelectValue placeholder={isLoading ? "Loading owners…" : "Select a co-owner"} /></SelectTrigger>
+              <SelectContent>
+                {coOwners.length === 0 ? (
+                  <div className="p-2 text-xs text-muted-foreground">No other owners found in this building.</div>
+                ) : coOwners.map((c) => (
+                  <SelectItem key={c.profile_id} value={c.profile_id}>
+                    {c.full_name} — Unit {c.units}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label>Vote instruction</Label>
+            <Select value={vote} onValueChange={(v) => setVote(v as "yes" | "no" | "abstain")}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="yes">Vote Yes</SelectItem>
+                <SelectItem value="no">Vote No</SelectItem>
+                <SelectItem value="abstain">Abstain</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="rounded-md border bg-muted/30 p-3 text-xs leading-relaxed">
+            <p className="font-medium">Proxy Authorization</p>
+            <p className="mt-1">
+              I, <strong>{ownerName}</strong>, as a registered unit owner, hereby appoint{" "}
+              <strong>{selected ? `${selected.full_name} (Unit ${selected.units})` : "[select a co-owner]"}</strong>{" "}
+              as my proxy to attend and vote on my behalf at the meeting <em>{meeting.title}</em>{" "}
+              scheduled for <strong>{meetingDate}</strong>. My instruction on agenda items is to{" "}
+              <strong>vote {vote}</strong>. This authorization is valid only for this meeting.
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="esign">Type your full name to e-sign</Label>
+            <Input
+              id="esign"
+              value={signature}
+              onChange={(e) => setSignature(e.target.value)}
+              placeholder={ownerName}
+            />
+            <p className="text-[11px] text-muted-foreground">
+              This is a simple e-signature. DocuSign integration will replace it in a future update.
+            </p>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>
+          <Button onClick={() => void submit()} disabled={busy || !holder}>{busy ? "Signing…" : "Sign & submit"}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
