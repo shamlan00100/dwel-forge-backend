@@ -482,3 +482,66 @@
     0 4px 12px -6px color-mix(in oklab, var(--role, var(--accent)) 50%, transparent);
 }
 
+
+/* ── Topbar + hamburger trigger: role-tinted ── */
+:where(.role-tenant, .role-owner, .role-landlord, .role-manager, .role-pm, .role-vendor)
+  .role-topbar {
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--role, var(--accent)) 10%, var(--card)) 0%,
+      var(--card) 60%
+    );
+  border-bottom-color: color-mix(in oklab, var(--role, var(--accent)) 18%, var(--border));
+}
+:where(.role-tenant, .role-owner, .role-landlord, .role-manager, .role-pm, .role-vendor)
+  .role-trigger {
+  color: var(--role, var(--accent));
+  background: color-mix(in oklab, var(--role, var(--accent)) 10%, transparent);
+  border: 1px solid color-mix(in oklab, var(--role, var(--accent)) 22%, transparent);
+  border-radius: calc(var(--radius) + 2px);
+  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+:where(.role-tenant, .role-owner, .role-landlord, .role-manager, .role-pm, .role-vendor)
+  .role-trigger:hover {
+  background: color-mix(in oklab, var(--role, var(--accent)) 18%, transparent);
+  color: var(--role, var(--accent));
+  box-shadow: 0 4px 12px -6px color-mix(in oklab, var(--role, var(--accent)) 60%, transparent);
+}
+
+/* ── Default (primary) buttons inside a role scope adopt the role color ──
+ * Targets shadcn's default Button variant (bg-primary text-primary-foreground).
+ * Outline / ghost / secondary variants are untouched.
+ */
+:where(.role-tenant, .role-owner, .role-landlord, .role-manager, .role-pm, .role-vendor)
+  button.bg-primary,
+:where(.role-tenant, .role-owner, .role-landlord, .role-manager, .role-pm, .role-vendor)
+  a.bg-primary {
+  background: var(--role, var(--primary));
+  color: #ffffff;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.18) inset,
+    0 6px 16px -8px color-mix(in oklab, var(--role, var(--primary)) 55%, transparent);
+}
+:where(.role-tenant, .role-owner, .role-landlord, .role-manager, .role-pm, .role-vendor)
+  button.bg-primary:hover,
+:where(.role-tenant, .role-owner, .role-landlord, .role-manager, .role-pm, .role-vendor)
+  a.bg-primary:hover {
+  background: color-mix(in oklab, var(--role, var(--primary)) 88%, #000);
+}
+
+/* Outline buttons get a subtle role-tinted border + hover wash */
+:where(.role-tenant, .role-owner, .role-landlord, .role-manager, .role-pm, .role-vendor)
+  button.border.bg-background:hover,
+:where(.role-tenant, .role-owner, .role-landlord, .role-manager, .role-pm, .role-vendor)
+  a.border.bg-background:hover {
+  background: color-mix(in oklab, var(--role, var(--accent)) 8%, var(--background));
+  color: var(--role, var(--accent));
+  border-color: color-mix(in oklab, var(--role, var(--accent)) 30%, var(--border));
+}
+
+/* Mobile sheet sidebar: ensure close affordance — add an explicit X via ::after on the overlay click */
+[data-sidebar="sidebar"][data-mobile="true"] {
+  background: var(--sidebar);
+  color: var(--sidebar-foreground);
+}
