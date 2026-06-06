@@ -276,6 +276,110 @@ export type Database = {
           },
         ]
       }
+      asset_cost_history: {
+        Row: {
+          amount: number
+          asset_id: string
+          capex_project_id: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          incurred_on: string
+          source: string
+        }
+        Insert: {
+          amount?: number
+          asset_id: string
+          capex_project_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          incurred_on?: string
+          source?: string
+        }
+        Update: {
+          amount?: number
+          asset_id?: string
+          capex_project_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          incurred_on?: string
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "asset_cost_history_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assets: {
+        Row: {
+          building_id: string
+          capex_project_id: string | null
+          category: string | null
+          cost: number | null
+          created_at: string
+          created_by: string | null
+          id: string
+          install_date: string | null
+          location: string | null
+          name: string
+          notes: string | null
+          serial_number: string | null
+          status: string
+          updated_at: string
+          useful_life_years: number | null
+          vendor_name: string | null
+          warranty_until: string | null
+        }
+        Insert: {
+          building_id: string
+          capex_project_id?: string | null
+          category?: string | null
+          cost?: number | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          install_date?: string | null
+          location?: string | null
+          name: string
+          notes?: string | null
+          serial_number?: string | null
+          status?: string
+          updated_at?: string
+          useful_life_years?: number | null
+          vendor_name?: string | null
+          warranty_until?: string | null
+        }
+        Update: {
+          building_id?: string
+          capex_project_id?: string | null
+          category?: string | null
+          cost?: number | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          install_date?: string | null
+          location?: string | null
+          name?: string
+          notes?: string | null
+          serial_number?: string | null
+          status?: string
+          updated_at?: string
+          useful_life_years?: number | null
+          vendor_name?: string | null
+          warranty_until?: string | null
+        }
+        Relationships: []
+      }
       building_manager_pm: {
         Row: {
           created_at: string
