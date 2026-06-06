@@ -520,7 +520,9 @@ export function HoaGovernanceTab() {
           )}
         </CardContent>
       </Card>
+        </TabsContent>
 
+        <TabsContent value="backlog" className="space-y-4">
       {/* BACKLOG */}
       <Card>
         <CardHeader>
@@ -575,6 +577,8 @@ export function HoaGovernanceTab() {
           )}
         </CardContent>
       </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
