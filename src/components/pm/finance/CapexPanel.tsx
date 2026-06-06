@@ -154,6 +154,30 @@ export function CapexPanel() {
     } catch (e) { toast.error(e instanceof Error ? e.message : "Cannot open"); }
   }
 
+  async function deleteProject(p: Project) {
+    setDeleting(true);
+    try {
+      // Manually cascade since there are no FK constraints
+      await supabase.from("capex_payments").delete().eq("capex_project_id", p.id);
+      await supabase.from("capex_attachments").delete().eq("capex_project_id", p.id);
+      await supabase.from("capex_scanned_documents").delete().eq("capex_project_id", p.id);
+      await supabase.from("capex_documents").delete().eq("capex_project_id", p.id);
+      // Detach assets so the audit trail is preserved but the project can be removed
+      await supabase.from("assets").update({ capex_project_id: null }).eq("capex_project_id", p.id);
+      const { error } = await supabase.from("capex_projects").delete().eq("id", p.id);
+      if (error) throw error;
+      toast.success("Project deleted");
+      setDeleteFor(null);
+      qc.invalidateQueries({ queryKey: ["pm-capex"] });
+      qc.invalidateQueries({ queryKey: ["pm-capex-payments"] });
+      qc.invalidateQueries({ queryKey: ["pm-capex-attachments"] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Delete failed");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
