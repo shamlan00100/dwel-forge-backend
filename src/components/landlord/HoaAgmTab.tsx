@@ -251,16 +251,31 @@ export function HoaAgmTab() {
                 <ul className="space-y-2">
                   {members.map((m) => {
                     const compliant = m.good_conduct_status && m.is_resident;
+                    const mdocs = boardDocs.filter((d) => d.board_member_id === m.id);
                     return (
-                      <li key={m.id} className="flex items-center justify-between rounded-md border p-2 text-sm">
-                        <div>
-                          <p className="font-medium">{m.profiles?.full_name ?? "—"}</p>
-                          <p className="text-xs text-muted-foreground capitalize">{m.role.replace("_", " ")}</p>
+                      <li key={m.id} className="space-y-2 rounded-md border p-2 text-sm">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="font-medium">{m.profiles?.full_name ?? "—"}</p>
+                            <p className="text-xs text-muted-foreground capitalize">{m.role.replace("_", " ")}</p>
+                          </div>
+                          <Badge variant={compliant ? "secondary" : "destructive"} className="gap-1">
+                            {compliant ? <ShieldCheck className="h-3 w-3" /> : <ShieldAlert className="h-3 w-3" />}
+                            {compliant ? t("landlord.reraOk") : t("landlord.reraFail")}
+                          </Badge>
                         </div>
-                        <Badge variant={compliant ? "secondary" : "destructive"} className="gap-1">
-                          {compliant ? <ShieldCheck className="h-3 w-3" /> : <ShieldAlert className="h-3 w-3" />}
-                          {compliant ? t("landlord.reraOk") : t("landlord.reraFail")}
-                        </Badge>
+                        {mdocs.length > 0 && (
+                          <DocAttachments
+                            docs={mdocs}
+                            types={[]}
+                            onUpload={() => {}}
+                            onOpen={async (p) => {
+                              try { window.open(await getSignedUrl(p), "_blank", "noopener"); }
+                              catch (e) { toast.error(e instanceof Error ? e.message : "Cannot open file"); }
+                            }}
+                            readOnly
+                          />
+                        )}
                       </li>
                     );
                   })}
@@ -272,18 +287,33 @@ export function HoaAgmTab() {
               <div>
                 <h4 className="mb-2 text-sm font-medium text-muted-foreground">Capital projects</h4>
                 <ul className="space-y-2">
-                  {cx.map((c) => (
-                    <li key={c.id} className="rounded-md border p-2 text-sm">
-                      <div className="flex items-center justify-between gap-2">
-                        <div>
-                          <p className="font-medium">{c.title}</p>
-                          <p className="text-xs text-muted-foreground">est. {formatBHD(c.estimated_cost)}{c.contractor_name ? ` · ${c.contractor_name}` : ""}</p>
+                  {cx.map((c) => {
+                    const cdocs = capexDocs.filter((d) => d.capex_project_id === c.id);
+                    return (
+                      <li key={c.id} className="space-y-2 rounded-md border p-2 text-sm">
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <p className="font-medium">{c.title}</p>
+                            <p className="text-xs text-muted-foreground">est. {formatBHD(c.estimated_cost)}{c.contractor_name ? ` · ${c.contractor_name}` : ""}</p>
+                          </div>
+                          <Badge variant="outline">{c.status.replace("_", " ")}</Badge>
                         </div>
-                        <Badge variant="outline">{c.status.replace("_", " ")}</Badge>
-                      </div>
-                      {c.description && <p className="mt-1 text-xs">{c.description}</p>}
-                    </li>
-                  ))}
+                        {c.description && <p className="mt-1 text-xs">{c.description}</p>}
+                        {cdocs.length > 0 && (
+                          <DocAttachments
+                            docs={cdocs}
+                            types={[]}
+                            onUpload={() => {}}
+                            onOpen={async (p) => {
+                              try { window.open(await getSignedUrl(p), "_blank", "noopener"); }
+                              catch (e) { toast.error(e instanceof Error ? e.message : "Cannot open file"); }
+                            }}
+                            readOnly
+                          />
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             )}
