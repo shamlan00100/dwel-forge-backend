@@ -6,6 +6,7 @@ import { VendorCalendarTab } from "@/components/vendor/VendorCalendarTab";
 import { VendorQuotesTab } from "@/components/vendor/VendorQuotesTab";
 import { VendorPayoutsTab } from "@/components/vendor/VendorPayoutsTab";
 import { VendorProfileTab } from "@/components/vendor/VendorProfileTab";
+import { useHashTab } from "@/hooks/use-hash-tab";
 
 export const Route = createFileRoute("/_authenticated/vendor")({
   component: VendorHome,
@@ -13,9 +14,10 @@ export const Route = createFileRoute("/_authenticated/vendor")({
 
 function VendorHome() {
   const { t } = useTranslation();
+  const tabs = useHashTab("profile");
   return (
     <DashboardShell title={t("vendor.workspaceTitle")} subtitle={t("vendor.workspaceSubtitle")}>
-      <Tabs defaultValue="profile" className="w-full">
+      <Tabs value={tabs.value} onValueChange={tabs.onValueChange} className="w-full">
         <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
           <TabsTrigger value="profile">{t("vendor.profileTab")}</TabsTrigger>
           <TabsTrigger value="calendar">{t("nav.bookings")}</TabsTrigger>

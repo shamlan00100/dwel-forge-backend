@@ -11,6 +11,7 @@ import { LifestyleTab } from "@/components/tenant/LifestyleTab";
 import { MaintenanceTab } from "@/components/tenant/MaintenanceTab";
 import { StatementOfAccount } from "@/components/finance/StatementOfAccount";
 import { LinkInviteCard } from "@/components/LinkInviteCard";
+import { useHashTab } from "@/hooks/use-hash-tab";
 
 export const Route = createFileRoute("/_authenticated/tenant")({
   component: TenantHome,
@@ -20,6 +21,7 @@ function TenantHome() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const qc = useQueryClient();
+  const tabs = useHashTab("rent");
 
   const { data: leaseCount = 0, isLoading } = useQuery<number>({
     enabled: !!user,
@@ -44,7 +46,7 @@ function TenantHome() {
           onLinked={() => qc.invalidateQueries({ queryKey: ["tenant-lease-count"] })}
         />
       ) : (
-        <Tabs defaultValue="rent" className="space-y-4">
+        <Tabs value={tabs.value} onValueChange={tabs.onValueChange} className="space-y-4">
           <TabsList className="flex-wrap">
             <TabsTrigger value="rent">{t("nav.rent")}</TabsTrigger>
             <TabsTrigger value="soa">{t("finance.tabSoa")}</TabsTrigger>
