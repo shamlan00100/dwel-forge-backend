@@ -8,8 +8,21 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { formatBHD } from "@/lib/currency";
 import { uploadToVault, getSignedUrl } from "@/lib/storage";
@@ -46,7 +59,9 @@ export function ServiceChargesCard() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("service_charge_invoices")
-        .select("id, building_id, property_id, period_start, period_end, due_date, area_sqm, opex_amount, capex_amount, total_amount, status, paid_at, receipt_path, properties:property_id ( unit_number, buildings:building_id ( name ) )")
+        .select(
+          "id, building_id, property_id, period_start, period_end, due_date, area_sqm, opex_amount, capex_amount, total_amount, status, paid_at, receipt_path, properties:property_id ( unit_number, buildings:building_id ( name ) )",
+        )
         .order("due_date", { ascending: false });
       if (error) throw error;
       return (data ?? []).map((r) => ({
@@ -65,7 +80,12 @@ export function ServiceChargesCard() {
       .channel(`landlord-service-charges-${user.id}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "service_charge_invoices", filter: `landlord_id=eq.${user.id}` },
+        {
+          event: "*",
+          schema: "public",
+          table: "service_charge_invoices",
+          filter: `landlord_id=eq.${user.id}`,
+        },
         () => void qc.invalidateQueries({ queryKey: ["landlord-sci"] }),
       )
       .subscribe();
@@ -86,7 +106,9 @@ export function ServiceChargesCard() {
     try {
       const url = await getSignedUrl(path, 600);
       window.open(url, "_blank");
-    } catch (e) { toast.error(e instanceof Error ? e.message : "Cannot open"); }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Cannot open");
+    }
   }
 
   if (isLoading) return <p className="text-sm text-muted-foreground">{t("common.loading")}</p>;
