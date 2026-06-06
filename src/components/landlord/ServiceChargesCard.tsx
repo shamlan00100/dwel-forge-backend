@@ -59,6 +59,16 @@ export function ServiceChargesCard() {
   const qc = useQueryClient();
   const [payFor, setPayFor] = useState<Invoice | null>(null);
 
+  const { data: backlogs = [] } = useQuery<Backlog[]>({
+    enabled: !!user,
+    queryKey: ["sc-backlog", user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("hoa_backlog_plans").select("*").eq("is_active", true);
+      if (error) throw error;
+      return (data ?? []) as Backlog[];
+    },
+  });
+
   const { data: invoices = [], isLoading } = useQuery<Invoice[]>({
     enabled: !!user,
     queryKey: ["landlord-sci", user?.id],
