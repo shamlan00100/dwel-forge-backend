@@ -293,9 +293,22 @@ export function CapexPanel() {
           }}
         />
       )}
+
+      {attachFor && (
+        <AttachDocumentDialog
+          project={attachFor}
+          userId={user?.id ?? ""}
+          onClose={() => setAttachFor(null)}
+          onSaved={() => {
+            qc.invalidateQueries({ queryKey: ["pm-capex-attachments"] });
+            setAttachFor(null);
+          }}
+        />
+      )}
     </div>
   );
 }
+
 
 function NewProjectDialog({ buildings, userId, onClose, onSaved }: {
   buildings: Building[]; userId: string; onClose: () => void; onSaved: () => void;
