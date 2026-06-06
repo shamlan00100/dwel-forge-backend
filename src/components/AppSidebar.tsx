@@ -9,17 +9,15 @@ import {
   Building2,
   TrendingUp,
   Users,
-  Vote,
   Receipt,
   Download,
   Briefcase,
   Calendar,
   ClipboardList,
   Banknote,
-  Building,
   BadgeCheck,
   BarChart3,
-  Settings,
+  LogOut,
   type LucideIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -34,6 +32,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { LangSwitcher } from "./LangSwitcher";
@@ -42,45 +41,47 @@ import { AppIcon } from "@/components/brand/AppIcon";
 import type { Database } from "@/integrations/supabase/types";
 
 type Role = Database["public"]["Enums"]["app_role"];
-type Item = { to: string; icon: LucideIcon; labelKey: string };
+type Item = { to: string; hash?: string; icon: LucideIcon; labelKey: string };
 
 const MENUS: Record<Role, Item[]> = {
   tenant: [
     { to: "/tenant", icon: Home, labelKey: "nav.overview" },
-    { to: "/tenant/rent", icon: Wallet, labelKey: "nav.rent" },
-    { to: "/tenant/amenities", icon: Sparkles, labelKey: "nav.amenities" },
-    { to: "/tenant/lifestyle", icon: ShoppingBag, labelKey: "nav.lifestyle" },
-    { to: "/tenant/maintenance", icon: Wrench, labelKey: "nav.maintenance" },
+    { to: "/tenant", hash: "rent", icon: Wallet, labelKey: "nav.rent" },
+    { to: "/tenant", hash: "soa", icon: FileText, labelKey: "finance.tabSoa" },
+    { to: "/tenant", hash: "amenities", icon: Sparkles, labelKey: "nav.amenities" },
+    { to: "/tenant", hash: "lifestyle", icon: ShoppingBag, labelKey: "nav.lifestyle" },
+    { to: "/tenant", hash: "maintenance", icon: Wrench, labelKey: "nav.maintenance" },
   ],
   landlord: [
     { to: "/landlord", icon: Home, labelKey: "nav.overview" },
-    { to: "/landlord/properties", icon: Building2, labelKey: "nav.properties" },
-    { to: "/landlord/investor", icon: TrendingUp, labelKey: "nav.investor" },
-    { to: "/landlord/hoa", icon: Users, labelKey: "nav.hoa" },
-    { to: "/landlord/agm", icon: Vote, labelKey: "nav.agm" },
-    { to: "/landlord/amenities", icon: Sparkles, labelKey: "nav.amenities" },
+    { to: "/landlord", hash: "properties", icon: Building2, labelKey: "nav.properties" },
+    { to: "/landlord", hash: "service-charges", icon: Receipt, labelKey: "finance.tabServiceCharges" },
+    { to: "/landlord", hash: "soa", icon: FileText, labelKey: "finance.tabSoa" },
+    { to: "/landlord", hash: "yield", icon: TrendingUp, labelKey: "nav.investor" },
+    { to: "/landlord", hash: "hoa", icon: Users, labelKey: "nav.hoa" },
+    { to: "/landlord", hash: "amenities", icon: Sparkles, labelKey: "nav.amenities" },
   ],
   building_manager: [
     { to: "/pm", icon: Home, labelKey: "nav.overview" },
-    { to: "/pm/buildings", icon: Building, labelKey: "nav.buildings" },
-    { to: "/pm/units", icon: Building2, labelKey: "nav.units" },
-    { to: "/pm/leases", icon: FileText, labelKey: "nav.leases" },
-    { to: "/pm/receipts", icon: Receipt, labelKey: "nav.receipts" },
-    { to: "/pm/amenities", icon: Sparkles, labelKey: "nav.amenities" },
-    { to: "/pm/rera-export", icon: Download, labelKey: "nav.reraExport" },
+    { to: "/pm", hash: "directory", icon: Building2, labelKey: "pm.tabDirectory" },
+    { to: "/pm", hash: "finance", icon: Wallet, labelKey: "finance.tab" },
+    { to: "/pm", hash: "amenities", icon: Sparkles, labelKey: "pm.tabAmenities" },
+    { to: "/pm", hash: "maintenance", icon: Wrench, labelKey: "pm.tabMaintenance" },
+    { to: "/pm", hash: "hoa", icon: Users, labelKey: "pm.tabHoa" },
+    { to: "/pm", hash: "rera", icon: Download, labelKey: "nav.reraExport" },
   ],
   vendor: [
     { to: "/vendor", icon: Home, labelKey: "nav.overview" },
-    { to: "/vendor/bookings", icon: Calendar, labelKey: "nav.bookings" },
-    { to: "/vendor/quotes", icon: ClipboardList, labelKey: "nav.quotes" },
-    { to: "/vendor/payouts", icon: Banknote, labelKey: "nav.payouts" },
+    { to: "/vendor", hash: "calendar", icon: Calendar, labelKey: "nav.bookings" },
+    { to: "/vendor", hash: "quotes", icon: ClipboardList, labelKey: "nav.quotes" },
+    { to: "/vendor", hash: "payouts", icon: Banknote, labelKey: "nav.payouts" },
   ],
   super_admin: [
     { to: "/admin", icon: Home, labelKey: "nav.overview" },
-    { to: "/admin/pm-companies", icon: Briefcase, labelKey: "nav.pmCompanies" },
-    { to: "/admin/subscriptions", icon: Wallet, labelKey: "nav.subscriptions" },
-    { to: "/admin/vendors", icon: BadgeCheck, labelKey: "nav.kyc" },
-    { to: "/admin/metrics", icon: BarChart3, labelKey: "nav.metrics" },
+    { to: "/admin", hash: "pms", icon: Briefcase, labelKey: "nav.subscriptions" },
+    { to: "/admin", hash: "kyc", icon: BadgeCheck, labelKey: "nav.kyc" },
+    { to: "/admin", hash: "commissions", icon: Wallet, labelKey: "nav.commissions" },
+    { to: "/admin", hash: "metrics", icon: BarChart3, labelKey: "nav.metrics" },
   ],
 };
 
@@ -88,7 +89,13 @@ export function AppSidebar() {
   const { t } = useTranslation();
   const { role, profile, signOut } = useAuth();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const hash = useRouterState({ select: (s) => s.location.hash });
+  const { isMobile, setOpenMobile } = useSidebar();
   const items = role ? MENUS[role] : [];
+
+  const handleNav = () => {
+    if (isMobile) setOpenMobile(false);
+  };
 
   return (
     <Sidebar collapsible="icon">
@@ -125,11 +132,20 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map((item) => {
-                const active = pathname === item.to || pathname.startsWith(item.to + "/");
+                const pathMatch = pathname === item.to;
+                const active = item.hash
+                  ? pathMatch && hash === item.hash
+                  : pathMatch && (!hash || hash.length === 0);
+                const key = `${item.to}#${item.hash ?? ""}`;
                 return (
-                  <SidebarMenuItem key={item.to}>
+                  <SidebarMenuItem key={key}>
                     <SidebarMenuButton asChild isActive={active}>
-                      <Link to={item.to}>
+                      <Link
+                        to={item.to}
+                        hash={item.hash}
+                        resetScroll={false}
+                        onClick={handleNav}
+                      >
                         <item.icon className="h-4 w-4" />
                         <span>{t(item.labelKey)}</span>
                       </Link>
@@ -145,7 +161,7 @@ export function AppSidebar() {
         <div className="flex flex-col gap-1 p-2">
           <LangSwitcher />
           <Button variant="ghost" size="sm" onClick={() => void signOut()}>
-            <Settings className="h-4 w-4" />
+            <LogOut className="h-4 w-4" />
             {t("common.signOut")}
           </Button>
         </div>
