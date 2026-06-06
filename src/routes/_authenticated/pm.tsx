@@ -9,6 +9,7 @@ import { HoaGovernanceTab } from "@/components/pm/HoaGovernanceTab";
 import { SecurityLogTab } from "@/components/pm/SecurityLogTab";
 import { ReraExporterTab } from "@/components/pm/ReraExporterTab";
 import { PmFinanceTab } from "@/components/pm/PmFinanceTab";
+import { DocVault } from "@/components/DocVault";
 import { useHashTab } from "@/hooks/use-hash-tab";
 
 
@@ -23,12 +24,13 @@ function PMHome() {
   return (
     <DashboardShell title={t("pm.workspaceTitle")} subtitle={t("pm.workspaceSubtitle")}>
       <Tabs value={tabs.value} onValueChange={tabs.onValueChange} className="w-full">
-        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
+        <TabsList>
           <TabsTrigger value="directory">{t("pm.tabDirectory")}</TabsTrigger>
           <TabsTrigger value="finance">{t("finance.tab")}</TabsTrigger>
           <TabsTrigger value="amenities">{t("pm.tabAmenities")}</TabsTrigger>
           <TabsTrigger value="maintenance">{t("pm.tabMaintenance")}</TabsTrigger>
           <TabsTrigger value="hoa">{t("pm.tabHoa")}</TabsTrigger>
+          <TabsTrigger value="vault">Vault</TabsTrigger>
           <TabsTrigger value="security">{t("pm.tabSecurity")}</TabsTrigger>
           <TabsTrigger value="rera">{t("pm.tabRera")}</TabsTrigger>
         </TabsList>
@@ -37,6 +39,7 @@ function PMHome() {
         <TabsContent value="amenities" className="mt-4"><AmenitiesAdminTab /></TabsContent>
         <TabsContent value="maintenance" className="mt-4"><MaintenanceDispatcherTab /></TabsContent>
         <TabsContent value="hoa" className="mt-4"><HoaGovernanceTab /></TabsContent>
+        <TabsContent value="vault" className="mt-4"><DocVault scope="pm" /></TabsContent>
         <TabsContent value="security" className="mt-4"><SecurityLogTab /></TabsContent>
         <TabsContent value="rera" className="mt-4"><ReraExporterTab /></TabsContent>
       </Tabs>
