@@ -38,6 +38,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { LangSwitcher } from "./LangSwitcher";
 import { useAuth } from "@/lib/auth-context";
+import { AppIcon } from "@/components/brand/AppIcon";
 import type { Database } from "@/integrations/supabase/types";
 
 type Role = Database["public"]["Enums"]["app_role"];
