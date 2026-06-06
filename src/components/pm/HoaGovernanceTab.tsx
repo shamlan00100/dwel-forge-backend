@@ -13,8 +13,9 @@ import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
 import { formatBHD, bhd } from "@/lib/currency";
+import { uploadToVault, getSignedUrl } from "@/lib/storage";
 import {
-  CheckCircle2, ShieldAlert, Gavel, AlertTriangle, CalendarPlus, Users, Hammer, Plus, Trash2,
+  CheckCircle2, ShieldAlert, Gavel, AlertTriangle, CalendarPlus, Users, Hammer, Plus, Trash2, Paperclip, FileText,
 } from "lucide-react";
 import { toast } from "sonner";
 
