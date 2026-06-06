@@ -12,6 +12,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatBHD, bhd } from "@/lib/currency";
 import { uploadToVault, getSignedUrl } from "@/lib/storage";
 import {
@@ -278,6 +279,15 @@ export function HoaGovernanceTab() {
         <AlertDescription>{t("pm.votingCapDesc")}</AlertDescription>
       </Alert>
 
+      <Tabs defaultValue="meetings" className="w-full space-y-4">
+        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
+          <TabsTrigger value="meetings">Meetings</TabsTrigger>
+          <TabsTrigger value="board">Board</TabsTrigger>
+          <TabsTrigger value="capex">CAPEX</TabsTrigger>
+          <TabsTrigger value="backlog">Backlog</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="meetings" className="space-y-4">
       {/* AGM MEETINGS */}
       <Card>
         <CardHeader>
@@ -348,7 +358,9 @@ export function HoaGovernanceTab() {
           </div>
         </CardContent>
       </Card>
+        </TabsContent>
 
+        <TabsContent value="board" className="space-y-4">
       {/* OA BOARD */}
       <Card>
         <CardHeader>
@@ -439,7 +451,9 @@ export function HoaGovernanceTab() {
           )}
         </CardContent>
       </Card>
+        </TabsContent>
 
+        <TabsContent value="capex" className="space-y-4">
       {/* CAPEX */}
       <Card>
         <CardHeader>
@@ -506,7 +520,9 @@ export function HoaGovernanceTab() {
           )}
         </CardContent>
       </Card>
+        </TabsContent>
 
+        <TabsContent value="backlog" className="space-y-4">
       {/* BACKLOG */}
       <Card>
         <CardHeader>
@@ -561,6 +577,8 @@ export function HoaGovernanceTab() {
           )}
         </CardContent>
       </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
