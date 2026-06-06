@@ -460,7 +460,7 @@ export function DocVault({ scope }: { scope: "pm" | "owner" }) {
                 <FileText className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                 <button
                   type="button"
-                  onClick={() => open(i.path)}
+                  onClick={() => setSelected(i)}
                   className="min-w-0 flex-1 text-left"
                 >
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -482,11 +482,6 @@ export function DocVault({ scope }: { scope: "pm" | "owner" }) {
                         {i.period}
                       </span>
                     )}
-                    {isDemoPath(i.path) && (
-                      <span className="rounded-full border border-dashed bg-muted/40 px-1.5 py-0.5 text-[10px] text-muted-foreground">
-                        Demo
-                      </span>
-                    )}
                   </div>
                   <p className="mt-1 truncate text-sm font-medium hover:underline">{i.name}</p>
                   {i.sub && (
@@ -497,16 +492,78 @@ export function DocVault({ scope }: { scope: "pm" | "owner" }) {
                   size="icon"
                   variant="ghost"
                   className="h-8 w-8 shrink-0"
-                  onClick={() => open(i.path)}
-                  aria-label="Download"
+                  onClick={() => setSelected(i)}
+                  aria-label="Open"
                 >
-                  <Download className="h-4 w-4" />
+                  <Eye className="h-4 w-4" />
                 </Button>
               </li>
             ))}
           </ul>
         )}
       </CardContent>
+
+      <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
+        <DialogContent className="max-w-md">
+          {selected && (
+            <>
+              <DialogHeader>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span
+                    className={cn(
+                      "rounded-full border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide",
+                      SOURCE_TINT[selected.source],
+                    )}
+                  >
+                    {selected.source}
+                  </span>
+                  {selected.period && (
+                    <span className="rounded-full border bg-muted/40 px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                      {selected.period}
+                    </span>
+                  )}
+                </div>
+                <DialogTitle className="mt-2 text-base">{selected.name}</DialogTitle>
+                {selected.sub && (
+                  <DialogDescription>{selected.sub}</DialogDescription>
+                )}
+              </DialogHeader>
+              <dl className="grid grid-cols-3 gap-y-2 text-sm">
+                {selected.building && (
+                  <>
+                    <dt className="text-muted-foreground">Building</dt>
+                    <dd className="col-span-2 font-medium">{selected.building}</dd>
+                  </>
+                )}
+                {selected.period && (
+                  <>
+                    <dt className="text-muted-foreground">Period</dt>
+                    <dd className="col-span-2 font-medium">{selected.period}</dd>
+                  </>
+                )}
+                {selected.date && (
+                  <>
+                    <dt className="text-muted-foreground">Date</dt>
+                    <dd className="col-span-2 font-medium">
+                      {new Date(selected.date).toLocaleDateString()}
+                    </dd>
+                  </>
+                )}
+                <dt className="text-muted-foreground">Source</dt>
+                <dd className="col-span-2 font-medium">{selected.source}</dd>
+              </dl>
+              <DialogFooter className="gap-2 sm:gap-2">
+                <Button variant="outline" onClick={() => downloadItem(selected)}>
+                  <Download className="mr-1.5 h-4 w-4" /> Download
+                </Button>
+                <Button onClick={() => viewItem(selected)}>
+                  <Eye className="mr-1.5 h-4 w-4" /> View
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }
