@@ -1433,6 +1433,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_board_member_of_building: {
+        Args: { p_building: string }
+        Returns: boolean
+      }
       is_landlord_of_lease: { Args: { p_lease: string }; Returns: boolean }
       is_tenant_of_property: { Args: { p_property: string }; Returns: boolean }
       landlord_add_unit: {

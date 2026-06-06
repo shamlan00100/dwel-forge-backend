@@ -245,7 +245,7 @@ export function HoaGovernanceTab() {
               <Textarea rows={3} value={meetAgenda} onChange={(e) => setMeetAgenda(e.target.value)} />
             </div>
             <div className="md:col-span-2 flex justify-end">
-              <Button onClick={createMeeting}><Plus className="mr-1 h-4 w-4" /> Schedule AGM</Button>
+              <Button onClick={createMeeting}><Plus className="mr-1 h-4 w-4" /> Schedule</Button>
             </div>
           </div>
 
