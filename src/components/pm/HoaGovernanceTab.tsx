@@ -87,7 +87,7 @@ export function HoaGovernanceTab() {
   const [capexContractor, setCapexContractor] = useState("");
 
   const load = useCallback(async () => {
-    const [{ data: bs }, { data: bm }, { data: bl }, { data: ms }, { data: rs }, { data: cx }, { data: pr }] =
+    const [{ data: bs }, { data: bm }, { data: bl }, { data: ms }, { data: rs }, { data: cx }, { data: pr }, { data: bd }, { data: cd }] =
       await Promise.all([
         supabase.from("buildings").select("id,name"),
         supabase.from("oa_board_members").select("id,building_id,profile_id,role,good_conduct_status,is_resident"),
@@ -96,6 +96,8 @@ export function HoaGovernanceTab() {
         supabase.from("agm_rsvps").select("id,meeting_id,owner_id,response"),
         supabase.from("capex_projects").select("id,building_id,title,description,estimated_cost,actual_cost,status,start_date,end_date,contractor_name").order("created_at", { ascending: false }),
         supabase.from("properties").select("id,building_id,unit_number,landlord_id"),
+        supabase.from("oa_board_member_documents").select("id,board_member_id,doc_type,file_name,file_path"),
+        supabase.from("capex_documents").select("id,capex_project_id,doc_type,file_name,file_path"),
       ]);
     setBuildings((bs ?? []) as Building[]);
     const props = (pr ?? []) as Property[];
@@ -115,6 +117,8 @@ export function HoaGovernanceTab() {
     setMeetings((ms ?? []) as Meeting[]);
     setRsvps((rs ?? []) as Rsvp[]);
     setCapex((cx ?? []) as Capex[]);
+    setBoardDocs((bd ?? []) as BoardDoc[]);
+    setCapexDocs((cd ?? []) as CapexDoc[]);
     setOwnerNames(nameMap);
   }, []);
   const [ownerNames, setOwnerNames] = useState<Map<string, string>>(new Map());
