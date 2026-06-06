@@ -472,3 +472,73 @@ function RecordPaymentDialog({ project, userId, onClose, onSaved }: {
     </Dialog>
   );
 }
+
+function AttachDocumentDialog({ project, userId, onClose, onSaved }: {
+  project: Project; userId: string; onClose: () => void; onSaved: () => void;
+}) {
+  const [file, setFile] = useState<File | null>(null);
+  const [label, setLabel] = useState("");
+  const [kind, setKind] = useState<"quote" | "invoice" | "photo" | "document">("invoice");
+  const [saving, setSaving] = useState(false);
+
+  async function save() {
+    if (!file) { toast.error("Pick a file"); return; }
+    setSaving(true);
+    try {
+      const path = await uploadToVault("documents", file);
+      const { error } = await supabase.from("capex_attachments").insert({
+        capex_project_id: project.id,
+        path,
+        label: label || null,
+        kind,
+        uploaded_by: userId,
+      });
+      if (error) throw error;
+      toast.success("Attached — readable by Asset Register scan");
+      onSaved();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && !saving && onClose()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader><DialogTitle>Attach document — {project.title}</DialogTitle></DialogHeader>
+        <div className="space-y-3">
+          <p className="text-xs text-muted-foreground">
+            Add quotes, invoices, delivery notes, or photos. Multiple files are supported — the Asset Register scanner reads every attachment on this project.
+          </p>
+          <div className="space-y-1.5">
+            <Label>File</Label>
+            <Input type="file" accept="application/pdf,image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label>Kind</Label>
+              <Select value={kind} onValueChange={(v) => setKind(v as typeof kind)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="quote">Quote</SelectItem>
+                  <SelectItem value="invoice">Invoice</SelectItem>
+                  <SelectItem value="photo">Photo</SelectItem>
+                  <SelectItem value="document">Document</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Label (optional)</Label>
+              <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Phase 2 invoice" />
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose} disabled={saving}>Cancel</Button>
+          <Button onClick={() => void save()} disabled={saving || !file}>{saving ? "Uploading…" : "Attach"}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
