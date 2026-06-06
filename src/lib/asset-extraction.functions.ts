@@ -111,6 +111,7 @@ export const extractAssetsFromCapex = createServerFn({ method: "POST" })
 
     // Download each file via signed URL and convert to base64
     const parts: Array<{ type: "image_url"; image_url: { url: string } }> = [];
+    const scannedPaths: string[] = [];
     let filesProcessed = 0;
     for (const path of paths) {
       const { data: signed, error: signErr } = await supabase.storage
@@ -127,6 +128,7 @@ export const extractAssetsFromCapex = createServerFn({ method: "POST" })
       for (let i = 0; i < buf.byteLength; i++) binary += String.fromCharCode(buf[i]);
       const b64 = btoa(binary);
       parts.push({ type: "image_url", image_url: { url: `data:${mime};base64,${b64}` } });
+      scannedPaths.push(path);
       filesProcessed++;
     }
 
