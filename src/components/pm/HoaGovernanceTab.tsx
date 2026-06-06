@@ -455,7 +455,9 @@ export function HoaGovernanceTab() {
           )}
         </CardContent>
       </Card>
+        </TabsContent>
 
+        <TabsContent value="capex" className="space-y-4">
       {/* CAPEX */}
       <Card>
         <CardHeader>
