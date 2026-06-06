@@ -85,6 +85,8 @@ export function AssetRegisterTab({ scope }: { scope: "pm" | "owner" }) {
       if (error) throw error;
       return (data ?? []).map((r: any) => ({ ...r, cost: r.cost == null ? null : Number(r.cost) })) as Asset[];
     },
+  });
+
   const extractFnAuto = useServerFn(extractAssetsFromCapex);
   const autoRan = useRef(false);
   const [autoScanning, setAutoScanning] = useState(false);
