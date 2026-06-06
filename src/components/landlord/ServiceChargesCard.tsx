@@ -24,11 +24,17 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { formatBHD } from "@/lib/currency";
+import { formatBHD, bhd } from "@/lib/currency";
 import { uploadToVault, getSignedUrl } from "@/lib/storage";
 import { toast } from "sonner";
-import { Building2, Upload, Eye, AlertCircle, FileText } from "lucide-react";
+import { Building2, Upload, Eye, AlertCircle, FileText, History } from "lucide-react";
 import { openInvoicePdf } from "@/lib/invoice-pdf";
+
+type Backlog = {
+  id: string; building_id: string; total_backlog_amount: number;
+  suggested_monthly_add_on: number; plan_duration_months: number; is_active: boolean;
+  direct_debit_status: string;
+};
 
 type Invoice = {
   id: string;
