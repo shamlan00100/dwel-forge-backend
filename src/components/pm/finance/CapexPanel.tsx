@@ -16,7 +16,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { formatBHD } from "@/lib/currency";
 import { uploadToVault, getSignedUrl } from "@/lib/storage";
 import { toast } from "sonner";
-import { Plus, ChevronDown, FileText, Building2 } from "lucide-react";
+import { Plus, ChevronDown, FileText, Building2, Paperclip, Upload, Trash2 } from "lucide-react";
 
 type Building = { id: string; name: string };
 type Project = {
