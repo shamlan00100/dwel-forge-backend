@@ -32,18 +32,30 @@ type CapexProj = { id: string; building_id: string };
 export function BuildingPLPanel() {
   const { t } = useTranslation();
   const q = currentQuarter();
+  const qc = useQueryClient();
+  const [reserveOpen, setReserveOpen] = useState(false);
 
   const { data: buildings = [] } = useQuery<Building[]>({
     queryKey: ["pm-buildings-finance"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("buildings")
-        .select("id, name, reserve_fund_balance")
+        .select("id, name, reserve_fund_balance, reserve_fund_notes, reserve_fund_statement_path, reserve_fund_updated_at")
         .order("name");
       if (error) throw error;
       return (data ?? []).map((b) => ({ ...b, reserve_fund_balance: Number(b.reserve_fund_balance) })) as Building[];
     },
   });
+
+  useEffect(() => {
+    const ch = supabase
+      .channel("pm-pl-rt")
+      .on("postgres_changes", { event: "*", schema: "public", table: "buildings" }, () => {
+        qc.invalidateQueries({ queryKey: ["pm-buildings-finance"] });
+      })
+      .subscribe();
+    return () => { void supabase.removeChannel(ch); };
+  }, [qc]);
 
   const { data: sci = [] } = useQuery<Sci[]>({
     queryKey: ["pm-pl-sci", q.start],
