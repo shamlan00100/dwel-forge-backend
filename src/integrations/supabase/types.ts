@@ -668,6 +668,30 @@ export type Database = {
           },
         ]
       }
+      capex_scanned_documents: {
+        Row: {
+          capex_project_id: string
+          id: string
+          path: string
+          scanned_at: string
+          scanned_by: string | null
+        }
+        Insert: {
+          capex_project_id: string
+          id?: string
+          path: string
+          scanned_at?: string
+          scanned_by?: string | null
+        }
+        Update: {
+          capex_project_id?: string
+          id?: string
+          path?: string
+          scanned_at?: string
+          scanned_by?: string | null
+        }
+        Relationships: []
+      }
       hoa_backlog_plans: {
         Row: {
           building_id: string

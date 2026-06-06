@@ -13,6 +13,7 @@ export type ExtractionResult = {
   staged: number;
   skipped_expenses: number;
   skipped_low_value: number;
+  skipped_already_scanned: number;
   files_processed: number;
   threshold_bhd: number;
 };
@@ -76,21 +77,40 @@ export const extractAssetsFromCapex = createServerFn({ method: "POST" })
       .select("path")
       .eq("capex_project_id", project.id);
 
-    const paths: string[] = [];
-    if (project.document_path) paths.push(project.document_path);
+    const allPaths: string[] = [];
+    if (project.document_path) allPaths.push(project.document_path);
     for (const p of payments ?? []) {
-      if (p.invoice_path) paths.push(p.invoice_path);
+      if (p.invoice_path) allPaths.push(p.invoice_path);
     }
     for (const a of extras ?? []) {
-      if (a.path) paths.push(a.path);
+      if (a.path) allPaths.push(a.path);
     }
-    if (paths.length === 0) {
+    if (allPaths.length === 0) {
       throw new Error("No documents attached to this CAPEX project. Upload a quote or invoice first.");
+    }
+
+    // Skip documents that were already scanned for this project
+    const { data: alreadyRows } = await supabase
+      .from("capex_scanned_documents")
+      .select("path")
+      .eq("capex_project_id", project.id);
+    const alreadySet = new Set<string>((alreadyRows ?? []).map((r: any) => r.path));
+    const paths = Array.from(new Set(allPaths)).filter((p) => !alreadySet.has(p));
+    if (paths.length === 0) {
+      return {
+        staged: 0,
+        skipped_expenses: 0,
+        skipped_low_value: 0,
+        skipped_already_scanned: alreadySet.size,
+        files_processed: 0,
+        threshold_bhd: MIN_ASSET_VALUE_BHD,
+      };
     }
 
 
     // Download each file via signed URL and convert to base64
     const parts: Array<{ type: "image_url"; image_url: { url: string } }> = [];
+    const scannedPaths: string[] = [];
     let filesProcessed = 0;
     for (const path of paths) {
       const { data: signed, error: signErr } = await supabase.storage
@@ -107,6 +127,7 @@ export const extractAssetsFromCapex = createServerFn({ method: "POST" })
       for (let i = 0; i < buf.byteLength; i++) binary += String.fromCharCode(buf[i]);
       const b64 = btoa(binary);
       parts.push({ type: "image_url", image_url: { url: `data:${mime};base64,${b64}` } });
+      scannedPaths.push(path);
       filesProcessed++;
     }
 
@@ -190,10 +211,19 @@ export const extractAssetsFromCapex = createServerFn({ method: "POST" })
       if (insErr) throw new Error(insErr.message);
     }
 
+    // Record which paths have now been scanned so re-runs skip them
+    if (scannedPaths.length > 0) {
+      await supabase.from("capex_scanned_documents").upsert(
+        scannedPaths.map((p) => ({ capex_project_id: project.id, path: p, scanned_by: userId })),
+        { onConflict: "capex_project_id,path", ignoreDuplicates: true },
+      );
+    }
+
     return {
       staged: toInsert.length,
       skipped_expenses,
       skipped_low_value,
+      skipped_already_scanned: alreadySet.size,
       files_processed: filesProcessed,
       threshold_bhd: MIN_ASSET_VALUE_BHD,
     };
