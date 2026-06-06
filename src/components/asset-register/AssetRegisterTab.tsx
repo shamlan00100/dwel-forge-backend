@@ -264,12 +264,21 @@ function ScanCapexDialog({
     setRunning(true);
     try {
       const result = await extractFn({ data: { capexProjectId: capexId } });
-      const bits = [
-        `${result.staged} asset(s) staged for review`,
-        `${result.skipped_expenses} expense line(s) filtered`,
-        `${result.skipped_low_value} item(s) under BHD ${result.threshold_bhd} filtered`,
-      ];
-      toast.success("Scan complete", { description: bits.join(" · ") });
+      if (result.files_processed === 0 && result.skipped_already_scanned > 0) {
+        toast.info("Nothing new to scan", {
+          description: `All ${result.skipped_already_scanned} attached document(s) have already been processed.`,
+        });
+      } else {
+        const bits = [
+          `${result.staged} asset(s) staged for review`,
+          `${result.skipped_expenses} expense line(s) filtered`,
+          `${result.skipped_low_value} item(s) under BHD ${result.threshold_bhd} filtered`,
+        ];
+        if (result.skipped_already_scanned > 0) {
+          bits.push(`${result.skipped_already_scanned} document(s) skipped (already scanned)`);
+        }
+        toast.success("Scan complete", { description: bits.join(" · ") });
+      }
       onDone();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Extraction failed");
