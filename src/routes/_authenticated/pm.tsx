@@ -10,6 +10,7 @@ import { SecurityLogTab } from "@/components/pm/SecurityLogTab";
 import { ReraExporterTab } from "@/components/pm/ReraExporterTab";
 import { PmFinanceTab } from "@/components/pm/PmFinanceTab";
 import { DocVault } from "@/components/DocVault";
+import { AssetRegisterTab } from "@/components/asset-register/AssetRegisterTab";
 import { useHashTab } from "@/hooks/use-hash-tab";
 
 
@@ -30,6 +31,7 @@ function PMHome() {
           <TabsTrigger value="amenities">{t("pm.tabAmenities")}</TabsTrigger>
           <TabsTrigger value="maintenance">{t("pm.tabMaintenance")}</TabsTrigger>
           <TabsTrigger value="hoa">{t("pm.tabHoa")}</TabsTrigger>
+          <TabsTrigger value="assets">Asset Register</TabsTrigger>
           <TabsTrigger value="vault">Vault</TabsTrigger>
           <TabsTrigger value="security">{t("pm.tabSecurity")}</TabsTrigger>
           <TabsTrigger value="rera">{t("pm.tabRera")}</TabsTrigger>
@@ -39,6 +41,7 @@ function PMHome() {
         <TabsContent value="amenities" className="mt-4"><AmenitiesAdminTab /></TabsContent>
         <TabsContent value="maintenance" className="mt-4"><MaintenanceDispatcherTab /></TabsContent>
         <TabsContent value="hoa" className="mt-4"><HoaGovernanceTab /></TabsContent>
+        <TabsContent value="assets" className="mt-4"><AssetRegisterTab scope="pm" /></TabsContent>
         <TabsContent value="vault" className="mt-4"><DocVault scope="pm" /></TabsContent>
         <TabsContent value="security" className="mt-4"><SecurityLogTab /></TabsContent>
         <TabsContent value="rera" className="mt-4"><ReraExporterTab /></TabsContent>
