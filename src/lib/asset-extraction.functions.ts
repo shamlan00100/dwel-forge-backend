@@ -71,14 +71,23 @@ export const extractAssetsFromCapex = createServerFn({ method: "POST" })
       .select("invoice_path")
       .eq("capex_project_id", project.id);
 
+    const { data: extras } = await supabase
+      .from("capex_attachments")
+      .select("path")
+      .eq("capex_project_id", project.id);
+
     const paths: string[] = [];
     if (project.document_path) paths.push(project.document_path);
     for (const p of payments ?? []) {
       if (p.invoice_path) paths.push(p.invoice_path);
     }
+    for (const a of extras ?? []) {
+      if (a.path) paths.push(a.path);
+    }
     if (paths.length === 0) {
       throw new Error("No documents attached to this CAPEX project. Upload a quote or invoice first.");
     }
+
 
     // Download each file via signed URL and convert to base64
     const parts: Array<{ type: "image_url"; image_url: { url: string } }> = [];
