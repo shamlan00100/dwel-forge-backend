@@ -48,8 +48,8 @@ function AuthenticatedLayout() {
       <div className={`flex min-h-screen w-full ${roleClass}`}>
         <AppSidebar />
         <div className="flex flex-1 flex-col">
-          <header className="flex h-12 items-center border-b px-3">
-            <SidebarTrigger />
+          <header className="role-topbar flex h-12 items-center border-b px-3">
+            <SidebarTrigger className="role-trigger" />
           </header>
           <main className="flex-1 p-4 md:p-6">
             <Outlet />

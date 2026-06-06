@@ -6,6 +6,7 @@ import { AdminMetricsTab } from "@/components/admin/AdminMetricsTab";
 import { AdminSubscriptionsTab } from "@/components/admin/AdminSubscriptionsTab";
 import { AdminVendorKycTab } from "@/components/admin/AdminVendorKycTab";
 import { AdminCommissionsTab } from "@/components/admin/AdminCommissionsTab";
+import { useHashTab } from "@/hooks/use-hash-tab";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminHome,
@@ -13,9 +14,10 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
 function AdminHome() {
   const { t } = useTranslation();
+  const tabs = useHashTab("metrics");
   return (
     <DashboardShell title={t("admin.workspaceTitle")} subtitle={t("admin.workspaceSubtitle")}>
-      <Tabs defaultValue="metrics" className="w-full">
+      <Tabs value={tabs.value} onValueChange={tabs.onValueChange} className="w-full">
         <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
           <TabsTrigger value="metrics">{t("nav.metrics")}</TabsTrigger>
           <TabsTrigger value="pms">{t("nav.subscriptions")}</TabsTrigger>

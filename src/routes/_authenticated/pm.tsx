@@ -9,6 +9,7 @@ import { HoaGovernanceTab } from "@/components/pm/HoaGovernanceTab";
 import { SecurityLogTab } from "@/components/pm/SecurityLogTab";
 import { ReraExporterTab } from "@/components/pm/ReraExporterTab";
 import { PmFinanceTab } from "@/components/pm/PmFinanceTab";
+import { useHashTab } from "@/hooks/use-hash-tab";
 
 
 
@@ -18,9 +19,10 @@ export const Route = createFileRoute("/_authenticated/pm")({
 
 function PMHome() {
   const { t } = useTranslation();
+  const tabs = useHashTab("directory");
   return (
     <DashboardShell title={t("pm.workspaceTitle")} subtitle={t("pm.workspaceSubtitle")}>
-      <Tabs defaultValue="directory" className="w-full">
+      <Tabs value={tabs.value} onValueChange={tabs.onValueChange} className="w-full">
         <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
           <TabsTrigger value="directory">{t("pm.tabDirectory")}</TabsTrigger>
           <TabsTrigger value="finance">{t("finance.tab")}</TabsTrigger>
