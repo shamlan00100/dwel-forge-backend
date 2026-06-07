@@ -59,6 +59,7 @@ export function BuildingsDirectoryTab() {
   const [editing, setEditing] = useState<Building | null>(null);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: "", address: "", area: "", rera_oa_number: "", rera_strata_license: "" });
+  const [inviteUnit, setInviteUnit] = useState<UnitRow | null>(null);
 
   const load = useCallback(async () => {
     if (!user) return;
