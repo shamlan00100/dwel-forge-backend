@@ -377,6 +377,16 @@ export function BuildingsDirectoryTab() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {inviteUnit && (
+        <InviteOwnerDialog
+          propertyId={inviteUnit.id}
+          unitLabel={`${inviteUnit.unit_number} · ${inviteUnit.building_name}`}
+          open={!!inviteUnit}
+          onOpenChange={(o) => { if (!o) setInviteUnit(null); }}
+          onInvited={() => void load()}
+        />
+      )}
     </div>
   );
 }
