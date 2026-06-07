@@ -30,11 +30,11 @@ export function InviteOwnerDialog({ propertyId, unitLabel, open, onOpenChange, o
       const { data, error } = await supabase.rpc("pm_invite_unit_owner", {
         p_property_id: propertyId,
         p_email: email.trim(),
-        p_full_name: fullName.trim() || null,
+        p_full_name: fullName.trim() || undefined,
         p_expires_days: 30,
       });
       if (error) throw error;
-      const token = Array.isArray(data) ? data[0]?.token : (data as { token?: string })?.token;
+      const token = Array.isArray(data) ? (data[0] as { token?: string })?.token : (data as { token?: string } | null)?.token;
       if (!token) throw new Error("No token returned");
       const url = `${window.location.origin}/accept-invite?token=${token}`;
       setLink(url);
