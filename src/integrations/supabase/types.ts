@@ -1580,6 +1580,48 @@ export type Database = {
           },
         ]
       }
+      unit_invites: {
+        Row: {
+          building_id: string
+          created_at: string
+          created_by: string | null
+          email: string
+          expires_at: string
+          full_name: string | null
+          id: string
+          property_id: string
+          token: string
+          used_at: string | null
+          used_by: string | null
+        }
+        Insert: {
+          building_id: string
+          created_at?: string
+          created_by?: string | null
+          email: string
+          expires_at?: string
+          full_name?: string | null
+          id?: string
+          property_id: string
+          token: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Update: {
+          building_id?: string
+          created_at?: string
+          created_by?: string | null
+          email?: string
+          expires_at?: string
+          full_name?: string | null
+          id?: string
+          property_id?: string
+          token?: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -1668,6 +1710,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_unit_invite: { Args: { p_token: string }; Returns: string }
       bm_can_see_profile: { Args: { p_profile: string }; Returns: boolean }
       bm_can_see_property: { Args: { p_property: string }; Returns: boolean }
       current_pm_id: { Args: never; Returns: string }
@@ -1730,6 +1773,18 @@ export type Database = {
       pm_generate_service_charges: {
         Args: { p_building_id: string; p_period_start: string }
         Returns: number
+      }
+      pm_invite_unit_owner: {
+        Args: {
+          p_email: string
+          p_expires_days?: number
+          p_full_name?: string
+          p_property_id: string
+        }
+        Returns: {
+          id: string
+          token: string
+        }[]
       }
       pm_verify_service_charge: {
         Args: { p_approve: boolean; p_invoice_id: string; p_remarks: string }
