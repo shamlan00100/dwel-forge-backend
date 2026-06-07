@@ -340,11 +340,13 @@ export function BuildingsDirectoryTab() {
                     <TableHead>{t("pm.unit")}</TableHead>
                     <TableHead>{t("nav.buildings")}</TableHead>
                     <TableHead>{t("pm.status")}</TableHead>
+                    <TableHead>Owner</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {units.length === 0 && (
-                    <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground">{t("pm.noUnits")}</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground">{t("pm.noUnits")}</TableCell></TableRow>
                   )}
                   {units.map((u) => (
                     <TableRow key={u.id}>
@@ -352,6 +354,20 @@ export function BuildingsDirectoryTab() {
                       <TableCell>{u.building_name}</TableCell>
                       <TableCell>
                         <Badge variant={u.status === "vacant" ? "outline" : "secondary"}>{u.status}</Badge>
+                      </TableCell>
+                      <TableCell>
+                        {u.landlord_id ? (
+                          <Badge variant="secondary">Claimed</Badge>
+                        ) : (
+                          <Badge variant="outline">Unassigned</Badge>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {!u.landlord_id && (
+                          <Button size="sm" variant="outline" onClick={() => setInviteUnit(u)}>
+                            <Mail className="mr-1.5 h-3.5 w-3.5" /> Invite owner
+                          </Button>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))}
