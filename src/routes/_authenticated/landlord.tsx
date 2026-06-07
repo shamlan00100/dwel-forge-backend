@@ -14,7 +14,7 @@ import { ServiceChargesCard } from "@/components/landlord/ServiceChargesCard";
 import { StatementOfAccount } from "@/components/finance/StatementOfAccount";
 import { AmenitiesTab } from "@/components/tenant/AmenitiesTab";
 import { LifestyleTab } from "@/components/tenant/LifestyleTab";
-import { LinkInviteCard } from "@/components/LinkInviteCard";
+// LinkInviteCard removed for landlords — onboarding is now invite-only via /accept-invite
 import { AddUnitCard } from "@/components/landlord/AddUnitCard";
 import { ManageUnitsDialog } from "@/components/landlord/ManageUnitsDialog";
 import { DocVault } from "@/components/DocVault";
@@ -95,10 +95,18 @@ function LandlordHome() {
             );
           }
           return (
-            <LinkInviteCard
-              variant="landlord"
-              onLinked={() => qc.invalidateQueries({ queryKey: ["landlord-mode"] })}
-            />
+            <div className="mx-auto max-w-xl rounded-2xl border border-dashed bg-card p-8 text-center">
+              <h2 className="text-lg font-semibold">No unit linked yet</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Owner access is invite-only. Your building manager will send you a secure
+                invite link bound to your unit and email. Once you accept, your unit will
+                appear here automatically.
+              </p>
+              <p className="mt-3 text-xs text-muted-foreground">
+                Already received an invite link? Open it in this browser while signed in
+                with the invited email.
+              </p>
+            </div>
           );
         })()
       ) : (

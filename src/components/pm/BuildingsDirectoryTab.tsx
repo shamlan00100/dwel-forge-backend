@@ -15,8 +15,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BAHRAIN_AREAS } from "@/lib/bahrain-areas";
-import { Building2, Copy, Crown, Pencil, Plus, Trash2 } from "lucide-react";
+import { Building2, Copy, Crown, Mail, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { InviteOwnerDialog } from "./InviteOwnerDialog";
 
 const UNIT_QUOTA = 30;
 
@@ -58,6 +59,7 @@ export function BuildingsDirectoryTab() {
   const [editing, setEditing] = useState<Building | null>(null);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: "", address: "", area: "", rera_oa_number: "", rera_strata_license: "" });
+  const [inviteUnit, setInviteUnit] = useState<UnitRow | null>(null);
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -338,11 +340,13 @@ export function BuildingsDirectoryTab() {
                     <TableHead>{t("pm.unit")}</TableHead>
                     <TableHead>{t("nav.buildings")}</TableHead>
                     <TableHead>{t("pm.status")}</TableHead>
+                    <TableHead>Owner</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {units.length === 0 && (
-                    <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground">{t("pm.noUnits")}</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground">{t("pm.noUnits")}</TableCell></TableRow>
                   )}
                   {units.map((u) => (
                     <TableRow key={u.id}>
@@ -350,6 +354,20 @@ export function BuildingsDirectoryTab() {
                       <TableCell>{u.building_name}</TableCell>
                       <TableCell>
                         <Badge variant={u.status === "vacant" ? "outline" : "secondary"}>{u.status}</Badge>
+                      </TableCell>
+                      <TableCell>
+                        {u.landlord_id ? (
+                          <Badge variant="secondary">Claimed</Badge>
+                        ) : (
+                          <Badge variant="outline">Unassigned</Badge>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {!u.landlord_id && (
+                          <Button size="sm" variant="outline" onClick={() => setInviteUnit(u)}>
+                            <Mail className="mr-1.5 h-3.5 w-3.5" /> Invite owner
+                          </Button>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -359,6 +377,16 @@ export function BuildingsDirectoryTab() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {inviteUnit && (
+        <InviteOwnerDialog
+          propertyId={inviteUnit.id}
+          unitLabel={`${inviteUnit.unit_number} · ${inviteUnit.building_name}`}
+          open={!!inviteUnit}
+          onOpenChange={(o) => { if (!o) setInviteUnit(null); }}
+          onInvited={() => void load()}
+        />
+      )}
     </div>
   );
 }
