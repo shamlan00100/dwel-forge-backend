@@ -26,10 +26,19 @@ function PostAuth() {
       navigate({ to: "/auth" });
       return;
     }
-    if (!profile) return; // still loading profile row
+    if (!profile) return;
     if (!profile.onboarding_completed) {
       navigate({ to: "/onboarding" });
       return;
+    }
+    // Honor a pending invite-acceptance redirect
+    if (typeof window !== "undefined") {
+      const ret = sessionStorage.getItem("dwel_post_auth_redirect");
+      if (ret) {
+        sessionStorage.removeItem("dwel_post_auth_redirect");
+        window.location.replace(ret);
+        return;
+      }
     }
     navigate({ to: HOME[profile.role] });
   }, [user, profile, loading, navigate]);
