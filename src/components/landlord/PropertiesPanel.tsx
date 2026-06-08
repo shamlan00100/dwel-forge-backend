@@ -40,6 +40,7 @@ export function PropertiesPanel() {
   const qc = useQueryClient();
   const [savingId, setSavingId] = useState<string | null>(null);
   const [leaseFor, setLeaseFor] = useState<{ id: string; label: string } | null>(null);
+  const [inviteFor, setInviteFor] = useState<{ id: string; label: string } | null>(null);
 
   const { data: properties = [], isLoading } = useQuery<Property[]>({
     enabled: !!user,
@@ -174,6 +175,18 @@ export function PropertiesPanel() {
                 </Button>
               )}
 
+              {mode === "leased" && !tenantLinked && (
+                <Button
+                  variant="default"
+                  size="sm"
+                  className="w-full"
+                  onClick={() => setInviteFor({ id: p.id, label: unitLabel })}
+                >
+                  <Mail className="mr-1.5 h-3.5 w-3.5" />
+                  Invite tenant
+                </Button>
+              )}
+
               {mode === "leased" && tenantLinked && (
                 <div className="flex items-center gap-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
                   <CheckCircle2 className="h-4 w-4 text-primary" />
@@ -243,6 +256,16 @@ export function PropertiesPanel() {
           onOpenChange={(o) => { if (!o) setLeaseFor(null); }}
           propertyId={leaseFor.id}
           unitLabel={leaseFor.label}
+        />
+      )}
+      {inviteFor && (
+        <InviteOwnerDialog
+          open={!!inviteFor}
+          onOpenChange={(o) => { if (!o) setInviteFor(null); }}
+          propertyId={inviteFor.id}
+          unitLabel={inviteFor.label}
+          role="tenant"
+          onInvited={() => qc.invalidateQueries({ queryKey: ["landlord-properties"] })}
         />
       )}
     </div>
