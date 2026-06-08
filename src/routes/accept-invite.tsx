@@ -49,12 +49,14 @@ function AcceptInvitePage() {
     setStatus("working");
     setError(null);
     try {
-      const { error: rpcErr } = await supabase.rpc("accept_unit_invite", { p_token: token });
+      const { data, error: rpcErr } = await supabase.rpc("accept_unit_invite", { p_token: token });
       if (rpcErr) throw rpcErr;
       await refresh();
       setStatus("ok");
       toast.success("Unit linked to your account.");
-      setTimeout(() => navigate({ to: "/landlord" }), 1200);
+      const role = (data as { role?: string } | null)?.role;
+      const dest = role === "tenant" ? "/tenant" : "/landlord";
+      setTimeout(() => navigate({ to: dest }), 1200);
     } catch (err) {
       setStatus("error");
       setError(err instanceof Error ? err.message : "Could not accept the invite.");

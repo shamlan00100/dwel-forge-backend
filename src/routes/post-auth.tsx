@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -19,6 +19,14 @@ export const Route = createFileRoute("/post-auth")({
 function PostAuth() {
   const { user, profile, loading } = useAuth();
   const navigate = useNavigate();
+  const [profileTimedOut, setProfileTimedOut] = useState(false);
+
+  // If the profile row hasn't shown up after 3s, treat the user as needing onboarding.
+  useEffect(() => {
+    if (loading || !user || profile) return;
+    const id = setTimeout(() => setProfileTimedOut(true), 3000);
+    return () => clearTimeout(id);
+  }, [loading, user, profile]);
 
   useEffect(() => {
     if (loading) return;
@@ -26,7 +34,10 @@ function PostAuth() {
       navigate({ to: "/auth" });
       return;
     }
-    if (!profile) return;
+    if (!profile) {
+      if (profileTimedOut) navigate({ to: "/onboarding" });
+      return;
+    }
     if (!profile.onboarding_completed) {
       navigate({ to: "/onboarding" });
       return;
@@ -41,7 +52,7 @@ function PostAuth() {
       }
     }
     navigate({ to: HOME[profile.role] });
-  }, [user, profile, loading, navigate]);
+  }, [user, profile, loading, profileTimedOut, navigate]);
 
   return (
     <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">

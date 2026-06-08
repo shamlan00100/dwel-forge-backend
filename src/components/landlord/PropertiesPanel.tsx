@@ -7,9 +7,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Home, KeyRound, DoorOpen, Copy, CheckCircle2, Share2, FileText, Ruler } from "lucide-react";
+import { Home, KeyRound, DoorOpen, Copy, CheckCircle2, Share2, FileText, Ruler, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { LeaseDetailsDialog } from "./LeaseDetailsDialog";
+import { InviteOwnerDialog } from "@/components/pm/InviteOwnerDialog";
 
 type Property = {
   id: string;
