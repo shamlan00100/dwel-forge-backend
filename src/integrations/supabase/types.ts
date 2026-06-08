@@ -1302,6 +1302,7 @@ export type Database = {
           rera_ad_qr_url: string | null
           status: Database["public"]["Enums"]["property_status"]
           unit_key: string | null
+          unit_mode: string
           unit_number: string
           updated_at: string
         }
@@ -1317,6 +1318,7 @@ export type Database = {
           rera_ad_qr_url?: string | null
           status?: Database["public"]["Enums"]["property_status"]
           unit_key?: string | null
+          unit_mode?: string
           unit_number: string
           updated_at?: string
         }
@@ -1332,6 +1334,7 @@ export type Database = {
           rera_ad_qr_url?: string | null
           status?: Database["public"]["Enums"]["property_status"]
           unit_key?: string | null
+          unit_mode?: string
           unit_number?: string
           updated_at?: string
         }
@@ -1589,6 +1592,8 @@ export type Database = {
           expires_at: string
           full_name: string | null
           id: string
+          invited_phone: string | null
+          invited_role: Database["public"]["Enums"]["app_role"]
           property_id: string
           token: string
           used_at: string | null
@@ -1602,6 +1607,8 @@ export type Database = {
           expires_at?: string
           full_name?: string | null
           id?: string
+          invited_phone?: string | null
+          invited_role?: Database["public"]["Enums"]["app_role"]
           property_id: string
           token: string
           used_at?: string | null
@@ -1615,6 +1622,8 @@ export type Database = {
           expires_at?: string
           full_name?: string | null
           id?: string
+          invited_phone?: string | null
+          invited_role?: Database["public"]["Enums"]["app_role"]
           property_id?: string
           token?: string
           used_at?: string | null
@@ -1710,7 +1719,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      accept_unit_invite: { Args: { p_token: string }; Returns: string }
+      accept_unit_invite: { Args: { p_token: string }; Returns: Json }
       bm_can_see_profile: { Args: { p_profile: string }; Returns: boolean }
       bm_can_see_property: { Args: { p_property: string }; Returns: boolean }
       current_pm_id: { Args: never; Returns: string }
@@ -1730,6 +1739,19 @@ export type Database = {
       landlord_add_unit: {
         Args: { p_building_id: string; p_mode: string; p_unit_number: string }
         Returns: string
+      }
+      landlord_invite_tenant: {
+        Args: {
+          p_email: string
+          p_expires_days?: number
+          p_full_name?: string
+          p_phone?: string
+          p_property_id: string
+        }
+        Returns: {
+          id: string
+          token: string
+        }[]
       }
       landlord_link_building: {
         Args: { p_building_code: string }
@@ -1774,18 +1796,32 @@ export type Database = {
         Args: { p_building_id: string; p_period_start: string }
         Returns: number
       }
-      pm_invite_unit_owner: {
-        Args: {
-          p_email: string
-          p_expires_days?: number
-          p_full_name?: string
-          p_property_id: string
-        }
-        Returns: {
-          id: string
-          token: string
-        }[]
-      }
+      pm_invite_unit_owner:
+        | {
+            Args: {
+              p_email: string
+              p_expires_days?: number
+              p_full_name?: string
+              p_property_id: string
+            }
+            Returns: {
+              id: string
+              token: string
+            }[]
+          }
+        | {
+            Args: {
+              p_email: string
+              p_expires_days?: number
+              p_full_name?: string
+              p_phone?: string
+              p_property_id: string
+            }
+            Returns: {
+              id: string
+              token: string
+            }[]
+          }
       pm_verify_service_charge: {
         Args: { p_approve: boolean; p_invoice_id: string; p_remarks: string }
         Returns: undefined
