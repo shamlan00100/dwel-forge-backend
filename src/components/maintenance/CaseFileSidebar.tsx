@@ -109,13 +109,15 @@ export function CaseFileSidebar({ ticket, role, onClose, onChanged }: Props) {
 
   async function logEvent(eventType: string, payload: Record<string, unknown>) {
     await supabase.from("maintenance_ticket_events").insert({
-      ticket_id: ticket!.id, actor_id: user!.id, event_type: eventType, payload,
+      ticket_id: ticket!.id, actor_id: user!.id, event_type: eventType,
+      payload: payload as never,
     });
   }
 
   async function setLiability(value: string) {
     setBusy(true);
-    const { error } = await supabase.from("maintenance_tickets").update({ liability: value }).eq("id", ticket!.id);
+    const { error } = await supabase.from("maintenance_tickets")
+      .update({ liability: value } as never).eq("id", ticket!.id);
     setBusy(false);
     if (error) { toast.error(error.message); return; }
     await refresh();
@@ -126,39 +128,12 @@ export function CaseFileSidebar({ ticket, role, onClose, onChanged }: Props) {
     setBusy(true);
     const patch: Record<string, unknown> = { status: value };
     if (value === "resolved" && actualCost) patch.actual_cost = Number(actualCost);
-    const { error } = await supabase.from("maintenance_tickets").update(patch).eq("id", ticket!.id);
+    const { error } = await supabase.from("maintenance_tickets")
+      .update(patch as never).eq("id", ticket!.id);
     setBusy(false);
     if (error) { toast.error(error.message); return; }
-    if (value === "resolved" && actualCost) {
-      // post to ledger (best-effort, async)
-      await postLedger(Number(actualCost));
-    }
     await refresh();
     onChanged?.();
-  }
-
-  async function postLedger(amount: number) {
-    if (ticket!.ledger_posted_at) return;
-    // unit ledger via invoices when payer != building
-    if (ticket!.payer_type !== "building") {
-      const { data: lease } = await supabase
-        .from("leases").select("id").eq("property_id", ticket!.property_id)
-        .order("created_at", { ascending: false }).limit(1).maybeSingle();
-      if (lease) {
-        await supabase.from("invoices").insert({
-          lease_id: lease.id, type: "maintenance", amount,
-          due_date: new Date().toISOString().slice(0, 10), status: "pending",
-          reference_code: `MNT-${ticket!.id.slice(0, 8)}`,
-        });
-      }
-    } else if (ticket!.building_id) {
-      await supabase.from("operating_expenses").insert({
-        building_id: ticket!.building_id, category: "other", amount,
-        description: ticket!.title, expense_date: new Date().toISOString().slice(0, 10),
-      });
-    }
-    await supabase.from("maintenance_tickets").update({ ledger_posted_at: new Date().toISOString() }).eq("id", ticket!.id);
-    await logEvent("ledger_posted", { amount });
   }
 
   async function approve() {
