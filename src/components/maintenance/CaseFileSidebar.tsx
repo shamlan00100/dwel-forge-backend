@@ -354,8 +354,3 @@ export function CaseFileSidebar({ ticket, role, onClose, onChanged }: Props) {
   );
 }
 
-declare module "react" {
-  // help TS know ticket.ledger_posted_at exists on the structural type
-}
-
-// Augment CaseTicket via module-export keeps inference; add ledger_posted_at lazily
