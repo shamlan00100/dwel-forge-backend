@@ -13,6 +13,7 @@ import { ReceiptApprovalTab } from "@/components/landlord/ReceiptApprovalTab";
 import { YieldTab } from "@/components/landlord/YieldTab";
 import { HoaAgmTab } from "@/components/landlord/HoaAgmTab";
 import { ServiceChargesCard } from "@/components/landlord/ServiceChargesCard";
+import { LandlordMaintenanceTab } from "@/components/landlord/LandlordMaintenanceTab";
 import { StatementOfAccount } from "@/components/finance/StatementOfAccount";
 import { AmenitiesTab } from "@/components/tenant/AmenitiesTab";
 import { LifestyleTab } from "@/components/tenant/LifestyleTab";
