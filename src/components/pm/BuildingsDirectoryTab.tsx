@@ -169,7 +169,7 @@ export function BuildingsDirectoryTab() {
 
   function openAdd() {
     setEditing(null);
-    setForm({ name: "", address: "", area: "", rera_oa_number: "", rera_strata_license: "" });
+    setForm({ name: "", address: "", area: "", rera_oa_number: "", rera_strata_license: "", maintenance_coverage_policy: false });
     setOpen(true);
   }
   function openEdit(b: Building) {
@@ -180,6 +180,7 @@ export function BuildingsDirectoryTab() {
       area: b.area ?? "",
       rera_oa_number: b.rera_oa_number ?? "",
       rera_strata_license: b.rera_strata_license ?? "",
+      maintenance_coverage_policy: b.maintenance_coverage_policy ?? false,
     });
     setOpen(true);
   }
