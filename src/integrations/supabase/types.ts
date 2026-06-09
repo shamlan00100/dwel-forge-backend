@@ -1788,6 +1788,10 @@ export type Database = {
           units: string
         }[]
       }
+      pm_add_empty_unit: {
+        Args: { p_building_id: string; p_unit_number: string }
+        Returns: string
+      }
       pm_bootstrap_company: {
         Args: { p_contact_email: string; p_cr_number: string; p_name: string }
         Returns: string

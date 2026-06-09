@@ -60,6 +60,24 @@ export function BuildingsDirectoryTab() {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: "", address: "", area: "", rera_oa_number: "", rera_strata_license: "" });
   const [inviteUnit, setInviteUnit] = useState<UnitRow | null>(null);
+  const [addUnitFor, setAddUnitFor] = useState<Building | null>(null);
+  const [newUnitNumber, setNewUnitNumber] = useState("");
+  const [addingUnit, setAddingUnit] = useState(false);
+
+  async function addUnit() {
+    if (!addUnitFor || !newUnitNumber.trim()) return;
+    setAddingUnit(true);
+    const { error } = await supabase.rpc("pm_add_empty_unit", {
+      p_building_id: addUnitFor.id,
+      p_unit_number: newUnitNumber.trim(),
+    });
+    setAddingUnit(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Empty unit created — invite the owner next");
+    setNewUnitNumber("");
+    setAddUnitFor(null);
+    void load();
+  }
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -319,9 +337,14 @@ export function BuildingsDirectoryTab() {
                     {b.rera_oa_number && <Badge variant="secondary">OA {b.rera_oa_number}</Badge>}
                     {b.rera_strata_license && <Badge variant="outline">Strata {b.rera_strata_license}</Badge>}
                   </div>
-                  <p className="text-muted-foreground">
-                    {units.filter((u) => u.building_id === b.id).length} {t("nav.units")}
-                  </p>
+                  <div className="flex items-center justify-between">
+                    <p className="text-muted-foreground">
+                      {units.filter((u) => u.building_id === b.id).length} {t("nav.units")}
+                    </p>
+                    <Button size="sm" variant="outline" onClick={() => { setAddUnitFor(b); setNewUnitNumber(""); }}>
+                      <Plus className="mr-1.5 h-3.5 w-3.5" /> Add unit
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             ))}
@@ -387,6 +410,33 @@ export function BuildingsDirectoryTab() {
           onInvited={() => void load()}
         />
       )}
+
+      <Dialog open={!!addUnitFor} onOpenChange={(o) => { if (!o) setAddUnitFor(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add unit to {addUnitFor?.name}</DialogTitle>
+            <DialogDescription>
+              Create an empty unit. You'll send the owner an invite next; the owner
+              picks Resident or Investor after accepting.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label>Unit number</Label>
+            <Input
+              value={newUnitNumber}
+              onChange={(e) => setNewUnitNumber(e.target.value)}
+              placeholder="A-101"
+              autoFocus
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAddUnitFor(null)}>Cancel</Button>
+            <Button onClick={() => void addUnit()} disabled={addingUnit || !newUnitNumber.trim()}>
+              {addingUnit ? "Adding…" : "Create empty unit"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

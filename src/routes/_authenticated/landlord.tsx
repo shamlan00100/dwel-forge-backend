@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
@@ -16,7 +16,7 @@ import { ServiceChargesCard } from "@/components/landlord/ServiceChargesCard";
 import { StatementOfAccount } from "@/components/finance/StatementOfAccount";
 import { AmenitiesTab } from "@/components/tenant/AmenitiesTab";
 import { LifestyleTab } from "@/components/tenant/LifestyleTab";
-import { AddUnitCard } from "@/components/landlord/AddUnitCard";
+
 import { ManageUnitsDialog } from "@/components/landlord/ManageUnitsDialog";
 import { DocVault } from "@/components/DocVault";
 import { AssetRegisterTab } from "@/components/asset-register/AssetRegisterTab";
@@ -50,7 +50,7 @@ type Mode = "owner" | "leased" | "vacant" | "mixed" | "none";
 function LandlordHome() {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const qc = useQueryClient();
+  
   const tabs = useHashTab("properties");
   const [selectedUnit, setSelectedUnit] = useState<string>(ALL_UNITS);
 
@@ -129,39 +129,18 @@ function LandlordHome() {
       }
     >
       {portfolioMode === "none" ? (
-        (() => {
-          const linkedBuilding =
-            typeof window !== "undefined"
-              ? localStorage.getItem("dwel_default_building")
-              : null;
-          if (linkedBuilding) {
-            return (
-              <div className="space-y-3">
-                <p className="text-center text-sm text-muted-foreground">
-                  {t("landlord.linkedNoUnits")}
-                </p>
-                <AddUnitCard
-                  buildingId={linkedBuilding}
-                  onAdded={() => qc.invalidateQueries({ queryKey: ["landlord-units-switcher"] })}
-                />
-              </div>
-            );
-          }
-          return (
-            <div className="mx-auto max-w-xl rounded-2xl border border-dashed bg-card p-8 text-center">
-              <h2 className="text-lg font-semibold">No unit linked yet</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Owner access is invite-only. Your building manager will send you a secure
-                invite link bound to your unit and email. Once you accept, your unit will
-                appear here automatically.
-              </p>
-              <p className="mt-3 text-xs text-muted-foreground">
-                Already received an invite link? Open it in this browser while signed in
-                with the invited email.
-              </p>
-            </div>
-          );
-        })()
+        <div className="mx-auto max-w-xl rounded-2xl border border-dashed bg-card p-8 text-center">
+          <h2 className="text-lg font-semibold">No unit linked yet</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Owner access is invite-only. Your building manager will send you a secure
+            invite link bound to your unit and email. Once you accept, your unit will
+            appear here and you'll choose Resident or Investor.
+          </p>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Already received an invite link? Open it in this browser while signed in
+            with the invited email.
+          </p>
+        </div>
       ) : (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card/50 px-3 py-2">
