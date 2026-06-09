@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -12,17 +12,18 @@ export const Route = createFileRoute("/_authenticated")({
 function AuthenticatedLayout() {
   const { user, profile, loading } = useAuth();
   const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   useEffect(() => {
     if (loading) return;
     if (!user) {
-      navigate({ to: "/auth" });
+      if (pathname !== "/auth") navigate({ to: "/auth" });
       return;
     }
-    if (profile && !profile.onboarding_completed) {
+    if (profile && !profile.onboarding_completed && pathname !== "/onboarding") {
       navigate({ to: "/onboarding" });
     }
-  }, [user, profile, loading, navigate]);
+  }, [user, profile, loading, navigate, pathname]);
 
   if (loading || !user || !profile) {
     return (
