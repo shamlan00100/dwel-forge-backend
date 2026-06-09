@@ -17,7 +17,7 @@ import { StatementOfAccount } from "@/components/finance/StatementOfAccount";
 import { AmenitiesTab } from "@/components/tenant/AmenitiesTab";
 import { LifestyleTab } from "@/components/tenant/LifestyleTab";
 
-import { ManageUnitsDialog } from "@/components/landlord/ManageUnitsDialog";
+
 import { DocVault } from "@/components/DocVault";
 import { AssetRegisterTab } from "@/components/asset-register/AssetRegisterTab";
 import { useHashTab } from "@/hooks/use-hash-tab";
@@ -124,7 +124,6 @@ function LandlordHome() {
                   : t("landlord.modeVacant")
               : modeLabel[portfolioMode]}
           </Badge>
-          {portfolioMode !== "none" && <ManageUnitsDialog />}
         </div>
       }
     >
