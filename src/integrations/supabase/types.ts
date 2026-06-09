@@ -2046,7 +2046,14 @@ export type Database = {
         | "paid"
       property_status: "vacant" | "occupied" | "maintenance"
       receipt_status: "pending" | "approved" | "rejected"
-      vendor_service_type: "cleaning" | "car_wash" | "pet_care" | "maintenance"
+      vendor_service_type:
+        | "cleaning"
+        | "car_wash"
+        | "pet_care"
+        | "maintenance"
+        | "hvac"
+        | "plumbing"
+        | "electrical"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -2194,7 +2201,15 @@ export const Constants = {
       ],
       property_status: ["vacant", "occupied", "maintenance"],
       receipt_status: ["pending", "approved", "rejected"],
-      vendor_service_type: ["cleaning", "car_wash", "pet_care", "maintenance"],
+      vendor_service_type: [
+        "cleaning",
+        "car_wash",
+        "pet_care",
+        "maintenance",
+        "hvac",
+        "plumbing",
+        "electrical",
+      ],
     },
   },
 } as const
