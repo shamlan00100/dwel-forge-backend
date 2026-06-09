@@ -7,7 +7,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Copy, Mail, CheckCircle2, MessageCircle } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Copy, Mail, CheckCircle2, FlaskConical } from "lucide-react";
 
 type InviteRole = "landlord" | "tenant";
 
@@ -17,8 +18,10 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onInvited?: () => void;
-  role?: InviteRole; // defaults to landlord for backward compat
+  role?: InviteRole;
 }
+
+const TEST_PASSWORD = "210603810";
 
 export function InviteOwnerDialog({
   propertyId,
@@ -33,7 +36,7 @@ export function InviteOwnerDialog({
   const [fullName, setFullName] = useState("");
   const [busy, setBusy] = useState(false);
   const [link, setLink] = useState<string | null>(null);
-  const [sentPhone, setSentPhone] = useState<string | null>(null);
+  const [credentials, setCredentials] = useState<{ email: string; password: string } | null>(null);
 
   const roleLabel = role === "tenant" ? "tenant" : "owner";
   const rpcName = role === "tenant" ? "landlord_invite_tenant" : "pm_invite_unit_owner";
@@ -57,37 +60,38 @@ export function InviteOwnerDialog({
       const url = `${window.location.origin}/accept-invite?token=${token}`;
       setLink(url);
 
-      // Fire-and-forget magic link email so the recipient can sign in directly.
-      let emailSent = false;
-      try {
-        const { error: otpErr } = await supabase.auth.signInWithOtp({
-          email: email.trim(),
-          options: { emailRedirectTo: url, shouldCreateUser: true },
-        });
-        emailSent = !otpErr;
-      } catch {
-        emailSent = false;
+      // Test-mode auto-accept
+      const { data: sess } = await supabase.auth.getSession();
+      const access = sess.session?.access_token;
+      if (access) {
+        try {
+          const res = await fetch("/api/dev/auto-accept-invite", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${access}`,
+            },
+            body: JSON.stringify({ token }),
+          });
+          const json = (await res.json().catch(() => ({}))) as {
+            ok?: boolean;
+            email?: string;
+            password?: string;
+            error?: string;
+          };
+          if (res.ok && json.ok && json.email && json.password) {
+            setCredentials({ email: json.email, password: json.password });
+            toast.success(`${roleLabel === "tenant" ? "Tenant" : "Owner"} auto-linked (test mode)`);
+          } else {
+            toast.message("Invite created", {
+              description: json.error ?? "Share the link below to complete signup.",
+            });
+          }
+        } catch {
+          toast.message("Invite created", { description: "Share the link below." });
+        }
       }
 
-      // WhatsApp deep link
-      const cleanedPhone = phone.replace(/[^\d]/g, "");
-      if (cleanedPhone) {
-        const text = encodeURIComponent(
-          `You've been invited to manage your unit on dwel.io. Tap the link to get started: ${url}`,
-        );
-        window.open(`https://wa.me/${cleanedPhone}?text=${text}`, "_blank", "noopener,noreferrer");
-        setSentPhone(cleanedPhone);
-      }
-
-      toast.success(
-        cleanedPhone
-          ? emailSent
-            ? "Invite sent via email and WhatsApp"
-            : "WhatsApp opened — share the link manually with the email recipient"
-          : emailSent
-            ? "Invite email sent"
-            : "Invite created — share the link below",
-      );
       onInvited?.();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to create invite");
@@ -101,7 +105,7 @@ export function InviteOwnerDialog({
     setPhone("");
     setFullName("");
     setLink(null);
-    setSentPhone(null);
+    setCredentials(null);
   }
 
   return (
@@ -117,9 +121,13 @@ export function InviteOwnerDialog({
           <DialogTitle className="flex items-center gap-2">
             <Mail className="h-4 w-4" /> Invite {roleLabel} to unit {unitLabel}
           </DialogTitle>
-          <DialogDescription>
-            The {roleLabel} will be bound to this unit automatically when they accept the
-            invite from their email.
+          <DialogDescription className="flex items-center gap-2">
+            <Badge variant="secondary" className="gap-1">
+              <FlaskConical className="h-3 w-3" /> Test mode
+            </Badge>
+            <span>
+              Invite is auto-accepted. The {roleLabel} can sign in immediately with the password below.
+            </span>
           </DialogDescription>
         </DialogHeader>
 
@@ -136,7 +144,7 @@ export function InviteOwnerDialog({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="inv-phone">WhatsApp phone (optional)</Label>
+              <Label htmlFor="inv-phone">Phone (optional)</Label>
               <Input
                 id="inv-phone"
                 type="tel"
@@ -144,9 +152,6 @@ export function InviteOwnerDialog({
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+973 3xxx xxxx"
               />
-              <p className="text-[11px] text-muted-foreground">
-                Include country code (e.g. +973 for Bahrain). We'll open WhatsApp with a pre-filled message.
-              </p>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="inv-name">Full name (optional)</Label>
@@ -160,15 +165,49 @@ export function InviteOwnerDialog({
             <DialogFooter>
               <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
               <Button onClick={() => void send()} disabled={busy || !email.trim()}>
-                {busy ? "Sending…" : "Send invite"}
+                {busy ? "Sending…" : "Send & auto-accept"}
               </Button>
             </DialogFooter>
           </div>
         ) : (
           <div className="space-y-3">
-            <p className="flex items-center gap-2 text-sm text-emerald-600">
-              <CheckCircle2 className="h-4 w-4" /> Invite sent. Backup link below:
-            </p>
+            {credentials ? (
+              <div className="space-y-2 rounded-md border border-emerald-200 bg-emerald-50 p-3 dark:border-emerald-900/40 dark:bg-emerald-950/30">
+                <p className="flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+                  <CheckCircle2 className="h-4 w-4" /> Account ready
+                </p>
+                <div className="grid gap-1 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-muted-foreground">Email</span>
+                    <code className="font-mono">{credentials.email}</code>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-muted-foreground">Password</span>
+                    <div className="flex items-center gap-1">
+                      <code className="font-mono">{credentials.password}</code>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-6 w-6"
+                        onClick={() => {
+                          navigator.clipboard.writeText(credentials.password);
+                          toast.success("Password copied");
+                        }}
+                      >
+                        <Copy className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  The unit is already linked to this account. Sign in at /auth to verify.
+                </p>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Invite created. Share the link below to complete signup manually.
+              </p>
+            )}
             <div className="flex items-center gap-2 rounded-md border bg-muted/50 p-2">
               <code className="flex-1 overflow-x-auto text-xs">{link}</code>
               <Button
@@ -182,15 +221,6 @@ export function InviteOwnerDialog({
                 <Copy className="h-4 w-4" />
               </Button>
             </div>
-            {sentPhone && (
-              <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                <MessageCircle className="h-3.5 w-3.5" /> WhatsApp opened for +{sentPhone}.
-              </p>
-            )}
-            <p className="text-xs text-muted-foreground">
-              They must sign in with <span className="font-medium">{email}</span> before
-              the link will work. Link expires in 30 days.
-            </p>
             <DialogFooter>
               <Button onClick={() => onOpenChange(false)}>Done</Button>
             </DialogFooter>
