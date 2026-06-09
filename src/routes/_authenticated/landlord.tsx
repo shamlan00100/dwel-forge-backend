@@ -50,7 +50,7 @@ type Mode = "owner" | "leased" | "vacant" | "mixed" | "none";
 function LandlordHome() {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const qc = useQueryClient();
+  
   const tabs = useHashTab("properties");
   const [selectedUnit, setSelectedUnit] = useState<string>(ALL_UNITS);
 
