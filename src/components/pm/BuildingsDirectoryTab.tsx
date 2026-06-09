@@ -337,9 +337,14 @@ export function BuildingsDirectoryTab() {
                     {b.rera_oa_number && <Badge variant="secondary">OA {b.rera_oa_number}</Badge>}
                     {b.rera_strata_license && <Badge variant="outline">Strata {b.rera_strata_license}</Badge>}
                   </div>
-                  <p className="text-muted-foreground">
-                    {units.filter((u) => u.building_id === b.id).length} {t("nav.units")}
-                  </p>
+                  <div className="flex items-center justify-between">
+                    <p className="text-muted-foreground">
+                      {units.filter((u) => u.building_id === b.id).length} {t("nav.units")}
+                    </p>
+                    <Button size="sm" variant="outline" onClick={() => { setAddUnitFor(b); setNewUnitNumber(""); }}>
+                      <Plus className="mr-1.5 h-3.5 w-3.5" /> Add unit
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             ))}
