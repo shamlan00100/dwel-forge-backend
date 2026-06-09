@@ -30,6 +30,7 @@ type Building = {
   rera_oa_number: string | null;
   rera_strata_license: string | null;
   building_code: string | null;
+  maintenance_coverage_policy: boolean | null;
 };
 
 type UnitRow = {
