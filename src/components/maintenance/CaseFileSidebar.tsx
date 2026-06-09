@@ -319,7 +319,9 @@ export function CaseFileSidebar({ ticket: ticketProp, role, onClose, onChanged }
                 <Select value={ticket.status} onValueChange={setStatus}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    {STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                    {(role === "vendor" ? STATUSES.filter((s) => s !== "closed") : STATUSES).map((s) => (
+                      <SelectItem key={s} value={s}>{s}</SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
