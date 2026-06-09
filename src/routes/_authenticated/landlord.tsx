@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { DashboardShell } from "@/components/DashboardShell";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PropertiesPanel } from "@/components/landlord/PropertiesPanel";
 import { ReceiptApprovalTab } from "@/components/landlord/ReceiptApprovalTab";
 import { YieldTab } from "@/components/landlord/YieldTab";
@@ -14,7 +16,6 @@ import { ServiceChargesCard } from "@/components/landlord/ServiceChargesCard";
 import { StatementOfAccount } from "@/components/finance/StatementOfAccount";
 import { AmenitiesTab } from "@/components/tenant/AmenitiesTab";
 import { LifestyleTab } from "@/components/tenant/LifestyleTab";
-// LinkInviteCard removed for landlords — onboarding is now invite-only via /accept-invite
 import { AddUnitCard } from "@/components/landlord/AddUnitCard";
 import { ManageUnitsDialog } from "@/components/landlord/ManageUnitsDialog";
 import { DocVault } from "@/components/DocVault";
@@ -24,6 +25,25 @@ import { useHashTab } from "@/hooks/use-hash-tab";
 export const Route = createFileRoute("/_authenticated/landlord")({
   component: LandlordHome,
 });
+
+type UnitRow = {
+  id: string;
+  unit_number: string;
+  building_id: string;
+  is_leased: boolean;
+  is_owner_occupied: boolean;
+  unit_mode: string | null;
+  buildings: { name: string } | null;
+};
+
+const ALL_UNITS = "__all__";
+
+function effectiveUnitMode(u: UnitRow): "residential" | "investment" | "vacant" {
+  if (u.unit_mode === "residential" || u.unit_mode === "investment") return u.unit_mode;
+  if (u.is_owner_occupied) return "residential";
+  if (u.is_leased) return "investment";
+  return "vacant";
+}
 
 type Mode = "owner" | "leased" | "vacant" | "mixed" | "none";
 
