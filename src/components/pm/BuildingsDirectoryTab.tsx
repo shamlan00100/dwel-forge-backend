@@ -493,6 +493,86 @@ export function BuildingsDirectoryTab() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={!!bulkFor} onOpenChange={(o) => { if (!o) setBulkFor(null); }}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Bulk add units to {bulkFor?.name}</DialogTitle>
+            <DialogDescription>
+              Generate units by range, or paste a list (one per line). Duplicates are skipped.
+              Max 500 per batch.
+            </DialogDescription>
+          </DialogHeader>
+          <Tabs defaultValue="range">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="range">Range</TabsTrigger>
+              <TabsTrigger value="paste">Paste list</TabsTrigger>
+            </TabsList>
+            <TabsContent value="range" className="space-y-3 pt-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label>Prefix</Label>
+                  <Input value={bulkPrefix} onChange={(e) => setBulkPrefix(e.target.value)} placeholder="A-" />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Pad width</Label>
+                  <Input type="number" min={0} max={6} value={bulkPad} onChange={(e) => setBulkPad(e.target.value)} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Start</Label>
+                  <Input type="number" value={bulkStart} onChange={(e) => setBulkStart(e.target.value)} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>End</Label>
+                  <Input type="number" value={bulkEnd} onChange={(e) => setBulkEnd(e.target.value)} />
+                </div>
+              </div>
+              <div className="rounded-md border bg-muted/40 p-2 text-xs">
+                <p className="mb-1 font-medium">
+                  Preview ({rangePreview().length}{rangePreview().length === 0 ? " — invalid range" : ""})
+                </p>
+                <p className="font-mono text-[11px] text-muted-foreground line-clamp-2">
+                  {rangePreview().slice(0, 12).join(", ")}{rangePreview().length > 12 ? "…" : ""}
+                </p>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setBulkFor(null)}>Cancel</Button>
+                <Button
+                  onClick={() => void bulkAdd(rangePreview())}
+                  disabled={bulkBusy || rangePreview().length === 0}
+                >
+                  {bulkBusy ? "Creating…" : `Create ${rangePreview().length} units`}
+                </Button>
+              </DialogFooter>
+            </TabsContent>
+            <TabsContent value="paste" className="space-y-3 pt-3">
+              <div className="space-y-1.5">
+                <Label>Unit numbers</Label>
+                <Textarea
+                  rows={8}
+                  value={bulkPaste}
+                  onChange={(e) => setBulkPaste(e.target.value)}
+                  placeholder={"A-101\nA-102\nA-103\n…"}
+                  className="font-mono text-xs"
+                />
+                <p className="text-[11px] text-muted-foreground">
+                  {pasteList().length} unit{pasteList().length === 1 ? "" : "s"} detected.
+                  Accepts newline or comma separated. A first line of "unit_number" is ignored (CSV header).
+                </p>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setBulkFor(null)}>Cancel</Button>
+                <Button
+                  onClick={() => void bulkAdd(pasteList())}
+                  disabled={bulkBusy || pasteList().length === 0}
+                >
+                  {bulkBusy ? "Creating…" : `Create ${pasteList().length} units`}
+                </Button>
+              </DialogFooter>
+            </TabsContent>
+          </Tabs>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
