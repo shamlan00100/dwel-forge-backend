@@ -21,11 +21,13 @@ function VendorHome() {
       <Tabs value={tabs.value} onValueChange={tabs.onValueChange} className="w-full">
         <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
           <TabsTrigger value="profile">{t("vendor.profileTab")}</TabsTrigger>
+          <TabsTrigger value="jobs">Jobs</TabsTrigger>
           <TabsTrigger value="calendar">{t("nav.bookings")}</TabsTrigger>
           <TabsTrigger value="quotes">{t("nav.quotes")}</TabsTrigger>
           <TabsTrigger value="payouts">{t("nav.payouts")}</TabsTrigger>
         </TabsList>
         <TabsContent value="profile" className="mt-4"><VendorProfileTab /></TabsContent>
+        <TabsContent value="jobs" className="mt-4"><VendorJobsTab /></TabsContent>
         <TabsContent value="calendar" className="mt-4"><VendorCalendarTab /></TabsContent>
         <TabsContent value="quotes" className="mt-4"><VendorQuotesTab /></TabsContent>
         <TabsContent value="payouts" className="mt-4"><VendorPayoutsTab /></TabsContent>
