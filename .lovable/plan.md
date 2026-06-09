@@ -1,169 +1,91 @@
-## What the error means
+## Goals
 
-The message `infinite recursion detected in policy for relation "buildings"` means the database access rules are calling each other in a loop.
+1. Let managers test the full Manager → Owner → Tenant flow without depending on email or WhatsApp delivery.
+2. Let managers create many empty units in one action instead of one-by-one.
 
-Current loop:
+---
 
-```text
-/pm loads buildings
-  -> buildings policy checks properties
-    -> properties policy checks buildings
-      -> buildings policy checks properties again
-        -> database stops with recursion error
-```
+## Part 1 — Testing-mode invite auto-accept
 
-That is why it appears when adding a building: the add action triggers both a building write and a reload of the buildings list, and both touch the broken policy chain.
+### Behavior
+- Manager clicks "Invite owner" / owner clicks "Invite tenant" as today.
+- Instead of relying on email/WhatsApp, the invite is created AND immediately fulfilled on the backend:
+  - If a user already exists for that email → that user is linked to the unit right away (owner or tenant).
+  - If no user exists → a user is auto-created with the entered email and the shared test password `210603810`, profile + role assigned, then linked to the unit.
+- The invite is marked used. Manager sees a success toast with the test credentials (email + password) and a copyable backup link (still useful if they want to "log in as" that user).
+- WhatsApp deep-link opener is removed from the dialog for now (kept code path but not auto-opened) so there's no "failed to open" noise.
 
-## Audit findings
+### Where this lives
+- New SECURITY DEFINER RPC `dev_auto_accept_invite(p_token)`:
+  - Looks up the invite, finds or creates an `auth.users` row with the invite email and password `210603810` (using `auth.admin` via service-role internals is not possible from SQL, so we instead route this through a server route — see next bullet).
+- Because Supabase SQL cannot create auth users directly, the auto-accept is done in a TanStack server route `/api/dev/auto-accept-invite` using the admin client:
+  - Verifies caller is signed in and is the inviter (manager or owner of that unit).
+  - `supabaseAdmin.auth.admin.createUser({ email, password: '210603810', email_confirm: true })` if not existing; otherwise fetches the existing user id.
+  - Calls a new SECURITY DEFINER RPC `admin_accept_invite_for(p_token, p_user_id)` that does the same work as `accept_unit_invite` but for an arbitrary user id (only callable with service role).
+- Frontend `InviteOwnerDialog` calls the dev route right after `pm_invite_unit_owner` / `landlord_invite_tenant` succeed, then shows the credentials panel.
+- A clear "Test mode" badge on the dialog so it's obvious this is not real email delivery. When we later wire Resend/WhatsApp, we just flip the dialog to skip the auto-accept call.
 
-1. **Recursive building/property policies**
-   - `buildings` owner/tenant visibility policies query `properties`.
-   - `properties` manager policy queries `buildings`.
-   - This breaks `/pm` reads and building creation reloads.
+### Security
+- The dev route is gated by a `DEV_AUTO_ACCEPT_ENABLED` env flag (default true now, false in production once email is wired). Without the flag the route returns 404.
+- Caller auth is still required; the admin client never runs without verifying the caller manages/owns the unit.
 
-2. **Empty unit schema mismatch**
-   - The approved flow requires managers to create empty units before assigning an owner.
-   - But `properties.landlord_id` is still required, and `properties.unit_mode` is still required.
-   - The new `pm_add_empty_unit` function tries to save both as blank, so the database structure is not fully aligned with the flow.
+---
 
-3. **Manager isolation is conceptually correct but fragile until policies are fixed**
-   - Existing manager accounts have separate PM company IDs.
-   - The leak risk now comes from policy design and old shortcuts, not from shared PM assignment.
+## Part 2 — Bulk empty-unit creation
 
-4. **Stale owner-side direct-link UI still exists**
-   - `ManageUnitsDialog` still shows direct building linking and owner unit creation.
-   - Those functions are now intentionally blocked, so the UI can lead owners into dead-end errors.
+### Behavior
+On every building card in `BuildingsDirectoryTab`, alongside today's "Add unit" button:
 
-5. **Onboarding still contains old direct-link logic**
-   - Landlord onboarding can still ask for a building code and call the blocked direct link function.
-   - This conflicts with the approved manager-invites-owner flow.
+1. **"Add range"** button — opens a small dialog with:
+   - Prefix (optional, e.g. `A-`)
+   - Start number (e.g. `101`)
+   - End number (e.g. `130`)
+   - Pad width (optional, e.g. 3 → `101`, `102` … or `A-001`)
+   - Preview list of the unit numbers that will be created.
+   - "Create N units" button.
+2. **"Import CSV"** button — opens a dialog that accepts a `.csv` or pasted list (one unit number per line, or a single column named `unit_number`). Shows preview + duplicate-detection against existing units, then bulk-creates the new ones and skips duplicates.
 
-6. **Tenant legacy claim path still exists**
-   - `tenant_claim_unit` and a `UNIT-XXXXXX` input still allow a tenant-style direct claim path.
-   - Since tenant flow is a follow-up, I would not redesign tenant UX now, but I recommend blocking or clearly deprecating this legacy path so it cannot bypass owner-issued tenant invites later.
+### Backend
+- New SECURITY DEFINER RPC `pm_add_empty_units_bulk(p_building_id uuid, p_unit_numbers text[])`:
+  - Same auth checks as `pm_add_empty_unit`.
+  - Inserts all unit numbers in one statement using `INSERT ... SELECT unnest($2) ... ON CONFLICT (building_id, unit_number) DO NOTHING`.
+  - Returns counts: `{ created: int, skipped_duplicates: int }`.
+- Range generation happens client-side, then is sent to the same bulk RPC, so both UIs share one backend path.
 
-7. **Backend function permissions are too broad**
-   - Several privileged database functions are callable anonymously, even though most reject unauthenticated users internally.
-   - This is not the current recursion error, but it is linked hardening work we can safely handle in the same database pass.
+### UX details
+- Results toast: "Created 28 units, skipped 2 duplicates."
+- Building card refreshes its unit list automatically.
+- Hard cap of 500 units per call to avoid runaway inserts.
 
-## Fix plan
+---
 
-### 1. Replace recursive access rules with non-recursive helper checks
-
-Create/replace security helper functions that answer simple questions without triggering policy recursion:
-
-```text
-is_pm_of_building(building_id)
-is_pm_of_property(property_id)
-is_owner_in_building(building_id)
-is_tenant_in_building(building_id)
-is_owner_of_property(property_id)
-```
-
-Then update policies to use these helpers instead of directly joining back and forth between `buildings`, `properties`, and `leases`.
-
-This specifically fixes:
-- `/pm` loading buildings
-- adding/editing/deleting PM buildings
-- loading PM units
-- owner building visibility
-- tenant building visibility
-- invite visibility for managers and owners
-
-### 2. Align `properties` with the approved empty-unit workflow
-
-Change `properties` so manager-created empty units can exist:
+## Files to touch
 
 ```text
-landlord_id: nullable until owner accepts invite
-unit_mode: nullable until owner chooses Resident or Investor
+supabase/migrations/<new>.sql
+  - pm_add_empty_units_bulk(...)
+  - admin_accept_invite_for(...) (callable only by service_role)
+  - grants/revokes
+
+src/routes/api/dev/auto-accept-invite.ts   (new server route, admin client)
+
+src/components/pm/BuildingsDirectoryTab.tsx
+  - "Add range" dialog
+  - "Import CSV" dialog
+  - calls to pm_add_empty_units_bulk
+
+src/components/pm/InviteOwnerDialog.tsx
+  - "Test mode" UI
+  - call /api/dev/auto-accept-invite after invite created
+  - show email + test password
+  - remove auto WhatsApp window.open (keep copy link)
+
+.env (add DEV_AUTO_ACCEPT_ENABLED=true)
 ```
 
-Keep the existing valid values when set:
+---
 
-```text
-residential
-investment
-```
+## Open questions before I build
 
-No new model is needed; this keeps the existing data model and only fixes what is missing.
-
-### 3. Repair manager-to-owner functions
-
-Update/confirm these functions:
-
-- `pm_add_empty_unit`
-  - only building managers can call it
-  - building must belong to the current manager’s PM company
-  - creates unit with no owner and no mode
-
-- `pm_invite_unit_owner`
-  - only manager of that building can invite
-  - only unassigned units can be invited
-  - one active owner invite per unit
-  - remove/drop the obsolete older overload if it is no longer used by the app
-
-- `accept_unit_invite`
-  - invited email must match signed-in email
-  - owner accept assigns only that unit to that owner
-  - owner accept leaves `unit_mode` blank so owner must choose Resident/Investor
-  - tenant accept remains supported but does not become the focus of this pass
-
-### 4. Remove stale owner direct-link/add-unit paths
-
-Update the owner dashboard so it no longer offers actions that are now blocked:
-
-- remove `ManageUnitsDialog` from `/landlord`
-- remove direct owner “add unit” and “link building code” paths from owner UI
-- keep the unit mode controls in `PropertiesPanel`
-- owner sees units only after manager invite acceptance
-
-### 5. Clean onboarding to match the flow
-
-Update onboarding so landlords are not asked to enter a building code.
-
-Owner flow should be:
-
-```text
-manager creates building
-manager creates empty unit
-manager invites owner by email/phone
-owner opens invite link
-owner signs in with invited email
-unit appears in owner dashboard
-owner chooses Resident or Investor
-```
-
-Building managers still bootstrap/create their PM company if needed.
-
-### 6. Optional but recommended: block the old tenant unit-key shortcut now
-
-Because the approved long-term chain is owner-issued tenant invite, I recommend changing `tenant_claim_unit` to a clear blocked message, similar to the landlord direct-link block.
-
-This avoids a future data-integrity issue where tenants can bypass the owner invite chain.
-
-Tenant UI improvements can still be handled separately later.
-
-### 7. Tighten function execution permissions
-
-In the same migration:
-
-- revoke anonymous execution on privileged helper/RPC functions
-- grant execution only to signed-in users where the app needs it
-- keep role checks inside every function as the main enforcement
-
-This reduces unrelated security warnings without changing the app flow.
-
-### 8. Verify with targeted checks
-
-After implementation, verify:
-
-- manager2 can add a building without recursion error
-- manager2 sees only manager2 buildings/units
-- manager3/new manager starts with empty dashboard after PM bootstrap
-- manager can create an empty unit
-- manager can invite owner for an unassigned unit
-- owner accepts invite and sees only that unit
-- owner can choose Resident/Investor
-- no building/property policy recursion remains
-- database linter does not show new critical issues from this migration
+1. For bulk units, do you prefer **both** the range generator and CSV/paste importer, or is the range generator enough to start?
+2. Should the auto-accept "Test mode" be a visible toggle in the invite dialog (so you can choose real-email vs auto-accept per invite), or always-on until real email delivery is wired?

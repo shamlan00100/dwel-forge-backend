@@ -1720,6 +1720,10 @@ export type Database = {
     }
     Functions: {
       accept_unit_invite: { Args: { p_token: string }; Returns: Json }
+      admin_accept_invite_for: {
+        Args: { p_token: string; p_user_id: string }
+        Returns: Json
+      }
       bm_can_see_profile: { Args: { p_profile: string }; Returns: boolean }
       bm_can_see_property: { Args: { p_property: string }; Returns: boolean }
       current_pm_id: { Args: never; Returns: string }
@@ -1794,6 +1798,13 @@ export type Database = {
       pm_add_empty_unit: {
         Args: { p_building_id: string; p_unit_number: string }
         Returns: string
+      }
+      pm_add_empty_units_bulk: {
+        Args: { p_building_id: string; p_unit_numbers: string[] }
+        Returns: {
+          created: number
+          skipped: number
+        }[]
       }
       pm_bootstrap_company: {
         Args: { p_contact_email: string; p_cr_number: string; p_name: string }

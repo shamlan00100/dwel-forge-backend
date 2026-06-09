@@ -15,7 +15,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BAHRAIN_AREAS } from "@/lib/bahrain-areas";
-import { Building2, Copy, Crown, Mail, Pencil, Plus, Trash2 } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { Building2, Copy, Crown, Layers, Mail, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { InviteOwnerDialog } from "./InviteOwnerDialog";
 
@@ -63,6 +64,34 @@ export function BuildingsDirectoryTab() {
   const [addUnitFor, setAddUnitFor] = useState<Building | null>(null);
   const [newUnitNumber, setNewUnitNumber] = useState("");
   const [addingUnit, setAddingUnit] = useState(false);
+  const [bulkFor, setBulkFor] = useState<Building | null>(null);
+  const [bulkPrefix, setBulkPrefix] = useState("");
+  const [bulkStart, setBulkStart] = useState("1");
+  const [bulkEnd, setBulkEnd] = useState("10");
+  const [bulkPad, setBulkPad] = useState("0");
+  const [bulkPaste, setBulkPaste] = useState("");
+  const [bulkBusy, setBulkBusy] = useState(false);
+
+  function rangePreview(): string[] {
+    const s = parseInt(bulkStart, 10);
+    const e = parseInt(bulkEnd, 10);
+    const pad = Math.max(0, parseInt(bulkPad, 10) || 0);
+    if (!Number.isFinite(s) || !Number.isFinite(e) || e < s) return [];
+    if (e - s > 499) return [];
+    const out: string[] = [];
+    for (let i = s; i <= e; i++) {
+      const n = pad > 0 ? String(i).padStart(pad, "0") : String(i);
+      out.push(`${bulkPrefix}${n}`);
+    }
+    return out;
+  }
+
+  function pasteList(): string[] {
+    return bulkPaste
+      .split(/[\r\n,]+/)
+      .map((x) => x.trim())
+      .filter((x) => x.length > 0 && x.toLowerCase() !== "unit_number");
+  }
 
   async function addUnit() {
     if (!addUnitFor || !newUnitNumber.trim()) return;
@@ -76,6 +105,28 @@ export function BuildingsDirectoryTab() {
     toast.success("Empty unit created — invite the owner next");
     setNewUnitNumber("");
     setAddUnitFor(null);
+    void load();
+  }
+
+  async function bulkAdd(numbers: string[]) {
+    if (!bulkFor || numbers.length === 0) return;
+    if (numbers.length > 500) {
+      toast.error("Maximum 500 units per batch");
+      return;
+    }
+    setBulkBusy(true);
+    const { data, error } = await supabase.rpc("pm_add_empty_units_bulk", {
+      p_building_id: bulkFor.id,
+      p_unit_numbers: numbers,
+    });
+    setBulkBusy(false);
+    if (error) { toast.error(error.message); return; }
+    const row = Array.isArray(data) ? data[0] : data;
+    const created = (row as { created?: number } | null)?.created ?? 0;
+    const skipped = (row as { skipped?: number } | null)?.skipped ?? 0;
+    toast.success(`Created ${created} units${skipped ? `, skipped ${skipped} duplicates` : ""}`);
+    setBulkFor(null);
+    setBulkPaste("");
     void load();
   }
 
@@ -337,13 +388,18 @@ export function BuildingsDirectoryTab() {
                     {b.rera_oa_number && <Badge variant="secondary">OA {b.rera_oa_number}</Badge>}
                     {b.rera_strata_license && <Badge variant="outline">Strata {b.rera_strata_license}</Badge>}
                   </div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <p className="text-muted-foreground">
                       {units.filter((u) => u.building_id === b.id).length} {t("nav.units")}
                     </p>
-                    <Button size="sm" variant="outline" onClick={() => { setAddUnitFor(b); setNewUnitNumber(""); }}>
-                      <Plus className="mr-1.5 h-3.5 w-3.5" /> Add unit
-                    </Button>
+                    <div className="flex gap-1.5">
+                      <Button size="sm" variant="outline" onClick={() => { setAddUnitFor(b); setNewUnitNumber(""); }}>
+                        <Plus className="mr-1.5 h-3.5 w-3.5" /> Add unit
+                      </Button>
+                      <Button size="sm" variant="secondary" onClick={() => { setBulkFor(b); setBulkPaste(""); }}>
+                        <Layers className="mr-1.5 h-3.5 w-3.5" /> Bulk add
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -435,6 +491,86 @@ export function BuildingsDirectoryTab() {
               {addingUnit ? "Adding…" : "Create empty unit"}
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!bulkFor} onOpenChange={(o) => { if (!o) setBulkFor(null); }}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Bulk add units to {bulkFor?.name}</DialogTitle>
+            <DialogDescription>
+              Generate units by range, or paste a list (one per line). Duplicates are skipped.
+              Max 500 per batch.
+            </DialogDescription>
+          </DialogHeader>
+          <Tabs defaultValue="range">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="range">Range</TabsTrigger>
+              <TabsTrigger value="paste">Paste list</TabsTrigger>
+            </TabsList>
+            <TabsContent value="range" className="space-y-3 pt-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label>Prefix</Label>
+                  <Input value={bulkPrefix} onChange={(e) => setBulkPrefix(e.target.value)} placeholder="A-" />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Pad width</Label>
+                  <Input type="number" min={0} max={6} value={bulkPad} onChange={(e) => setBulkPad(e.target.value)} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Start</Label>
+                  <Input type="number" value={bulkStart} onChange={(e) => setBulkStart(e.target.value)} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>End</Label>
+                  <Input type="number" value={bulkEnd} onChange={(e) => setBulkEnd(e.target.value)} />
+                </div>
+              </div>
+              <div className="rounded-md border bg-muted/40 p-2 text-xs">
+                <p className="mb-1 font-medium">
+                  Preview ({rangePreview().length}{rangePreview().length === 0 ? " — invalid range" : ""})
+                </p>
+                <p className="font-mono text-[11px] text-muted-foreground line-clamp-2">
+                  {rangePreview().slice(0, 12).join(", ")}{rangePreview().length > 12 ? "…" : ""}
+                </p>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setBulkFor(null)}>Cancel</Button>
+                <Button
+                  onClick={() => void bulkAdd(rangePreview())}
+                  disabled={bulkBusy || rangePreview().length === 0}
+                >
+                  {bulkBusy ? "Creating…" : `Create ${rangePreview().length} units`}
+                </Button>
+              </DialogFooter>
+            </TabsContent>
+            <TabsContent value="paste" className="space-y-3 pt-3">
+              <div className="space-y-1.5">
+                <Label>Unit numbers</Label>
+                <Textarea
+                  rows={8}
+                  value={bulkPaste}
+                  onChange={(e) => setBulkPaste(e.target.value)}
+                  placeholder={"A-101\nA-102\nA-103\n…"}
+                  className="font-mono text-xs"
+                />
+                <p className="text-[11px] text-muted-foreground">
+                  {pasteList().length} unit{pasteList().length === 1 ? "" : "s"} detected.
+                  Accepts newline or comma separated. A first line of "unit_number" is ignored (CSV header).
+                </p>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setBulkFor(null)}>Cancel</Button>
+                <Button
+                  onClick={() => void bulkAdd(pasteList())}
+                  disabled={bulkBusy || pasteList().length === 0}
+                >
+                  {bulkBusy ? "Creating…" : `Create ${pasteList().length} units`}
+                </Button>
+              </DialogFooter>
+            </TabsContent>
+          </Tabs>
         </DialogContent>
       </Dialog>
     </div>
