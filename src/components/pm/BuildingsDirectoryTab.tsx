@@ -410,6 +410,33 @@ export function BuildingsDirectoryTab() {
           onInvited={() => void load()}
         />
       )}
+
+      <Dialog open={!!addUnitFor} onOpenChange={(o) => { if (!o) setAddUnitFor(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add unit to {addUnitFor?.name}</DialogTitle>
+            <DialogDescription>
+              Create an empty unit. You'll send the owner an invite next; the owner
+              picks Resident or Investor after accepting.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label>Unit number</Label>
+            <Input
+              value={newUnitNumber}
+              onChange={(e) => setNewUnitNumber(e.target.value)}
+              placeholder="A-101"
+              autoFocus
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAddUnitFor(null)}>Cancel</Button>
+            <Button onClick={() => void addUnit()} disabled={addingUnit || !newUnitNumber.trim()}>
+              {addingUnit ? "Adding…" : "Create empty unit"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
