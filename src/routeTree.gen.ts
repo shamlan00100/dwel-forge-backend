@@ -20,6 +20,7 @@ import { Route as AuthenticatedTenantRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedPmRouteImport } from './routes/_authenticated/pm'
 import { Route as AuthenticatedLandlordRouteImport } from './routes/_authenticated/landlord'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ApiDevAutoAcceptInviteRouteImport } from './routes/api/dev/auto-accept-invite'
 
 const PostAuthRoute = PostAuthRouteImport.update({
   id: '/post-auth',
@@ -75,6 +76,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiDevAutoAcceptInviteRoute = ApiDevAutoAcceptInviteRouteImport.update({
+  id: '/api/dev/auto-accept-invite',
+  path: '/api/dev/auto-accept-invite',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/pm': typeof AuthenticatedPmRoute
   '/tenant': typeof AuthenticatedTenantRoute
   '/vendor': typeof AuthenticatedVendorRoute
+  '/api/dev/auto-accept-invite': typeof ApiDevAutoAcceptInviteRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByTo {
   '/pm': typeof AuthenticatedPmRoute
   '/tenant': typeof AuthenticatedTenantRoute
   '/vendor': typeof AuthenticatedVendorRoute
+  '/api/dev/auto-accept-invite': typeof ApiDevAutoAcceptInviteRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   '/_authenticated/pm': typeof AuthenticatedPmRoute
   '/_authenticated/tenant': typeof AuthenticatedTenantRoute
   '/_authenticated/vendor': typeof AuthenticatedVendorRoute
+  '/api/dev/auto-accept-invite': typeof ApiDevAutoAcceptInviteRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
     | '/pm'
     | '/tenant'
     | '/vendor'
+    | '/api/dev/auto-accept-invite'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/pm'
     | '/tenant'
     | '/vendor'
+    | '/api/dev/auto-accept-invite'
   id:
     | '__root__'
     | '/'
@@ -152,6 +163,7 @@ export interface FileRouteTypes {
     | '/_authenticated/pm'
     | '/_authenticated/tenant'
     | '/_authenticated/vendor'
+    | '/api/dev/auto-accept-invite'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -161,6 +173,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   OnboardingRoute: typeof OnboardingRoute
   PostAuthRoute: typeof PostAuthRoute
+  ApiDevAutoAcceptInviteRoute: typeof ApiDevAutoAcceptInviteRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -242,6 +255,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/dev/auto-accept-invite': {
+      id: '/api/dev/auto-accept-invite'
+      path: '/api/dev/auto-accept-invite'
+      fullPath: '/api/dev/auto-accept-invite'
+      preLoaderRoute: typeof ApiDevAutoAcceptInviteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -271,7 +291,18 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   OnboardingRoute: OnboardingRoute,
   PostAuthRoute: PostAuthRoute,
+  ApiDevAutoAcceptInviteRoute: ApiDevAutoAcceptInviteRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
