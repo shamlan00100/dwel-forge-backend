@@ -302,41 +302,60 @@ export function BuildingsDirectoryTab() {
                   <DialogTitle>{editing ? t("pm.editBuilding") : t("pm.addBuilding")}</DialogTitle>
                   <DialogDescription>{t("pm.buildingDesc")}</DialogDescription>
                 </DialogHeader>
-                <div className="space-y-3">
-                  <div>
-                    <Label>{t("pm.buildingName")}</Label>
-                    <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-                  </div>
-                  <div>
-                    <Label>{t("pm.address")}</Label>
-                    <Input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
-                  </div>
-                  <div>
-                    <Label>{t("pm.area")}</Label>
-                    <Select value={form.area} onValueChange={(v) => setForm({ ...form, area: v })}>
-                      <SelectTrigger><SelectValue placeholder={t("pm.areaPlaceholder")} /></SelectTrigger>
-                      <SelectContent>
-                        {BAHRAIN_AREAS.map((a) => <SelectItem key={a} value={a}>{a}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label>{t("pm.reraOa")}</Label>
-                    <Input
-                      placeholder="OA2026/0620"
-                      value={form.rera_oa_number}
-                      onChange={(e) => setForm({ ...form, rera_oa_number: e.target.value })}
-                    />
-                  </div>
-                  <div>
-                    <Label>{t("pm.strataLicense")}</Label>
-                    <Input
-                      placeholder="A-12345"
-                      value={form.rera_strata_license}
-                      onChange={(e) => setForm({ ...form, rera_strata_license: e.target.value })}
-                    />
-                  </div>
-                </div>
+                <Tabs defaultValue="details">
+                  <TabsList>
+                    <TabsTrigger value="details">Details</TabsTrigger>
+                    <TabsTrigger value="policy">Maintenance Policy</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="details" className="space-y-3 pt-3">
+                    <div>
+                      <Label>{t("pm.buildingName")}</Label>
+                      <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                    </div>
+                    <div>
+                      <Label>{t("pm.address")}</Label>
+                      <Input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+                    </div>
+                    <div>
+                      <Label>{t("pm.area")}</Label>
+                      <Select value={form.area} onValueChange={(v) => setForm({ ...form, area: v })}>
+                        <SelectTrigger><SelectValue placeholder={t("pm.areaPlaceholder")} /></SelectTrigger>
+                        <SelectContent>
+                          {BAHRAIN_AREAS.map((a) => <SelectItem key={a} value={a}>{a}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label>{t("pm.reraOa")}</Label>
+                      <Input placeholder="OA2026/0620" value={form.rera_oa_number}
+                        onChange={(e) => setForm({ ...form, rera_oa_number: e.target.value })} />
+                    </div>
+                    <div>
+                      <Label>{t("pm.strataLicense")}</Label>
+                      <Input placeholder="A-12345" value={form.rera_strata_license}
+                        onChange={(e) => setForm({ ...form, rera_strata_license: e.target.value })} />
+                    </div>
+                  </TabsContent>
+                  <TabsContent value="policy" className="space-y-3 pt-3">
+                    <div className="rounded-md border p-3">
+                      <label className="flex items-start gap-3 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          className="mt-1 h-4 w-4"
+                          checked={form.maintenance_coverage_policy}
+                          onChange={(e) => setForm({ ...form, maintenance_coverage_policy: e.target.checked })}
+                        />
+                        <span className="flex-1 space-y-1">
+                          <span className="block text-sm font-medium">Maintenance Coverage Policy</span>
+                          <span className="block text-xs text-muted-foreground">
+                            <strong>ON</strong>: Building-managed — all unit maintenance routes to the manager.<br />
+                            <strong>OFF</strong>: Owner-managed (private) — owners handle their own unit issues via the RFQ marketplace.
+                          </span>
+                        </span>
+                      </label>
+                    </div>
+                  </TabsContent>
+                </Tabs>
                 <DialogFooter>
                   <Button variant="outline" onClick={() => setOpen(false)}>{t("common.cancel")}</Button>
                   <Button onClick={save}>{t("common.save")}</Button>
