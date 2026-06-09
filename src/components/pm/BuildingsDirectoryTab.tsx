@@ -37,7 +37,7 @@ type UnitRow = {
   building_id: string;
   building_name: string;
   status: string;
-  landlord_id: string;
+  landlord_id: string | null;
 };
 
 async function getCurrentPmId(userId: string): Promise<string | null> {

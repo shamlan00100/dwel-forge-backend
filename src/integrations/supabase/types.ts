@@ -1298,11 +1298,11 @@ export type Database = {
           is_leased: boolean
           is_owner_occupied: boolean
           is_vacant_and_seeking: boolean
-          landlord_id: string
+          landlord_id: string | null
           rera_ad_qr_url: string | null
           status: Database["public"]["Enums"]["property_status"]
           unit_key: string | null
-          unit_mode: string
+          unit_mode: string | null
           unit_number: string
           updated_at: string
         }
@@ -1314,11 +1314,11 @@ export type Database = {
           is_leased?: boolean
           is_owner_occupied?: boolean
           is_vacant_and_seeking?: boolean
-          landlord_id: string
+          landlord_id?: string | null
           rera_ad_qr_url?: string | null
           status?: Database["public"]["Enums"]["property_status"]
           unit_key?: string | null
-          unit_mode?: string
+          unit_mode?: string | null
           unit_number: string
           updated_at?: string
         }
@@ -1330,11 +1330,11 @@ export type Database = {
           is_leased?: boolean
           is_owner_occupied?: boolean
           is_vacant_and_seeking?: boolean
-          landlord_id?: string
+          landlord_id?: string | null
           rera_ad_qr_url?: string | null
           status?: Database["public"]["Enums"]["property_status"]
           unit_key?: string | null
-          unit_mode?: string
+          unit_mode?: string | null
           unit_number?: string
           updated_at?: string
         }
@@ -1735,6 +1735,9 @@ export type Database = {
         Returns: boolean
       }
       is_landlord_of_lease: { Args: { p_lease: string }; Returns: boolean }
+      is_owner_in_building: { Args: { p_building: string }; Returns: boolean }
+      is_pm_of_building: { Args: { p_building: string }; Returns: boolean }
+      is_tenant_in_building: { Args: { p_building: string }; Returns: boolean }
       is_tenant_of_property: { Args: { p_property: string }; Returns: boolean }
       landlord_add_unit: {
         Args: { p_building_id: string; p_mode: string; p_unit_number: string }
@@ -1800,32 +1803,19 @@ export type Database = {
         Args: { p_building_id: string; p_period_start: string }
         Returns: number
       }
-      pm_invite_unit_owner:
-        | {
-            Args: {
-              p_email: string
-              p_expires_days?: number
-              p_full_name?: string
-              p_property_id: string
-            }
-            Returns: {
-              id: string
-              token: string
-            }[]
-          }
-        | {
-            Args: {
-              p_email: string
-              p_expires_days?: number
-              p_full_name?: string
-              p_phone?: string
-              p_property_id: string
-            }
-            Returns: {
-              id: string
-              token: string
-            }[]
-          }
+      pm_invite_unit_owner: {
+        Args: {
+          p_email: string
+          p_expires_days?: number
+          p_full_name?: string
+          p_phone?: string
+          p_property_id: string
+        }
+        Returns: {
+          id: string
+          token: string
+        }[]
+      }
       pm_verify_service_charge: {
         Args: { p_approve: boolean; p_invoice_id: string; p_remarks: string }
         Returns: undefined

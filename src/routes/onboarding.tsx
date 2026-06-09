@@ -34,8 +34,8 @@ function Onboarding() {
 
   const role = profile?.role;
   const needsNationality = role === "tenant" || role === "landlord";
-  const needsBuildingCode = role === "landlord";
-  const needsUnitKey = role === "tenant";
+  const needsBuildingCode = false;
+  const needsUnitKey = false;
   const needsPmCompany = role === "building_manager";
 
   const canFinish =
