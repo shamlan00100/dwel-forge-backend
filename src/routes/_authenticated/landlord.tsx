@@ -13,6 +13,7 @@ import { ReceiptApprovalTab } from "@/components/landlord/ReceiptApprovalTab";
 import { YieldTab } from "@/components/landlord/YieldTab";
 import { HoaAgmTab } from "@/components/landlord/HoaAgmTab";
 import { ServiceChargesCard } from "@/components/landlord/ServiceChargesCard";
+import { LandlordMaintenanceTab } from "@/components/landlord/LandlordMaintenanceTab";
 import { StatementOfAccount } from "@/components/finance/StatementOfAccount";
 import { AmenitiesTab } from "@/components/tenant/AmenitiesTab";
 import { LifestyleTab } from "@/components/tenant/LifestyleTab";
@@ -182,6 +183,7 @@ function LandlordHome() {
               {showResidentTabs && <TabsTrigger value="soa">{t("finance.tabSoa")}</TabsTrigger>}
               {showInvestor && <TabsTrigger value="yield">{t("nav.investor")}</TabsTrigger>}
               <TabsTrigger value="hoa">{t("nav.hoa")}</TabsTrigger>
+              <TabsTrigger value="maintenance">{t("nav.maintenance")}</TabsTrigger>
               <TabsTrigger value="assets">Asset Register</TabsTrigger>
               <TabsTrigger value="vault">Vault</TabsTrigger>
               {showResidentTabs && <TabsTrigger value="amenities">{t("nav.amenities")}</TabsTrigger>}
@@ -193,6 +195,7 @@ function LandlordHome() {
             {showResidentTabs && <TabsContent value="soa"><StatementOfAccount variant="landlord" /></TabsContent>}
             {showInvestor && <TabsContent value="yield"><YieldTab /></TabsContent>}
             <TabsContent value="hoa"><HoaAgmTab /></TabsContent>
+            <TabsContent value="maintenance"><LandlordMaintenanceTab /></TabsContent>
             <TabsContent value="assets"><AssetRegisterTab scope="owner" /></TabsContent>
             <TabsContent value="vault"><DocVault scope="owner" /></TabsContent>
             {showResidentTabs && <TabsContent value="amenities"><AmenitiesTab /></TabsContent>}

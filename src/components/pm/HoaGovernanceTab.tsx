@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { DocAttachments } from "./DocAttachments";
+import { HoaMaintenanceTab } from "./hoa/HoaMaintenanceTab";
 
 
 type Building = { id: string; name: string };
@@ -284,8 +285,13 @@ export function HoaGovernanceTab() {
           <TabsTrigger value="meetings">Meetings</TabsTrigger>
           <TabsTrigger value="board">Board</TabsTrigger>
           <TabsTrigger value="capex">CAPEX</TabsTrigger>
+          <TabsTrigger value="maintenance">Maintenance</TabsTrigger>
           <TabsTrigger value="backlog">Backlog</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="maintenance" className="space-y-4">
+          <HoaMaintenanceTab />
+        </TabsContent>
 
         <TabsContent value="meetings" className="space-y-4">
       {/* AGM MEETINGS */}

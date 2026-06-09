@@ -1,77 +1,113 @@
-# Tenant page flicker + current-state audit
+## Scope
+Refactor the maintenance module end-to-end into a policy-driven, audit-trailed workflow with RFQ procurement and ledger posting. Safe, additive migrations only — no drops, no destructive renames.
 
-## 1. Why the page flickers (open/close/open)
+## 1. Database (additive only)
 
-There are **two independent auth listeners** plus a query refetch storm that re-mount the authenticated layout each time Supabase emits an event (`INITIAL_SESSION`, `SIGNED_IN`, `TOKEN_REFRESHED`):
+### `maintenance_tickets` — ALTER, do NOT drop
+Add (IF NOT EXISTS):
+- `scope text` — `'unit' | 'building'` (default `'unit'`)
+- `liability text` — `'owner' | 'tenant' | 'building' | 'unassigned'` (default `'unassigned'`)
+- `category text` — `'hvac' | 'plumbing' | 'electrical' | 'appliance' | 'structural' | 'cleaning' | 'security' | 'other'`
+- `building_id uuid` (denormalized for HOA queries; backfill from `properties.building_id`)
+- `reporter_id uuid` + `reporter_role text` (tenant/owner/pm)
+- `approval_status text` — `pending|approved|rejected|not_required`
+- `approval_comment text`, `approved_by uuid`, `approved_at timestamptz`
+- `payer_type text` — `owner|tenant|building` (default `owner`)
+- `selected_quote_id uuid` (FK added after `maintenance_quotes` exists)
+- `resolved_at timestamptz`, `ledger_posted_at timestamptz`
 
-1. `src/routes/__root.tsx` registers `supabase.auth.onAuthStateChange` and on **every** event calls `router.invalidate()` **and** `queryClient.invalidateQueries()` (global, no key filter). That blows away every cached query on the page and forces the whole tree to re-render.
-2. `src/lib/auth-context.tsx` also subscribes to `onAuthStateChange` and re-runs `loadProfile` via `setTimeout`, racing with the `getSession()` bootstrap. While that race resolves, `profile` flips null → value, which the `_authenticated` layout uses to decide between "Loading…", a redirect to `/onboarding`, and the actual page.
-3. The `_authenticated` layout's effect (`if (!user) navigate /auth; if (!profile.onboarding_completed) navigate /onboarding`) runs on every one of those re-renders. On a fresh tab the order is: render Loading → render content → auth event fires → invalidate → render Loading → render content. That's the visible flicker.
+Backfill `scope='unit'`, `liability='unassigned'`, `building_id` from join, `reporter_role='tenant'`, `approval_status='not_required'`.
 
-Fix direction (to do in build mode):
-- In `__root.tsx`, drop the `onAuthStateChange` block entirely (AuthProvider already owns it), **or** only invalidate on `SIGNED_IN` / `SIGNED_OUT` and never on `INITIAL_SESSION` / `TOKEN_REFRESHED`.
-- In `auth-context.tsx`, set `loading=false` once on the first event (whichever of `getSession` or `onAuthStateChange` lands first), and skip the duplicate `loadProfile` when the user id hasn't changed.
-- In `_authenticated/route.tsx`, gate the redirect effect on `!loading` only and avoid calling `navigate` if we're already on the target route.
+### `buildings` — ALTER
+Add `maintenance_coverage_policy boolean default false` (false = Owner-Managed / Private; true = Building-Managed). No drops.
 
-## 2. Current flow — what's wired up
+### `maintenance_quotes` — CREATE IF NOT EXISTS
+`id, ticket_id (FK), vendor_id (FK vendors), price numeric, eta_days int, notes text, status text (submitted|selected|rejected|withdrawn), created_at, updated_at`. Unique `(ticket_id, vendor_id)`. Trigger: cap at 3 active submissions per ticket.
 
-### Auth & onboarding
-- `/auth` — email/password sign-in & sign-up (Supabase). Google provider is configured.
-- `/post-auth` — picks landing route based on role.
-- `/onboarding` — collects profile + role; sets `profiles.onboarding_completed`.
-- `_authenticated` layout — guards every dashboard route, renders sidebar + topbar.
+### `maintenance_payments` — CREATE IF NOT EXISTS
+`id, ticket_id (FK), payer_type text (owner|tenant|building), payer_id uuid, amount numeric, status text (pending|authorized|paid|failed|refunded), method text, reference_code text, paid_at, created_at, updated_at`.
 
-### Property Manager (`/pm`)
-- Buildings Directory — create building, **bulk add empty units** (range / paste), per-unit "Invite owner".
-- Invite Owner dialog — calls `pm_invite_unit_owner` RPC, then immediately POSTs to `/api/dev/auto-accept-invite` (test-mode: auto-creates the auth user with password `210603810` and links them to the unit).
-- RERA Exporter, HOA Governance, Maintenance Dispatcher, Amenities Admin, PM Finance (P&L, CapEx, Operating Expenses, Service Charges, Export), Security Log.
+### `maintenance_ticket_events` — CREATE IF NOT EXISTS (audit trail)
+`id, ticket_id, actor_id, event_type text (created|status_change|comment|photo|approval|rejection|quote_submitted|quote_selected|payment|capex_promoted|liability_set|ledger_posted), payload jsonb, created_at`. Triggered automatically on ticket status/liability change; manual inserts for comments.
 
-### Landlord / Owner (`/landlord`)
-- If no unit linked → "invite-only" empty state.
-- Otherwise: unit switcher (All Units / per-unit), tabs filtered by `unit_mode` (resident vs investor vs vacant) and portfolio aggregate.
-- Tabs: Properties, Receipt Approval (investor), Service Charges, SOA, Yield (investor), HOA/AGM, Asset Register, Vault, Amenities, Lifestyle.
-- "Invite tenant" — calls `landlord_invite_tenant` (just fixed: ambiguous `id` + `extensions.gen_random_bytes` issues).
+All new tables: `GRANT` to `authenticated` + `service_role`, enable RLS, policies scoped via existing helpers (`is_tenant_of_property`, `is_pm_of_building`, `bm_can_see_property`, ownership of `properties.landlord_id`, vendor via `vendors.profile_id`).
 
-### Tenant (`/tenant`)
-- If no lease → `LinkInviteCard` to paste invite token.
-- Otherwise tabs: Rent, SOA, Amenities, Lifestyle, Maintenance.
+### Functions
+- `route_maintenance_ticket(ticket_id)` — security definer; implements the routing brain (sets `liability`, `approval_status`, opens RFQ when needed).
+- `select_maintenance_quote(quote_id)` — owner-only; marks others rejected, sets `selected_quote_id`, status → `assigned`, vendor assigned, estimated_cost set.
+- `promote_ticket_to_capex(ticket_id)` — PM-only; inserts into `capex_projects` and links back.
+- `post_ticket_to_ledger(ticket_id)` — on `resolved`; inserts `invoices` row (unit ledger when payer=owner/tenant via lease, building ledger when payer=building via `operating_expenses`).
 
-### Vendor / Admin
-- Vendor: Profile, Quotes, Calendar, Payouts.
-- Admin: Metrics, Subscriptions, Commissions, Vendor KYC.
+## 2. Routing Brain (`route_maintenance_ticket`)
+```text
+if scope = 'building'                       → manager (HOA)
+elif scope = 'unit' and policy = true       → manager
+elif scope = 'unit' and policy = false:
+     if reporter = tenant                   → owner approval, then RFQ
+     if reporter = resident_owner           → RFQ directly (skip approval)
+```
+Triggered on insert + when liability/scope updated.
 
-### Server side
-- `src/routes/api/dev/auto-accept-invite.ts` — test-mode invite auto-acceptance.
-- `requireSupabaseAuth` middleware + `attachSupabaseAuth` global function middleware are wired.
+## 3. Frontend
 
-## 3. What's working
+### Building Directory — Edit Building modal
+Add **Maintenance Policy** tab (`src/components/pm/BuildingsDirectoryTab.tsx`):
+- Toggle "Building-Managed Coverage" → writes `buildings.maintenance_coverage_policy`.
+- Help text explaining routing impact.
 
-- PM building creation, bulk unit creation, owner invite (with auto-accept).
-- Landlord tenant invite (after today's `landlord_invite_tenant` fix).
-- Tenant ticket creation (confirmed in your session: "Door broken" submitted, status pipeline rendering).
-- Role-based routing and sidebar.
+### Case File Sidebar (replaces existing `<Sheet>` modals)
+New `src/components/maintenance/CaseFileSidebar.tsx`, shared by tenant/owner/PM/vendor with persona-aware sections:
+- **Top — Report & Liability**: reporter info, category, photos, scope; PM-only liability assignment select.
+- **Middle — Workflow Engine**: dynamic actions per liability + role (approve/reject/delegate payment/select quote/mark in-progress/mark resolved). Rejection/dispute/delegation → mandatory comment textarea.
+- **Bottom — Audit Trail**: timeline from `maintenance_ticket_events`.
 
-## 4. What's not working / fragile
+Wired into:
+- `src/components/pm/MaintenanceDispatcherTab.tsx` (replace existing Sheet)
+- `src/components/tenant/MaintenanceTab.tsx` (open on ticket click)
+- New `src/components/landlord/MaintenanceTab.tsx` (owner approvals + bid selection)
+- New `src/components/vendor/VendorJobsTab.tsx`
 
-- **Flicker on `/tenant`** (and any authed page) — root cause in §1.
-- Vite HMR websocket disconnects shown in the console — harmless in preview, but the "Failed to fetch dynamically imported module" overlay on the maintenance tab is a stale-chunk symptom of the auth-driven re-mount happening mid-navigation.
-- `LinkInviteCard` flow for tenants still relies on the old paste-token UX even though PM/owner invites now auto-accept in test mode; tenants should get the same auto-accept path.
-- No real Resend / WhatsApp delivery — only the dev auto-accept endpoint. Anything that assumes an email arrived will look broken in prod.
-- `_authenticated` layout assumes `profile.onboarding_completed` exists; if profile fetch fails silently (RLS), users get bounced to `/onboarding` in a loop. Worth a guard.
+### HOA Maintenance sub-tab
+New `src/components/pm/hoa/HoaMaintenanceTab.tsx` inside `HoaGovernanceTab`:
+- Filter `scope='building'`.
+- Group by `category`.
+- Summary widget "Active Common Area Issues by Category".
+- Per-row **Move to CAPEX** button → calls `promote_ticket_to_capex`.
 
-## 5. Suggested cleanup (separate build-mode pass)
+### Vendor Jobs Board
+New route content in `src/components/vendor/VendorJobsTab.tsx` (added to vendor workspace tabs):
+- **Available Jobs**: open RFQs matching vendor service_type → submit quote (price + ETA + notes), capped at 3 bids server-side.
+- **Active Jobs**: tickets where this vendor's quote was selected → status transitions (`in_progress` → `resolved`) + completion photo + actual cost.
 
-- Delete the duplicate `onAuthStateChange` block in `src/routes/__root.tsx`.
-- Remove `LinkInviteCard` paste-token path or hide it behind a "I have a token" toggle once auto-accept covers tenants.
-- Audit `i18n` keys used by `MaintenanceTab` (`tenant.stage_*`, `tenant.noActiveLease`) — confirm they exist in `en.json` / `ar.json`, otherwise the stepper shows raw keys.
-- Remove the dev-only `auto-accept-invite` route (or gate it behind `DEV_AUTO_ACCEPT_ENABLED`) before going live.
-- Old plan/scratch in `.lovable/plan.md` can be pruned.
+### Owner bid selection
+In new landlord Maintenance tab: show up to 3 quotes (price+ETA+vendor), select one → `select_maintenance_quote`. Payment Responsibility toggle (default Owner; Tenant option creates pending `maintenance_payments` for tenant + notification).
 
-## 6. Next step
+### Tenant fixes
+In `MaintenanceTab.tsx`: lease/unit selector when tenant has >1 lease, urgency i18n keys, category dropdown, render uploaded photo via signed URL, full stage stepper incl. `closed`.
 
-If you approve, the build-mode pass will:
-1. Fix the auth-listener duplication + redirect loop (the flicker).
-2. Extend test-mode auto-accept to tenant invites so the flow is consistent.
-3. Add the safety guards listed in §4 / §5.
+### Persona UX rules
+- Hide Approval buttons unless `role=landlord && approval_status='pending' && ticket.property.landlord_id=auth.uid()`.
+- Hide bid select unless owner of unit.
+- Hide liability/CAPEX controls unless PM.
+- Vendor sees only their assigned/quoted tickets.
 
-No schema changes required for step 1.
+### Ledger Integration
+On `status='resolved'` with `actual_cost` set:
+- payer=owner|tenant → `invoices` row against current lease (type = `maintenance`).
+- payer=building → `operating_expenses` row (category=category).
+Idempotent via `ledger_posted_at` guard.
+
+## 4. i18n
+Add keys: `maintenance.scope.*`, `maintenance.liability.*`, `maintenance.category.*`, `maintenance.policy.*`, `maintenance.rfq.*`, `maintenance.payer.*`, plus the missing `urgency.*` keys in tenant select.
+
+## 5. Out of scope / cleanup
+- Remove dev-only `src/routes/api/dev/auto-accept-invite.ts` before publish (separate task, not part of this plan).
+
+## Migration order
+1. ALTER `maintenance_tickets` + `buildings` (additive, backfill).
+2. CREATE `maintenance_quotes`, `maintenance_payments`, `maintenance_ticket_events`, grants, RLS, policies, triggers.
+3. CREATE functions (`route_maintenance_ticket`, `select_maintenance_quote`, `promote_ticket_to_capex`, `post_ticket_to_ledger`).
+4. Frontend: Building policy tab → Case File Sidebar → HOA tab → Vendor Jobs → Owner bid UI → Tenant polish.
+
+## Open question (please confirm before I switch to build)
+**Resident-owner detection**: should "resident owner" = `properties.is_owner_occupied=true AND landlord_id=auth.uid()`, OR a new explicit flag on the ticket reporter? I'll use the former unless you say otherwise.
