@@ -39,7 +39,9 @@ export function ReraExporterTab() {
           ? supabase.from("profiles").select("id,full_name").in("id", tenantIds)
           : Promise.resolve({ data: [] as Array<{ id: string; full_name: string }> }),
       ]);
-      const landlordIds = Array.from(new Set((props ?? []).map((p) => p.landlord_id)));
+      const landlordIds = Array.from(
+        new Set((props ?? []).map((p) => p.landlord_id).filter((x): x is string => !!x)),
+      );
       const { data: landlordProfs } = landlordIds.length
         ? await supabase.from("profiles").select("id,full_name").in("id", landlordIds)
         : { data: [] as Array<{ id: string; full_name: string }> };
