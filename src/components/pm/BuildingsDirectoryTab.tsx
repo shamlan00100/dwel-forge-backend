@@ -138,9 +138,9 @@ export function BuildingsDirectoryTab() {
     setPmId(pid);
     const { data: bs } = await supabase
       .from("buildings")
-      .select("id,name,address,area,rera_oa_number,rera_strata_license,building_code")
+      .select("id,name,address,area,rera_oa_number,rera_strata_license,building_code,maintenance_coverage_policy")
       .order("created_at", { ascending: true });
-    setBuildings(bs ?? []);
+    setBuildings((bs ?? []) as Building[]);
     const ids = (bs ?? []).map((b) => b.id);
     if (ids.length) {
       const { data: ps } = await supabase
