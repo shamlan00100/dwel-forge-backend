@@ -6,6 +6,7 @@ import { VendorCalendarTab } from "@/components/vendor/VendorCalendarTab";
 import { VendorQuotesTab } from "@/components/vendor/VendorQuotesTab";
 import { VendorPayoutsTab } from "@/components/vendor/VendorPayoutsTab";
 import { VendorProfileTab } from "@/components/vendor/VendorProfileTab";
+import { VendorJobsTab } from "@/components/vendor/VendorJobsTab";
 import { useHashTab } from "@/hooks/use-hash-tab";
 
 export const Route = createFileRoute("/_authenticated/vendor")({
