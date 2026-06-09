@@ -16,7 +16,7 @@ import { ServiceChargesCard } from "@/components/landlord/ServiceChargesCard";
 import { StatementOfAccount } from "@/components/finance/StatementOfAccount";
 import { AmenitiesTab } from "@/components/tenant/AmenitiesTab";
 import { LifestyleTab } from "@/components/tenant/LifestyleTab";
-import { AddUnitCard } from "@/components/landlord/AddUnitCard";
+
 import { ManageUnitsDialog } from "@/components/landlord/ManageUnitsDialog";
 import { DocVault } from "@/components/DocVault";
 import { AssetRegisterTab } from "@/components/asset-register/AssetRegisterTab";
