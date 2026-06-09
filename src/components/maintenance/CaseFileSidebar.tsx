@@ -41,6 +41,7 @@ export type CaseTicket = {
   approval_comment: string | null;
   payer_type: string;
   selected_quote_id: string | null;
+  ledger_posted_at: string | null;
   created_at: string;
 };
 
