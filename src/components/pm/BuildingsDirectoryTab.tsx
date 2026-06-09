@@ -60,7 +60,7 @@ export function BuildingsDirectoryTab() {
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Building | null>(null);
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ name: "", address: "", area: "", rera_oa_number: "", rera_strata_license: "" });
+  const [form, setForm] = useState({ name: "", address: "", area: "", rera_oa_number: "", rera_strata_license: "", maintenance_coverage_policy: false });
   const [inviteUnit, setInviteUnit] = useState<UnitRow | null>(null);
   const [addUnitFor, setAddUnitFor] = useState<Building | null>(null);
   const [newUnitNumber, setNewUnitNumber] = useState("");
