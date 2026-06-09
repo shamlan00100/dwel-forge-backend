@@ -388,13 +388,18 @@ export function BuildingsDirectoryTab() {
                     {b.rera_oa_number && <Badge variant="secondary">OA {b.rera_oa_number}</Badge>}
                     {b.rera_strata_license && <Badge variant="outline">Strata {b.rera_strata_license}</Badge>}
                   </div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <p className="text-muted-foreground">
                       {units.filter((u) => u.building_id === b.id).length} {t("nav.units")}
                     </p>
-                    <Button size="sm" variant="outline" onClick={() => { setAddUnitFor(b); setNewUnitNumber(""); }}>
-                      <Plus className="mr-1.5 h-3.5 w-3.5" /> Add unit
-                    </Button>
+                    <div className="flex gap-1.5">
+                      <Button size="sm" variant="outline" onClick={() => { setAddUnitFor(b); setNewUnitNumber(""); }}>
+                        <Plus className="mr-1.5 h-3.5 w-3.5" /> Add unit
+                      </Button>
+                      <Button size="sm" variant="secondary" onClick={() => { setBulkFor(b); setBulkPaste(""); }}>
+                        <Layers className="mr-1.5 h-3.5 w-3.5" /> Bulk add
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
