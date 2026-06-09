@@ -63,6 +63,34 @@ export function BuildingsDirectoryTab() {
   const [addUnitFor, setAddUnitFor] = useState<Building | null>(null);
   const [newUnitNumber, setNewUnitNumber] = useState("");
   const [addingUnit, setAddingUnit] = useState(false);
+  const [bulkFor, setBulkFor] = useState<Building | null>(null);
+  const [bulkPrefix, setBulkPrefix] = useState("");
+  const [bulkStart, setBulkStart] = useState("1");
+  const [bulkEnd, setBulkEnd] = useState("10");
+  const [bulkPad, setBulkPad] = useState("0");
+  const [bulkPaste, setBulkPaste] = useState("");
+  const [bulkBusy, setBulkBusy] = useState(false);
+
+  function rangePreview(): string[] {
+    const s = parseInt(bulkStart, 10);
+    const e = parseInt(bulkEnd, 10);
+    const pad = Math.max(0, parseInt(bulkPad, 10) || 0);
+    if (!Number.isFinite(s) || !Number.isFinite(e) || e < s) return [];
+    if (e - s > 499) return [];
+    const out: string[] = [];
+    for (let i = s; i <= e; i++) {
+      const n = pad > 0 ? String(i).padStart(pad, "0") : String(i);
+      out.push(`${bulkPrefix}${n}`);
+    }
+    return out;
+  }
+
+  function pasteList(): string[] {
+    return bulkPaste
+      .split(/[\r\n,]+/)
+      .map((x) => x.trim())
+      .filter((x) => x.length > 0 && x.toLowerCase() !== "unit_number");
+  }
 
   async function addUnit() {
     if (!addUnitFor || !newUnitNumber.trim()) return;
@@ -76,6 +104,28 @@ export function BuildingsDirectoryTab() {
     toast.success("Empty unit created — invite the owner next");
     setNewUnitNumber("");
     setAddUnitFor(null);
+    void load();
+  }
+
+  async function bulkAdd(numbers: string[]) {
+    if (!bulkFor || numbers.length === 0) return;
+    if (numbers.length > 500) {
+      toast.error("Maximum 500 units per batch");
+      return;
+    }
+    setBulkBusy(true);
+    const { data, error } = await supabase.rpc("pm_add_empty_units_bulk", {
+      p_building_id: bulkFor.id,
+      p_unit_numbers: numbers,
+    });
+    setBulkBusy(false);
+    if (error) { toast.error(error.message); return; }
+    const row = Array.isArray(data) ? data[0] : data;
+    const created = (row as { created?: number } | null)?.created ?? 0;
+    const skipped = (row as { skipped?: number } | null)?.skipped ?? 0;
+    toast.success(`Created ${created} units${skipped ? `, skipped ${skipped} duplicates` : ""}`);
+    setBulkFor(null);
+    setBulkPaste("");
     void load();
   }
 
