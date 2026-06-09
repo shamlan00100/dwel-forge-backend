@@ -66,8 +66,9 @@ interface Props {
   onChanged?: () => void;
 }
 
-export function CaseFileSidebar({ ticket, role, onClose, onChanged }: Props) {
+export function CaseFileSidebar({ ticket: ticketProp, role, onClose, onChanged }: Props) {
   const { user } = useAuth();
+  const [ticket, setTicket] = useState<CaseTicket | null>(ticketProp);
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [quotes, setQuotes] = useState<Quote[]>([]);
   const [events, setEvents] = useState<EventRow[]>([]);
@@ -76,11 +77,20 @@ export function CaseFileSidebar({ ticket, role, onClose, onChanged }: Props) {
   const [actualCost, setActualCost] = useState("");
   const [busy, setBusy] = useState(false);
 
+  // sync local ticket when parent changes selection
+  useEffect(() => { setTicket(ticketProp); }, [ticketProp]);
+
+  const reloadTicket = useCallback(async () => {
+    if (!ticketProp) return;
+    const { data } = await supabase.from("maintenance_tickets").select("*").eq("id", ticketProp.id).maybeSingle();
+    if (data) setTicket(data as unknown as CaseTicket);
+  }, [ticketProp]);
+
   const refresh = useCallback(async () => {
-    if (!ticket) return;
+    if (!ticketProp) return;
     const [{ data: qs }, { data: ev }, { data: vs }] = await Promise.all([
-      supabase.from("maintenance_quotes").select("*").eq("ticket_id", ticket.id).order("price"),
-      supabase.from("maintenance_ticket_events").select("*").eq("ticket_id", ticket.id).order("created_at"),
+      supabase.from("maintenance_quotes").select("*").eq("ticket_id", ticketProp.id).order("price"),
+      supabase.from("maintenance_ticket_events").select("*").eq("ticket_id", ticketProp.id).order("created_at"),
       role === "pm" ? supabase.from("vendors").select("id,company_name,service_type") : Promise.resolve({ data: [] as Vendor[] }),
     ]);
     const vendorIds = Array.from(new Set((qs ?? []).map((q) => q.vendor_id)));
@@ -92,18 +102,19 @@ export function CaseFileSidebar({ ticket, role, onClose, onChanged }: Props) {
     setQuotes(((qs ?? []) as Quote[]).map((q) => ({ ...q, vendor: vMap.get(q.vendor_id) ?? null })));
     setEvents((ev ?? []) as EventRow[]);
     if (role === "pm") setVendors((vs ?? []) as Vendor[]);
-    setActualCost(ticket.actual_cost?.toString() ?? "");
-  }, [ticket, role]);
+    await reloadTicket();
+    if (ticketProp.actual_cost != null) setActualCost(String(ticketProp.actual_cost));
+  }, [ticketProp, role, reloadTicket]);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
   useEffect(() => {
-    if (ticket?.photo_url) {
-      getSignedUrl(ticket.photo_url).then(setPhotoUrl).catch(() => setPhotoUrl(null));
+    if (ticketProp?.photo_url) {
+      getSignedUrl(ticketProp.photo_url).then(setPhotoUrl).catch(() => setPhotoUrl(null));
     } else {
       setPhotoUrl(null);
     }
-  }, [ticket?.photo_url]);
+  }, [ticketProp?.photo_url]);
 
   if (!ticket) return null;
 
@@ -144,6 +155,7 @@ export function CaseFileSidebar({ ticket, role, onClose, onChanged }: Props) {
     setBusy(false);
     if (error) { toast.error(error.message); return; }
     await logEvent("approval", { approved: true });
+    toast.success("Approved — RFQ now open to vendors");
     await refresh(); onChanged?.();
   }
 
@@ -257,6 +269,12 @@ export function CaseFileSidebar({ ticket, role, onClose, onChanged }: Props) {
             </div>
           )}
 
+          {ticket.approval_status === "approved" && !ticket.selected_quote_id && (
+            <div className="rounded border border-primary/30 bg-primary/5 p-3 text-xs">
+              <strong>Open RFQ</strong> — awaiting vendor bids ({quotes.filter((q) => q.status === "submitted").length}/3 received).
+            </div>
+          )}
+
           {role === "owner" && ticket.approval_status === "approved" && (
             <div className="space-y-2 rounded border p-3">
               <Label className="text-xs">Payment responsibility</Label>
@@ -301,7 +319,9 @@ export function CaseFileSidebar({ ticket, role, onClose, onChanged }: Props) {
                 <Select value={ticket.status} onValueChange={setStatus}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    {STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                    {(role === "vendor" ? STATUSES.filter((s) => s !== "closed") : STATUSES).map((s) => (
+                      <SelectItem key={s} value={s}>{s}</SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

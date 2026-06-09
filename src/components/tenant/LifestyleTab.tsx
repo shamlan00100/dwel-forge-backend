@@ -18,10 +18,12 @@ import { toast } from "sonner";
 import { OrderChat } from "@/components/marketplace/OrderChat";
 import { generateInvoiceNumbers, downloadServiceInvoicePdf } from "@/lib/invoice";
 
+type LifestyleServiceType = "cleaning" | "car_wash" | "pet_care" | "maintenance";
+
 type Vendor = {
   id: string;
   company_name: string;
-  service_type: "cleaning" | "car_wash" | "pet_care" | "maintenance";
+  service_type: LifestyleServiceType;
   commission_rate: number;
   custom_commission_rate: number | null;
   coverage_scope: "national" | "areas";
@@ -30,8 +32,9 @@ type Vendor = {
   cr_number: string | null;
 };
 
-const ICONS = { cleaning: Sparkles, car_wash: Car, pet_care: Dog, maintenance: Wrench } as const;
-const BASE_PRICE: Record<Vendor["service_type"], number> = {
+const LIFESTYLE_TYPES: ReadonlyArray<LifestyleServiceType> = ["cleaning", "car_wash", "pet_care", "maintenance"];
+const ICONS: Record<LifestyleServiceType, typeof Sparkles> = { cleaning: Sparkles, car_wash: Car, pet_care: Dog, maintenance: Wrench };
+const BASE_PRICE: Record<LifestyleServiceType, number> = {
   cleaning: 12.000, car_wash: 6.500, pet_care: 9.000, maintenance: 18.000,
 };
 
@@ -86,8 +89,9 @@ export function LifestyleTab() {
         .select("id, company_name, service_type, commission_rate, custom_commission_rate, coverage_scope, coverage_areas, payout_iban, cr_number");
       if (error) throw error;
       const all = (data ?? []) as Vendor[];
-      if (!tenantArea) return all.filter((v) => v.coverage_scope === "national");
-      return all.filter((v) => v.coverage_scope === "national" || v.coverage_areas.includes(tenantArea));
+      const lifestyleOnly = all.filter((v) => (LIFESTYLE_TYPES as readonly string[]).includes(v.service_type));
+      if (!tenantArea) return lifestyleOnly.filter((v) => v.coverage_scope === "national");
+      return lifestyleOnly.filter((v) => v.coverage_scope === "national" || v.coverage_areas.includes(tenantArea));
     },
   });
 
