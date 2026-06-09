@@ -183,6 +183,7 @@ function LandlordHome() {
               {showResidentTabs && <TabsTrigger value="soa">{t("finance.tabSoa")}</TabsTrigger>}
               {showInvestor && <TabsTrigger value="yield">{t("nav.investor")}</TabsTrigger>}
               <TabsTrigger value="hoa">{t("nav.hoa")}</TabsTrigger>
+              <TabsTrigger value="maintenance">{t("nav.maintenance")}</TabsTrigger>
               <TabsTrigger value="assets">Asset Register</TabsTrigger>
               <TabsTrigger value="vault">Vault</TabsTrigger>
               {showResidentTabs && <TabsTrigger value="amenities">{t("nav.amenities")}</TabsTrigger>}
@@ -194,6 +195,7 @@ function LandlordHome() {
             {showResidentTabs && <TabsContent value="soa"><StatementOfAccount variant="landlord" /></TabsContent>}
             {showInvestor && <TabsContent value="yield"><YieldTab /></TabsContent>}
             <TabsContent value="hoa"><HoaAgmTab /></TabsContent>
+            <TabsContent value="maintenance"><LandlordMaintenanceTab /></TabsContent>
             <TabsContent value="assets"><AssetRegisterTab scope="owner" /></TabsContent>
             <TabsContent value="vault"><DocVault scope="owner" /></TabsContent>
             {showResidentTabs && <TabsContent value="amenities"><AmenitiesTab /></TabsContent>}
