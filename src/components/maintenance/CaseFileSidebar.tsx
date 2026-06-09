@@ -155,6 +155,7 @@ export function CaseFileSidebar({ ticket: ticketProp, role, onClose, onChanged }
     setBusy(false);
     if (error) { toast.error(error.message); return; }
     await logEvent("approval", { approved: true });
+    toast.success("Approved — RFQ now open to vendors");
     await refresh(); onChanged?.();
   }
 
