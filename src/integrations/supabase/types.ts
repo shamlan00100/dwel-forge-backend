@@ -423,6 +423,7 @@ export type Database = {
           capex_contribution_percent: number
           created_at: string
           id: string
+          maintenance_coverage_policy: boolean
           name: string
           pm_id: string
           rera_oa_number: string | null
@@ -443,6 +444,7 @@ export type Database = {
           capex_contribution_percent?: number
           created_at?: string
           id?: string
+          maintenance_coverage_policy?: boolean
           name: string
           pm_id: string
           rera_oa_number?: string | null
@@ -463,6 +465,7 @@ export type Database = {
           capex_contribution_percent?: number
           created_at?: string
           id?: string
+          maintenance_coverage_policy?: boolean
           name?: string
           pm_id?: string
           rera_oa_number?: string | null
@@ -888,16 +891,166 @@ export type Database = {
           },
         ]
       }
+      maintenance_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          method: string | null
+          paid_at: string | null
+          payer_id: string | null
+          payer_type: string
+          reference_code: string | null
+          status: string
+          ticket_id: string
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          method?: string | null
+          paid_at?: string | null
+          payer_id?: string | null
+          payer_type: string
+          reference_code?: string | null
+          status?: string
+          ticket_id: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          method?: string | null
+          paid_at?: string | null
+          payer_id?: string | null
+          payer_type?: string
+          reference_code?: string | null
+          status?: string
+          ticket_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "maintenance_payments_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "maintenance_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      maintenance_quotes: {
+        Row: {
+          created_at: string
+          eta_days: number
+          id: string
+          notes: string | null
+          price: number
+          status: string
+          ticket_id: string
+          updated_at: string
+          vendor_id: string
+        }
+        Insert: {
+          created_at?: string
+          eta_days: number
+          id?: string
+          notes?: string | null
+          price: number
+          status?: string
+          ticket_id: string
+          updated_at?: string
+          vendor_id: string
+        }
+        Update: {
+          created_at?: string
+          eta_days?: number
+          id?: string
+          notes?: string | null
+          price?: number
+          status?: string
+          ticket_id?: string
+          updated_at?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "maintenance_quotes_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "maintenance_tickets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "maintenance_quotes_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      maintenance_ticket_events: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          event_type: string
+          id: string
+          payload: Json
+          ticket_id: string
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          event_type: string
+          id?: string
+          payload?: Json
+          ticket_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          event_type?: string
+          id?: string
+          payload?: Json
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "maintenance_ticket_events_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "maintenance_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       maintenance_tickets: {
         Row: {
           actual_cost: number | null
+          approval_comment: string | null
+          approval_status: string
+          approved_at: string | null
+          approved_by: string | null
           assigned_vendor_id: string | null
+          building_id: string | null
+          category: string
           created_at: string
           description: string
           estimated_cost: number | null
           id: string
+          ledger_posted_at: string | null
+          liability: string
+          payer_type: string
           photo_url: string | null
           property_id: string
+          reporter_id: string | null
+          reporter_role: string
+          resolved_at: string | null
+          scope: string
+          selected_quote_id: string | null
           status: string
           tenant_id: string | null
           title: string
@@ -906,13 +1059,27 @@ export type Database = {
         }
         Insert: {
           actual_cost?: number | null
+          approval_comment?: string | null
+          approval_status?: string
+          approved_at?: string | null
+          approved_by?: string | null
           assigned_vendor_id?: string | null
+          building_id?: string | null
+          category?: string
           created_at?: string
           description: string
           estimated_cost?: number | null
           id?: string
+          ledger_posted_at?: string | null
+          liability?: string
+          payer_type?: string
           photo_url?: string | null
           property_id: string
+          reporter_id?: string | null
+          reporter_role?: string
+          resolved_at?: string | null
+          scope?: string
+          selected_quote_id?: string | null
           status?: string
           tenant_id?: string | null
           title: string
@@ -921,13 +1088,27 @@ export type Database = {
         }
         Update: {
           actual_cost?: number | null
+          approval_comment?: string | null
+          approval_status?: string
+          approved_at?: string | null
+          approved_by?: string | null
           assigned_vendor_id?: string | null
+          building_id?: string | null
+          category?: string
           created_at?: string
           description?: string
           estimated_cost?: number | null
           id?: string
+          ledger_posted_at?: string | null
+          liability?: string
+          payer_type?: string
           photo_url?: string | null
           property_id?: string
+          reporter_id?: string | null
+          reporter_role?: string
+          resolved_at?: string | null
+          scope?: string
+          selected_quote_id?: string | null
           status?: string
           tenant_id?: string | null
           title?: string
@@ -1829,6 +2010,18 @@ export type Database = {
       }
       pm_verify_service_charge: {
         Args: { p_approve: boolean; p_invoice_id: string; p_remarks: string }
+        Returns: undefined
+      }
+      promote_ticket_to_capex: {
+        Args: { p_ticket_id: string }
+        Returns: string
+      }
+      route_maintenance_ticket: {
+        Args: { p_ticket_id: string }
+        Returns: undefined
+      }
+      select_maintenance_quote: {
+        Args: { p_quote_id: string }
         Returns: undefined
       }
       tenant_claim_unit: { Args: { p_unit_key: string }; Returns: Json }
