@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { DocAttachments } from "./DocAttachments";
+import { HoaMaintenanceTab } from "./hoa/HoaMaintenanceTab";
 
 
 type Building = { id: string; name: string };
