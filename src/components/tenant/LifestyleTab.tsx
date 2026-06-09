@@ -89,8 +89,9 @@ export function LifestyleTab() {
         .select("id, company_name, service_type, commission_rate, custom_commission_rate, coverage_scope, coverage_areas, payout_iban, cr_number");
       if (error) throw error;
       const all = (data ?? []) as Vendor[];
-      if (!tenantArea) return all.filter((v) => v.coverage_scope === "national");
-      return all.filter((v) => v.coverage_scope === "national" || v.coverage_areas.includes(tenantArea));
+      const lifestyleOnly = all.filter((v) => (LIFESTYLE_TYPES as readonly string[]).includes(v.service_type));
+      if (!tenantArea) return lifestyleOnly.filter((v) => v.coverage_scope === "national");
+      return lifestyleOnly.filter((v) => v.coverage_scope === "national" || v.coverage_areas.includes(tenantArea));
     },
   });
 
