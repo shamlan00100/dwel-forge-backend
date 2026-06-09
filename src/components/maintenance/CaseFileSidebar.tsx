@@ -269,6 +269,12 @@ export function CaseFileSidebar({ ticket: ticketProp, role, onClose, onChanged }
             </div>
           )}
 
+          {ticket.approval_status === "approved" && !ticket.selected_quote_id && (
+            <div className="rounded border border-primary/30 bg-primary/5 p-3 text-xs">
+              <strong>Open RFQ</strong> — awaiting vendor bids ({quotes.filter((q) => q.status === "submitted").length}/3 received).
+            </div>
+          )}
+
           {role === "owner" && ticket.approval_status === "approved" && (
             <div className="space-y-2 rounded border p-3">
               <Label className="text-xs">Payment responsibility</Label>
