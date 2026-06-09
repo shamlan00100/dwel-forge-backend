@@ -24,11 +24,13 @@ function AdminHome() {
           <TabsTrigger value="pms">{t("nav.subscriptions")}</TabsTrigger>
           <TabsTrigger value="kyc">{t("nav.kyc")}</TabsTrigger>
           <TabsTrigger value="commissions">{t("nav.commissions")}</TabsTrigger>
+          <TabsTrigger value="seed">Seed data</TabsTrigger>
         </TabsList>
         <TabsContent value="metrics" className="mt-4"><AdminMetricsTab /></TabsContent>
         <TabsContent value="pms" className="mt-4"><AdminSubscriptionsTab /></TabsContent>
         <TabsContent value="kyc" className="mt-4"><AdminVendorKycTab /></TabsContent>
         <TabsContent value="commissions" className="mt-4"><AdminCommissionsTab /></TabsContent>
+        <TabsContent value="seed" className="mt-4"><AdminSeedTab /></TabsContent>
       </Tabs>
     </DashboardShell>
   );
