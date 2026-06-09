@@ -6,6 +6,7 @@ import { AdminMetricsTab } from "@/components/admin/AdminMetricsTab";
 import { AdminSubscriptionsTab } from "@/components/admin/AdminSubscriptionsTab";
 import { AdminVendorKycTab } from "@/components/admin/AdminVendorKycTab";
 import { AdminCommissionsTab } from "@/components/admin/AdminCommissionsTab";
+import { AdminSeedTab } from "@/components/admin/AdminSeedTab";
 import { useHashTab } from "@/hooks/use-hash-tab";
 
 export const Route = createFileRoute("/_authenticated/admin")({
