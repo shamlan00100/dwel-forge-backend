@@ -201,6 +201,7 @@ export function BuildingsDirectoryTab() {
       area: form.area.trim(),
       rera_oa_number: form.rera_oa_number.trim(),
       rera_strata_license: form.rera_strata_license.trim() || null,
+      maintenance_coverage_policy: form.maintenance_coverage_policy,
     };
     const { error } = editing
       ? await supabase.from("buildings").update(payload).eq("id", editing.id)
