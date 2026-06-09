@@ -1,91 +1,77 @@
-## Goals
+# Tenant page flicker + current-state audit
 
-1. Let managers test the full Manager → Owner → Tenant flow without depending on email or WhatsApp delivery.
-2. Let managers create many empty units in one action instead of one-by-one.
+## 1. Why the page flickers (open/close/open)
 
----
+There are **two independent auth listeners** plus a query refetch storm that re-mount the authenticated layout each time Supabase emits an event (`INITIAL_SESSION`, `SIGNED_IN`, `TOKEN_REFRESHED`):
 
-## Part 1 — Testing-mode invite auto-accept
+1. `src/routes/__root.tsx` registers `supabase.auth.onAuthStateChange` and on **every** event calls `router.invalidate()` **and** `queryClient.invalidateQueries()` (global, no key filter). That blows away every cached query on the page and forces the whole tree to re-render.
+2. `src/lib/auth-context.tsx` also subscribes to `onAuthStateChange` and re-runs `loadProfile` via `setTimeout`, racing with the `getSession()` bootstrap. While that race resolves, `profile` flips null → value, which the `_authenticated` layout uses to decide between "Loading…", a redirect to `/onboarding`, and the actual page.
+3. The `_authenticated` layout's effect (`if (!user) navigate /auth; if (!profile.onboarding_completed) navigate /onboarding`) runs on every one of those re-renders. On a fresh tab the order is: render Loading → render content → auth event fires → invalidate → render Loading → render content. That's the visible flicker.
 
-### Behavior
-- Manager clicks "Invite owner" / owner clicks "Invite tenant" as today.
-- Instead of relying on email/WhatsApp, the invite is created AND immediately fulfilled on the backend:
-  - If a user already exists for that email → that user is linked to the unit right away (owner or tenant).
-  - If no user exists → a user is auto-created with the entered email and the shared test password `210603810`, profile + role assigned, then linked to the unit.
-- The invite is marked used. Manager sees a success toast with the test credentials (email + password) and a copyable backup link (still useful if they want to "log in as" that user).
-- WhatsApp deep-link opener is removed from the dialog for now (kept code path but not auto-opened) so there's no "failed to open" noise.
+Fix direction (to do in build mode):
+- In `__root.tsx`, drop the `onAuthStateChange` block entirely (AuthProvider already owns it), **or** only invalidate on `SIGNED_IN` / `SIGNED_OUT` and never on `INITIAL_SESSION` / `TOKEN_REFRESHED`.
+- In `auth-context.tsx`, set `loading=false` once on the first event (whichever of `getSession` or `onAuthStateChange` lands first), and skip the duplicate `loadProfile` when the user id hasn't changed.
+- In `_authenticated/route.tsx`, gate the redirect effect on `!loading` only and avoid calling `navigate` if we're already on the target route.
 
-### Where this lives
-- New SECURITY DEFINER RPC `dev_auto_accept_invite(p_token)`:
-  - Looks up the invite, finds or creates an `auth.users` row with the invite email and password `210603810` (using `auth.admin` via service-role internals is not possible from SQL, so we instead route this through a server route — see next bullet).
-- Because Supabase SQL cannot create auth users directly, the auto-accept is done in a TanStack server route `/api/dev/auto-accept-invite` using the admin client:
-  - Verifies caller is signed in and is the inviter (manager or owner of that unit).
-  - `supabaseAdmin.auth.admin.createUser({ email, password: '210603810', email_confirm: true })` if not existing; otherwise fetches the existing user id.
-  - Calls a new SECURITY DEFINER RPC `admin_accept_invite_for(p_token, p_user_id)` that does the same work as `accept_unit_invite` but for an arbitrary user id (only callable with service role).
-- Frontend `InviteOwnerDialog` calls the dev route right after `pm_invite_unit_owner` / `landlord_invite_tenant` succeed, then shows the credentials panel.
-- A clear "Test mode" badge on the dialog so it's obvious this is not real email delivery. When we later wire Resend/WhatsApp, we just flip the dialog to skip the auto-accept call.
+## 2. Current flow — what's wired up
 
-### Security
-- The dev route is gated by a `DEV_AUTO_ACCEPT_ENABLED` env flag (default true now, false in production once email is wired). Without the flag the route returns 404.
-- Caller auth is still required; the admin client never runs without verifying the caller manages/owns the unit.
+### Auth & onboarding
+- `/auth` — email/password sign-in & sign-up (Supabase). Google provider is configured.
+- `/post-auth` — picks landing route based on role.
+- `/onboarding` — collects profile + role; sets `profiles.onboarding_completed`.
+- `_authenticated` layout — guards every dashboard route, renders sidebar + topbar.
 
----
+### Property Manager (`/pm`)
+- Buildings Directory — create building, **bulk add empty units** (range / paste), per-unit "Invite owner".
+- Invite Owner dialog — calls `pm_invite_unit_owner` RPC, then immediately POSTs to `/api/dev/auto-accept-invite` (test-mode: auto-creates the auth user with password `210603810` and links them to the unit).
+- RERA Exporter, HOA Governance, Maintenance Dispatcher, Amenities Admin, PM Finance (P&L, CapEx, Operating Expenses, Service Charges, Export), Security Log.
 
-## Part 2 — Bulk empty-unit creation
+### Landlord / Owner (`/landlord`)
+- If no unit linked → "invite-only" empty state.
+- Otherwise: unit switcher (All Units / per-unit), tabs filtered by `unit_mode` (resident vs investor vs vacant) and portfolio aggregate.
+- Tabs: Properties, Receipt Approval (investor), Service Charges, SOA, Yield (investor), HOA/AGM, Asset Register, Vault, Amenities, Lifestyle.
+- "Invite tenant" — calls `landlord_invite_tenant` (just fixed: ambiguous `id` + `extensions.gen_random_bytes` issues).
 
-### Behavior
-On every building card in `BuildingsDirectoryTab`, alongside today's "Add unit" button:
+### Tenant (`/tenant`)
+- If no lease → `LinkInviteCard` to paste invite token.
+- Otherwise tabs: Rent, SOA, Amenities, Lifestyle, Maintenance.
 
-1. **"Add range"** button — opens a small dialog with:
-   - Prefix (optional, e.g. `A-`)
-   - Start number (e.g. `101`)
-   - End number (e.g. `130`)
-   - Pad width (optional, e.g. 3 → `101`, `102` … or `A-001`)
-   - Preview list of the unit numbers that will be created.
-   - "Create N units" button.
-2. **"Import CSV"** button — opens a dialog that accepts a `.csv` or pasted list (one unit number per line, or a single column named `unit_number`). Shows preview + duplicate-detection against existing units, then bulk-creates the new ones and skips duplicates.
+### Vendor / Admin
+- Vendor: Profile, Quotes, Calendar, Payouts.
+- Admin: Metrics, Subscriptions, Commissions, Vendor KYC.
 
-### Backend
-- New SECURITY DEFINER RPC `pm_add_empty_units_bulk(p_building_id uuid, p_unit_numbers text[])`:
-  - Same auth checks as `pm_add_empty_unit`.
-  - Inserts all unit numbers in one statement using `INSERT ... SELECT unnest($2) ... ON CONFLICT (building_id, unit_number) DO NOTHING`.
-  - Returns counts: `{ created: int, skipped_duplicates: int }`.
-- Range generation happens client-side, then is sent to the same bulk RPC, so both UIs share one backend path.
+### Server side
+- `src/routes/api/dev/auto-accept-invite.ts` — test-mode invite auto-acceptance.
+- `requireSupabaseAuth` middleware + `attachSupabaseAuth` global function middleware are wired.
 
-### UX details
-- Results toast: "Created 28 units, skipped 2 duplicates."
-- Building card refreshes its unit list automatically.
-- Hard cap of 500 units per call to avoid runaway inserts.
+## 3. What's working
 
----
+- PM building creation, bulk unit creation, owner invite (with auto-accept).
+- Landlord tenant invite (after today's `landlord_invite_tenant` fix).
+- Tenant ticket creation (confirmed in your session: "Door broken" submitted, status pipeline rendering).
+- Role-based routing and sidebar.
 
-## Files to touch
+## 4. What's not working / fragile
 
-```text
-supabase/migrations/<new>.sql
-  - pm_add_empty_units_bulk(...)
-  - admin_accept_invite_for(...) (callable only by service_role)
-  - grants/revokes
+- **Flicker on `/tenant`** (and any authed page) — root cause in §1.
+- Vite HMR websocket disconnects shown in the console — harmless in preview, but the "Failed to fetch dynamically imported module" overlay on the maintenance tab is a stale-chunk symptom of the auth-driven re-mount happening mid-navigation.
+- `LinkInviteCard` flow for tenants still relies on the old paste-token UX even though PM/owner invites now auto-accept in test mode; tenants should get the same auto-accept path.
+- No real Resend / WhatsApp delivery — only the dev auto-accept endpoint. Anything that assumes an email arrived will look broken in prod.
+- `_authenticated` layout assumes `profile.onboarding_completed` exists; if profile fetch fails silently (RLS), users get bounced to `/onboarding` in a loop. Worth a guard.
 
-src/routes/api/dev/auto-accept-invite.ts   (new server route, admin client)
+## 5. Suggested cleanup (separate build-mode pass)
 
-src/components/pm/BuildingsDirectoryTab.tsx
-  - "Add range" dialog
-  - "Import CSV" dialog
-  - calls to pm_add_empty_units_bulk
+- Delete the duplicate `onAuthStateChange` block in `src/routes/__root.tsx`.
+- Remove `LinkInviteCard` paste-token path or hide it behind a "I have a token" toggle once auto-accept covers tenants.
+- Audit `i18n` keys used by `MaintenanceTab` (`tenant.stage_*`, `tenant.noActiveLease`) — confirm they exist in `en.json` / `ar.json`, otherwise the stepper shows raw keys.
+- Remove the dev-only `auto-accept-invite` route (or gate it behind `DEV_AUTO_ACCEPT_ENABLED`) before going live.
+- Old plan/scratch in `.lovable/plan.md` can be pruned.
 
-src/components/pm/InviteOwnerDialog.tsx
-  - "Test mode" UI
-  - call /api/dev/auto-accept-invite after invite created
-  - show email + test password
-  - remove auto WhatsApp window.open (keep copy link)
+## 6. Next step
 
-.env (add DEV_AUTO_ACCEPT_ENABLED=true)
-```
+If you approve, the build-mode pass will:
+1. Fix the auth-listener duplication + redirect loop (the flicker).
+2. Extend test-mode auto-accept to tenant invites so the flow is consistent.
+3. Add the safety guards listed in §4 / §5.
 
----
-
-## Open questions before I build
-
-1. For bulk units, do you prefer **both** the range generator and CSV/paste importer, or is the range generator enough to start?
-2. Should the auto-accept "Test mode" be a visible toggle in the invite dialog (so you can choose real-email vs auto-accept per invite), or always-on until real email delivery is wired?
+No schema changes required for step 1.

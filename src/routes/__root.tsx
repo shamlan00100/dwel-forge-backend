@@ -137,9 +137,13 @@ function RootComponent() {
 
   useEffect(() => {
     applyDocumentDirection(i18n.language || "en");
-    const { data: sub } = supabase.auth.onAuthStateChange(() => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      // Only react to identity transitions. Ignore INITIAL_SESSION and
+      // TOKEN_REFRESHED (fires hourly + on tab focus) which would otherwise
+      // thrash the router and cache, causing the authed pages to flicker.
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
-      queryClient.invalidateQueries();
+      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
     });
     return () => sub.subscription.unsubscribe();
   }, [router, queryClient]);

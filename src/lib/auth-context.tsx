@@ -33,18 +33,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let mounted = true;
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+    let currentUserId: string | null = null;
+    let bootstrapped = false;
+
+    const handleUser = (u: User | null) => {
       if (!mounted) return;
-      const u = session?.user ?? null;
+      const sameUser = (u?.id ?? null) === currentUserId;
+      currentUserId = u?.id ?? null;
       setUser(u);
-      // defer to avoid deadlock
-      setTimeout(() => void loadProfile(u), 0);
+      if (!sameUser) {
+        // Defer to avoid Supabase deadlock inside the auth callback.
+        setTimeout(() => {
+          if (!mounted) return;
+          void loadProfile(u).finally(() => {
+            if (mounted && !bootstrapped) {
+              bootstrapped = true;
+              setLoading(false);
+            }
+          });
+        }, 0);
+      } else if (!bootstrapped) {
+        bootstrapped = true;
+        setLoading(false);
+      }
+    };
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      handleUser(session?.user ?? null);
     });
     void supabase.auth.getSession().then(({ data }) => {
-      if (!mounted) return;
-      const u = data.session?.user ?? null;
-      setUser(u);
-      void loadProfile(u).finally(() => setLoading(false));
+      handleUser(data.session?.user ?? null);
     });
     return () => {
       mounted = false;
