@@ -60,6 +60,24 @@ export function BuildingsDirectoryTab() {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: "", address: "", area: "", rera_oa_number: "", rera_strata_license: "" });
   const [inviteUnit, setInviteUnit] = useState<UnitRow | null>(null);
+  const [addUnitFor, setAddUnitFor] = useState<Building | null>(null);
+  const [newUnitNumber, setNewUnitNumber] = useState("");
+  const [addingUnit, setAddingUnit] = useState(false);
+
+  async function addUnit() {
+    if (!addUnitFor || !newUnitNumber.trim()) return;
+    setAddingUnit(true);
+    const { error } = await supabase.rpc("pm_add_empty_unit", {
+      p_building_id: addUnitFor.id,
+      p_unit_number: newUnitNumber.trim(),
+    });
+    setAddingUnit(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Empty unit created — invite the owner next");
+    setNewUnitNumber("");
+    setAddUnitFor(null);
+    void load();
+  }
 
   const load = useCallback(async () => {
     if (!user) return;
