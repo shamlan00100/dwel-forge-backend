@@ -27,15 +27,15 @@ export function DashboardShell({
 
   return (
     <div className="space-y-6">
-      <div className="role-header flex flex-wrap items-center justify-between gap-3 pl-5">
-        <div className="flex items-center gap-3">
-          <BrandMark role={brandRole} size={40} />
-          <div>
-            <h1 className="font-display text-2xl tracking-tight">{title}</h1>
-            {subtitle && <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>}
+      <div className="role-header grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 pl-1 sm:pl-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <BrandMark role={brandRole} size={40} className="shrink-0" />
+          <div className="min-w-0">
+            <h1 className="truncate font-display text-xl tracking-tight sm:text-2xl">{title}</h1>
+            {subtitle && <p className="mt-0.5 truncate text-xs text-muted-foreground sm:text-sm">{subtitle}</p>}
           </div>
         </div>
-        {actions && <div className="flex items-center gap-2">{actions}</div>}
+        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
       </div>
       {children}
     </div>
