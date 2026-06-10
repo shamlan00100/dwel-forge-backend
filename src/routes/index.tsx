@@ -100,7 +100,8 @@ const LANDING_STYLE = `
 ║ BASE ║
 ╚══════════════════════════════════════╝ */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; font-size: 16px; }
+html { scroll-behavior: smooth; font-size: 16px; scroll-padding-top: 80px; }
+section[id] { scroll-margin-top: 80px; }
 
 body {
 background: var(--bg);
