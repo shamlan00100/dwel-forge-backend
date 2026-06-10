@@ -198,6 +198,7 @@ export function StatementOfAccount({ variant }: { variant: Variant }) {
         <CardContent>
           {isLoading ? <p className="text-sm text-muted-foreground">{t("common.loading")}</p> :
            rows.length === 0 ? <p className="text-sm text-muted-foreground">{t("finance.noTransactions")}</p> :
+            <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -224,6 +225,7 @@ export function StatementOfAccount({ variant }: { variant: Variant }) {
                 ))}
               </TableBody>
             </Table>
+            </div>
           }
         </CardContent>
       </Card>
