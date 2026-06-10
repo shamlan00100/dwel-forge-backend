@@ -230,7 +230,7 @@ export function HoaAgmTab() {
           </CardHeader>
           <CardContent>
             <Tabs defaultValue="meetings">
-              <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
+              <TabsList className="flex h-auto w-full flex-nowrap overflow-x-auto justify-start gap-1 sm:flex-wrap">
                 <TabsTrigger value="meetings">Meetings</TabsTrigger>
                 <TabsTrigger value="board">Board</TabsTrigger>
                 <TabsTrigger value="capex">CAPEX</TabsTrigger>

@@ -19,7 +19,7 @@ function VendorHome() {
   return (
     <DashboardShell title={t("vendor.workspaceTitle")} subtitle={t("vendor.workspaceSubtitle")}>
       <Tabs value={tabs.value} onValueChange={tabs.onValueChange} className="w-full">
-        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
+        <TabsList className="flex h-auto w-full flex-nowrap overflow-x-auto justify-start gap-1 sm:flex-wrap">
           <TabsTrigger value="profile">{t("vendor.profileTab")}</TabsTrigger>
           <TabsTrigger value="jobs">Jobs</TabsTrigger>
           <TabsTrigger value="calendar">{t("nav.bookings")}</TabsTrigger>

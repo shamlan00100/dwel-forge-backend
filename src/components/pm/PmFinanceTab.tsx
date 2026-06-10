@@ -12,7 +12,7 @@ export function PmFinanceTab() {
     <div className="space-y-4">
       <FinanceExportPanel />
       <Tabs defaultValue="service" className="w-full space-y-4">
-        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
+        <TabsList className="flex h-auto w-full flex-nowrap overflow-x-auto justify-start gap-1 sm:flex-wrap">
           <TabsTrigger value="service">{t("finance.tabServiceCharges")}</TabsTrigger>
           <TabsTrigger value="opex">{t("finance.tabOpex")}</TabsTrigger>
           <TabsTrigger value="capex">{t("finance.tabCapex")}</TabsTrigger>
