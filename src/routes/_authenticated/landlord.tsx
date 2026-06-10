@@ -176,7 +176,7 @@ function LandlordHome() {
           </div>
 
           <Tabs value={tabs.value} onValueChange={tabs.onValueChange} className="space-y-4">
-            <TabsList className="flex-wrap">
+            <TabsList className="flex-nowrap overflow-x-auto sm:flex-wrap">
               <TabsTrigger value="properties">{t("nav.properties")}</TabsTrigger>
               {showInvestor && <TabsTrigger value="rent">{t("landlord.verificationQueue")}</TabsTrigger>}
               {showResidentTabs && <TabsTrigger value="service-charges">{t("finance.tabServiceCharges")}</TabsTrigger>}

@@ -47,7 +47,7 @@ function TenantHome() {
         />
       ) : (
         <Tabs value={tabs.value} onValueChange={tabs.onValueChange} className="space-y-4">
-          <TabsList className="flex-wrap">
+          <TabsList className="flex-nowrap overflow-x-auto sm:flex-wrap">
             <TabsTrigger value="rent">{t("nav.rent")}</TabsTrigger>
             <TabsTrigger value="soa">{t("finance.tabSoa")}</TabsTrigger>
             <TabsTrigger value="amenities">{t("nav.amenities")}</TabsTrigger>

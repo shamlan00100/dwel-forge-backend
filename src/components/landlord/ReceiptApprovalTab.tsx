@@ -181,6 +181,7 @@ export function ReceiptApprovalTab() {
           ) : receipts.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("landlord.noReceipts")}</p>
           ) : (
+            <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -217,6 +218,7 @@ export function ReceiptApprovalTab() {
                 ))}
               </TableBody>
             </Table>
+            </div>
           )}
         </CardContent>
       </Card>

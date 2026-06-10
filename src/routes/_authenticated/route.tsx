@@ -48,11 +48,21 @@ function AuthenticatedLayout() {
     <SidebarProvider>
       <div className={`flex min-h-screen w-full ${roleClass}`}>
         <AppSidebar />
-        <div className="flex flex-1 flex-col">
-          <header className="role-topbar flex h-12 items-center border-b px-3">
-            <SidebarTrigger className="role-trigger" />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header
+            className="role-topbar sticky top-0 z-40 flex h-14 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/75"
+            style={{ paddingTop: "env(safe-area-inset-top)" }}
+          >
+            <SidebarTrigger
+              aria-label="Open menu"
+              className="role-trigger h-10 w-10 shrink-0 rounded-md hover:bg-accent"
+            />
+            <span className="text-sm font-medium text-muted-foreground sm:hidden">Menu</span>
+            <div className="ml-auto text-xs capitalize text-muted-foreground">
+              {profile.role?.replace("_", " ")}
+            </div>
           </header>
-          <main className="flex-1 p-4 md:p-6">
+          <main className="min-w-0 flex-1 p-4 md:p-6">
             <Outlet />
           </main>
         </div>

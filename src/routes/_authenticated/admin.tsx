@@ -19,7 +19,7 @@ function AdminHome() {
   return (
     <DashboardShell title={t("admin.workspaceTitle")} subtitle={t("admin.workspaceSubtitle")}>
       <Tabs value={tabs.value} onValueChange={tabs.onValueChange} className="w-full">
-        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
+        <TabsList className="flex h-auto w-full flex-nowrap overflow-x-auto justify-start gap-1 sm:flex-wrap">
           <TabsTrigger value="metrics">{t("nav.metrics")}</TabsTrigger>
           <TabsTrigger value="pms">{t("nav.subscriptions")}</TabsTrigger>
           <TabsTrigger value="kyc">{t("nav.kyc")}</TabsTrigger>
