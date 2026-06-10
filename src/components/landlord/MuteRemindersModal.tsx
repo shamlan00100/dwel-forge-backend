@@ -56,7 +56,7 @@ export function MuteRemindersModal({ open, onOpenChange, invoiceId }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t("landlord.muteRemindersTitle")}</DialogTitle>
           <DialogDescription>{t("landlord.muteRemindersBody")}</DialogDescription>
