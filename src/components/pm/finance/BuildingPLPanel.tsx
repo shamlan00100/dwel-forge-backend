@@ -314,9 +314,40 @@ function ReserveFundDialog({ buildings, onClose, onSaved }: {
             <Label>{t("finance.bankStatement", "Bank statement (PDF / image)")}</Label>
             <Input type="file" accept="application/pdf,image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
             {current?.reserve_fund_statement_path && !file && (
-              <p className="text-[10px] text-muted-foreground">{t("finance.statementOnFile", "A statement is on file — upload a new one to replace it.")}</p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[10px] text-muted-foreground">{t("finance.statementOnFile", "A statement is on file — upload a new one to replace it.")}</p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="h-7 text-destructive hover:text-destructive"
+                  disabled={saving}
+                  onClick={async () => {
+                    if (!current) return;
+                    if (!confirm(t("finance.removeStatementConfirm", "Remove the uploaded bank statement for this building?"))) return;
+                    setSaving(true);
+                    try {
+                      const path = current.reserve_fund_statement_path!;
+                      const { error } = await supabase.from("buildings")
+                        .update({ reserve_fund_statement_path: null })
+                        .eq("id", current.id);
+                      if (error) throw error;
+                      try { await supabase.storage.from("dwel-vault").remove([path]); } catch { /* ignore storage errors */ }
+                      toast.success(t("finance.statementRemoved", "Statement removed"));
+                      onSaved();
+                    } catch (e) {
+                      toast.error(e instanceof Error ? e.message : "Failed");
+                    } finally {
+                      setSaving(false);
+                    }
+                  }}
+                >
+                  {t("common.remove", "Remove")}
+                </Button>
+              </div>
             )}
           </div>
+
           <div className="space-y-1.5">
             <Label>{t("finance.notes")} ({t("finance.testingFreeText", "free text — for testing/context")})</Label>
             <Textarea rows={4} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. Closing balance as of 31-May-2026 from NBB statement #..." />
