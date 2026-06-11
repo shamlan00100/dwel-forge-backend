@@ -326,9 +326,22 @@ export function DocVault({ scope }: { scope: "pm" | "owner" }) {
         date: r.created_at,
       });
     }
+    for (const b of reserveStmts) {
+      out.push({
+        id: `rf-${b.id}`,
+        name: fileNameFromPath((b as any).reserve_fund_statement_path),
+        path: (b as any).reserve_fund_statement_path!,
+        source: "Reserve Fund",
+        building: (b as any).name ?? null,
+        period: (b as any).reserve_fund_updated_at?.slice(0, 7) ?? null,
+        sub: `Bank statement · Closing BHD ${Number((b as any).reserve_fund_balance ?? 0).toFixed(3)}`,
+        date: (b as any).reserve_fund_updated_at,
+      });
+    }
 
     return out.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
-  }, [scs, leases, capexDocs, capexPay, opex, boardDocs, proxies, tickets, rentReceipts, bName]);
+  }, [scs, leases, capexDocs, capexPay, opex, boardDocs, proxies, tickets, rentReceipts, reserveStmts, bName]);
+
 
   const sources = useMemo(() => {
     const s = new Set<Source>();
