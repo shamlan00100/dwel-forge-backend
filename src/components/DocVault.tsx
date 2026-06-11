@@ -166,6 +166,21 @@ export function DocVault({ scope }: { scope: "pm" | "owner" }) {
     },
   });
 
+  // Reserve fund bank statements (stored on buildings)
+  const { data: reserveStmts = [] } = useQuery({
+    queryKey: ["vault-reserve-stmts", scope],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("buildings")
+        .select("id,name,reserve_fund_statement_path,reserve_fund_updated_at,reserve_fund_balance")
+        .not("reserve_fund_statement_path", "is", null);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+
+
   // Maintenance attachments
   const { data: tickets = [] } = useQuery({
     queryKey: ["vault-maintenance", scope],
