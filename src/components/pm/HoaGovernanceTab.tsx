@@ -13,20 +13,23 @@ import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Switch } from "@/components/ui/switch";
 import { formatBHD, bhd } from "@/lib/currency";
 import { uploadToVault, getSignedUrl } from "@/lib/storage";
 import {
   CheckCircle2, ShieldAlert, Gavel, AlertTriangle, CalendarPlus, Users, Hammer, Plus, Trash2,
+  Clock, Vote,
 } from "lucide-react";
 import { toast } from "sonner";
 import { DocAttachments } from "./DocAttachments";
 import { HoaMaintenanceTab } from "./hoa/HoaMaintenanceTab";
 
-
 type Building = { id: string; name: string };
 type Board = {
   id: string; building_id: string; profile_id: string; role: string;
   good_conduct_status: boolean; is_resident: boolean; full_name?: string;
+  term_start: string | null; term_end: string | null; created_at?: string;
 };
 type Backlog = {
   id: string; landlord_id: string; building_id: string;
@@ -34,17 +37,28 @@ type Backlog = {
   plan_duration_months: number; warnings_count: number; is_active: boolean;
   landlord_name?: string;
 };
+
+type ResolutionType = "ordinary" | "special" | "termination";
+type AgendaItem = { id: string; title: string; resolution_type: ResolutionType };
 type Meeting = {
   id: string; building_id: string; title: string; scheduled_at: string;
-  location: string | null; status: string; agenda: unknown;
+  location: string | null; status: string; agenda: AgendaItem[];
+  quorum_met: boolean | null; is_postponed_session: boolean;
+  parent_meeting_id: string | null; minutes_path: string | null;
 };
 type Rsvp = { id: string; meeting_id: string; owner_id: string; response: string };
+type Proxy = {
+  id: string; agm_meeting_id: string | null; building_id: string;
+  owner_id: string; proxy_holder_id: string; status: string;
+  agenda_votes: unknown;
+};
 type Capex = {
   id: string; building_id: string; title: string; description: string | null;
   estimated_cost: number; actual_cost: number | null; status: string;
   start_date: string | null; end_date: string | null; contractor_name: string | null;
 };
-type Property = { id: string; building_id: string; unit_number: string; landlord_id: string | null };
+type Property = { id: string; building_id: string; unit_number: string; landlord_id: string | null; area_sqm: number | null };
+type OwnerStatus = { building_id: string; landlord_id: string; units_count: number; total_area_sqm: number; has_arrears: boolean };
 type BoardDoc = { id: string; board_member_id: string; doc_type: string; file_name: string; file_path: string };
 type CapexDoc = { id: string; capex_project_id: string; doc_type: string; file_name: string; file_path: string };
 
@@ -52,6 +66,23 @@ const BOARD_ROLES = ["chairman", "vice_chairman", "treasurer", "secretary", "boa
 const BOARD_DOC_TYPES = ["appointment_letter", "contract", "good_conduct_certificate", "registration", "other"] as const;
 const CAPEX_DOC_TYPES = ["quotation", "approval", "plan", "timetable", "contract", "other"] as const;
 const CAPEX_STATUSES = ["proposed", "approved", "in_progress", "completed", "cancelled"] as const;
+const RESOLUTION_TYPES: ResolutionType[] = ["ordinary", "special", "termination"];
+
+function newAgendaItem(title = ""): AgendaItem {
+  return { id: crypto.randomUUID(), title, resolution_type: "ordinary" };
+}
+function normalizeAgenda(raw: unknown): AgendaItem[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((r) => {
+    if (typeof r === "string") return { id: crypto.randomUUID(), title: r, resolution_type: "ordinary" as const };
+    const o = r as Partial<AgendaItem>;
+    return {
+      id: o.id ?? crypto.randomUUID(),
+      title: String(o.title ?? ""),
+      resolution_type: (o.resolution_type ?? "ordinary") as ResolutionType,
+    };
+  });
+}
 
 export function HoaGovernanceTab() {
   const { t } = useTranslation();
@@ -61,10 +92,13 @@ export function HoaGovernanceTab() {
   const [backlogs, setBacklogs] = useState<Backlog[]>([]);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [rsvps, setRsvps] = useState<Rsvp[]>([]);
+  const [proxies, setProxies] = useState<Proxy[]>([]);
   const [capex, setCapex] = useState<Capex[]>([]);
   const [properties, setProperties] = useState<Property[]>([]);
+  const [ownerStatuses, setOwnerStatuses] = useState<OwnerStatus[]>([]);
   const [boardDocs, setBoardDocs] = useState<BoardDoc[]>([]);
   const [capexDocs, setCapexDocs] = useState<CapexDoc[]>([]);
+  const [ownerNames, setOwnerNames] = useState<Map<string, string>>(new Map());
 
   const [calcAmount, setCalcAmount] = useState("120");
   const [calcMonths, setCalcMonths] = useState("6");
@@ -74,7 +108,11 @@ export function HoaGovernanceTab() {
   const [meetTitle, setMeetTitle] = useState("Annual General Meeting");
   const [meetAt, setMeetAt] = useState("");
   const [meetLoc, setMeetLoc] = useState("");
-  const [meetAgenda, setMeetAgenda] = useState("Review financials\nVote on capex projects\nElect board members");
+  const [agendaItems, setAgendaItems] = useState<AgendaItem[]>([
+    newAgendaItem("Review financials"),
+    newAgendaItem("Vote on capex projects"),
+    newAgendaItem("Elect board members"),
+  ]);
 
   // --- Board member form
   const [boardBuilding, setBoardBuilding] = useState("");
@@ -91,41 +129,46 @@ export function HoaGovernanceTab() {
   const [capexContractor, setCapexContractor] = useState("");
 
   const load = useCallback(async () => {
-    const [{ data: bs }, { data: bm }, { data: bl }, { data: ms }, { data: rs }, { data: cx }, { data: pr }, { data: bd }, { data: cd }] =
-      await Promise.all([
-        supabase.from("buildings").select("id,name"),
-        supabase.from("oa_board_members").select("id,building_id,profile_id,role,good_conduct_status,is_resident"),
-        supabase.from("hoa_backlog_plans").select("id,landlord_id,building_id,total_backlog_amount,suggested_monthly_add_on,plan_duration_months,warnings_count,is_active"),
-        supabase.from("agm_meetings").select("id,building_id,title,scheduled_at,location,status,agenda").order("scheduled_at", { ascending: false }),
-        supabase.from("agm_rsvps").select("id,meeting_id,owner_id,response"),
-        supabase.from("capex_projects").select("id,building_id,title,description,estimated_cost,actual_cost,status,start_date,end_date,contractor_name").order("created_at", { ascending: false }),
-        supabase.from("properties").select("id,building_id,unit_number,landlord_id"),
-        supabase.from("oa_board_member_documents").select("id,board_member_id,doc_type,file_name,file_path"),
-        supabase.from("capex_documents").select("id,capex_project_id,doc_type,file_name,file_path"),
-      ]);
+    const [
+      { data: bs }, { data: bm }, { data: bl }, { data: ms }, { data: rs },
+      { data: px }, { data: cx }, { data: pr }, { data: ov }, { data: bd }, { data: cd },
+    ] = await Promise.all([
+      supabase.from("buildings").select("id,name"),
+      supabase.from("oa_board_members").select("id,building_id,profile_id,role,good_conduct_status,is_resident,term_start,term_end,created_at"),
+      supabase.from("hoa_backlog_plans").select("id,landlord_id,building_id,total_backlog_amount,suggested_monthly_add_on,plan_duration_months,warnings_count,is_active"),
+      supabase.from("agm_meetings").select("id,building_id,title,scheduled_at,location,status,agenda,quorum_met,is_postponed_session,parent_meeting_id,minutes_path").order("scheduled_at", { ascending: false }),
+      supabase.from("agm_rsvps").select("id,meeting_id,owner_id,response"),
+      supabase.from("agm_proxies").select("id,agm_meeting_id,building_id,owner_id,proxy_holder_id,status,agenda_votes"),
+      supabase.from("capex_projects").select("id,building_id,title,description,estimated_cost,actual_cost,status,start_date,end_date,contractor_name").order("created_at", { ascending: false }),
+      supabase.from("properties").select("id,building_id,unit_number,landlord_id,area_sqm"),
+      supabase.from("owner_voting_status").select("building_id,landlord_id,units_count,total_area_sqm,has_arrears"),
+      supabase.from("oa_board_member_documents").select("id,board_member_id,doc_type,file_name,file_path"),
+      supabase.from("capex_documents").select("id,capex_project_id,doc_type,file_name,file_path"),
+    ]);
     setBuildings((bs ?? []) as Building[]);
     const props = (pr ?? []) as Property[];
     setProperties(props);
     const ids = Array.from(new Set([
-      ...(bm ?? []).map((b) => b.profile_id),
-      ...(bl ?? []).map((b) => b.landlord_id),
+      ...((bm ?? []) as { profile_id: string }[]).map((b) => b.profile_id),
+      ...((bl ?? []) as { landlord_id: string }[]).map((b) => b.landlord_id),
       ...props.map((p) => p.landlord_id).filter((x): x is string => !!x),
     ]));
     let nameMap = new Map<string, string>();
     if (ids.length) {
       const { data: ps } = await supabase.from("profiles").select("id,full_name").in("id", ids);
-      nameMap = new Map((ps ?? []).map((p) => [p.id, p.full_name ?? ""]));
+      nameMap = new Map(((ps ?? []) as { id: string; full_name: string | null }[]).map((p) => [p.id, p.full_name ?? ""]));
     }
-    setBoard((bm ?? []).map((b) => ({ ...b, full_name: nameMap.get(b.profile_id) })));
-    setBacklogs((bl ?? []).map((b) => ({ ...b, landlord_name: nameMap.get(b.landlord_id) })));
-    setMeetings((ms ?? []) as Meeting[]);
+    setBoard(((bm ?? []) as Board[]).map((b) => ({ ...b, full_name: nameMap.get(b.profile_id) })));
+    setBacklogs(((bl ?? []) as Backlog[]).map((b) => ({ ...b, landlord_name: nameMap.get(b.landlord_id) })));
+    setMeetings(((ms ?? []) as unknown as Meeting[]).map((m) => ({ ...m, agenda: normalizeAgenda(m.agenda) })));
     setRsvps((rs ?? []) as Rsvp[]);
+    setProxies((px ?? []) as Proxy[]);
     setCapex((cx ?? []) as Capex[]);
+    setOwnerStatuses((ov ?? []) as OwnerStatus[]);
     setBoardDocs((bd ?? []) as BoardDoc[]);
     setCapexDocs((cd ?? []) as CapexDoc[]);
     setOwnerNames(nameMap);
   }, []);
-  const [ownerNames, setOwnerNames] = useState<Map<string, string>>(new Map());
 
   const boardOwnerOptions = useMemo(() => {
     if (!boardBuilding) return [] as { profile_id: string; label: string }[];
@@ -154,16 +197,6 @@ export function HoaGovernanceTab() {
     return bhd(amt / m);
   }, [calcAmount, calcMonths]);
 
-  const rsvpStats = useCallback((meetingId: string) => {
-    const r = rsvps.filter((x) => x.meeting_id === meetingId);
-    return {
-      accepted: r.filter((x) => x.response === "accepted").length,
-      declined: r.filter((x) => x.response === "declined").length,
-      tentative: r.filter((x) => x.response === "tentative").length,
-      total: r.length,
-    };
-  }, [rsvps]);
-
   async function sendWarning(b: Backlog) {
     const { error } = await supabase.from("hoa_backlog_plans").update({ warnings_count: b.warnings_count + 1 }).eq("id", b.id);
     if (error) toast.error(error.message);
@@ -172,13 +205,19 @@ export function HoaGovernanceTab() {
 
   async function createMeeting() {
     if (!meetBuilding || !meetTitle || !meetAt) return toast.error("Building, title and date required");
-    const agendaArr = meetAgenda.split("\n").map((s) => s.trim()).filter(Boolean);
+    const items = agendaItems.map((a) => ({ ...a, title: a.title.trim() })).filter((a) => a.title);
+    if (items.length === 0) return toast.error("Add at least one agenda item");
     const { error } = await supabase.from("agm_meetings").insert({
       building_id: meetBuilding, title: meetTitle, scheduled_at: new Date(meetAt).toISOString(),
-      location: meetLoc || null, agenda: agendaArr,
+      location: meetLoc || null, agenda: items as unknown as never,
     });
     if (error) toast.error(error.message);
-    else { toast.success("AGM scheduled"); setMeetTitle("Annual General Meeting"); setMeetAt(""); setMeetLoc(""); void load(); }
+    else {
+      toast.success("AGM scheduled");
+      setMeetTitle("Annual General Meeting"); setMeetAt(""); setMeetLoc("");
+      setAgendaItems([newAgendaItem()]);
+      void load();
+    }
   }
 
   async function updateMeetingStatus(id: string, status: string) {
@@ -191,8 +230,41 @@ export function HoaGovernanceTab() {
     if (error) toast.error(error.message); else { toast.success("Meeting removed"); void load(); }
   }
 
+  async function setQuorumMet(id: string, value: boolean) {
+    const { error } = await supabase.from("agm_meetings").update({ quorum_met: value }).eq("id", id);
+    if (error) toast.error(error.message); else void load();
+  }
+
+  async function postponeMeeting(m: Meeting) {
+    const suggested = new Date(new Date(m.scheduled_at).getTime() + 7 * 24 * 60 * 60 * 1000);
+    const input = window.prompt(
+      `Schedule postponed session (Art 61 — 7 days minimum recommended). Format: YYYY-MM-DDTHH:MM`,
+      suggested.toISOString().slice(0, 16),
+    );
+    if (!input) return;
+    const dt = new Date(input);
+    if (isNaN(dt.getTime())) return toast.error("Invalid date");
+    const { error } = await supabase.rpc("create_postponed_session", {
+      p_meeting_id: m.id, p_scheduled_at: dt.toISOString(), p_location: null,
+    });
+    if (error) toast.error(error.message); else { toast.success("Postponed session created"); void load(); }
+  }
+
   async function addBoardMember() {
     if (!boardBuilding || !boardProfile) return toast.error("Building and profile required");
+
+    if (boardRole === "treasurer") {
+      const prior = board
+        .filter((b) => b.building_id === boardBuilding && b.profile_id === boardProfile && b.role === "treasurer")
+        .sort((a, b) => (b.term_end ?? "").localeCompare(a.term_end ?? ""))[0];
+      if (prior) {
+        const ok = window.confirm(
+          `Heads up (Art 50): ${ownerNames.get(boardProfile) ?? "this profile"} held treasurer in the prior term (ended ${prior.term_end ?? "?"}). Consecutive treasurer terms are discouraged. Continue?`,
+        );
+        if (!ok) return;
+      }
+    }
+
     const { error } = await supabase.from("oa_board_members").insert({
       building_id: boardBuilding, profile_id: boardProfile, role: boardRole,
       is_resident: boardResident, good_conduct_status: boardConduct,
@@ -272,6 +344,14 @@ export function HoaGovernanceTab() {
 
   const inputCls = "w-full rounded-md border bg-background p-2 text-sm";
 
+  const noticeWarning = useMemo(() => {
+    if (!meetAt) return null;
+    const days = (new Date(meetAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24);
+    return days < 14
+      ? `Resolution 1/2020 Art 52 requires at least 14 days written notice to owners (currently ${Math.max(0, Math.floor(days))} days).`
+      : null;
+  }, [meetAt]);
+
   return (
     <div className="space-y-4">
       <Alert>
@@ -294,297 +374,541 @@ export function HoaGovernanceTab() {
         </TabsContent>
 
         <TabsContent value="meetings" className="space-y-4">
-      {/* AGM MEETINGS */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <CalendarPlus className="h-4 w-4" /> AGM meetings
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-3 md:grid-cols-2">
-            <div className="space-y-1">
-              <Label>Building</Label>
-              <select className={inputCls} value={meetBuilding} onChange={(e) => setMeetBuilding(e.target.value)}>
-                <option value="">Select…</option>
-                {buildings.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-              </select>
-            </div>
-            <div className="space-y-1"><Label>Title</Label><Input value={meetTitle} onChange={(e) => setMeetTitle(e.target.value)} /></div>
-            <div className="space-y-1"><Label>Date & time</Label><Input type="datetime-local" value={meetAt} onChange={(e) => setMeetAt(e.target.value)} /></div>
-            <div className="space-y-1"><Label>Location</Label><Input value={meetLoc} onChange={(e) => setMeetLoc(e.target.value)} placeholder="Lobby, Tower A" /></div>
-            <div className="space-y-1 md:col-span-2">
-              <Label>Agenda (one item per line)</Label>
-              <Textarea rows={3} value={meetAgenda} onChange={(e) => setMeetAgenda(e.target.value)} />
-            </div>
-            <div className="md:col-span-2 flex justify-end">
-              <Button onClick={createMeeting}><Plus className="mr-1 h-4 w-4" /> Schedule</Button>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            {meetings.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No meetings scheduled.</p>
-            ) : meetings.map((m) => {
-              const s = rsvpStats(m.id);
-              const agenda = Array.isArray(m.agenda) ? (m.agenda as string[]) : [];
-              return (
-                <div key={m.id} className="rounded-md border p-3">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <p className="font-medium">{m.title}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {buildingName(m.building_id)} · {new Date(m.scheduled_at).toLocaleString()}{m.location ? ` · ${m.location}` : ""}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1">
-                      <Badge variant={m.status === "scheduled" ? "default" : m.status === "completed" ? "secondary" : "outline"}>{m.status}</Badge>
-                      <select className="rounded-md border bg-background p-1 text-xs" value={m.status} onChange={(e) => void updateMeetingStatus(m.id, e.target.value)}>
-                        <option value="scheduled">scheduled</option>
-                        <option value="completed">completed</option>
-                        <option value="cancelled">cancelled</option>
-                      </select>
-                      <Button size="icon" variant="ghost" onClick={() => void deleteMeeting(m.id)}><Trash2 className="h-4 w-4" /></Button>
-                    </div>
-                  </div>
-                  <div className="mt-2 flex flex-wrap gap-2 text-xs">
-                    <Badge variant="secondary">Accepted {s.accepted}</Badge>
-                    <Badge variant="outline">Tentative {s.tentative}</Badge>
-                    <Badge variant="destructive">Declined {s.declined}</Badge>
-                    <Badge variant="outline">Total responses {s.total}</Badge>
-                  </div>
-                  {agenda.length > 0 && (
-                    <ul className="mt-2 list-disc pl-5 text-xs text-muted-foreground">
-                      {agenda.map((a, i) => <li key={i}>{a}</li>)}
-                    </ul>
-                  )}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <CalendarPlus className="h-4 w-4" /> AGM meetings
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid gap-3 md:grid-cols-2">
+                <div className="space-y-1">
+                  <Label>Building</Label>
+                  <select className={inputCls} value={meetBuilding} onChange={(e) => setMeetBuilding(e.target.value)}>
+                    <option value="">Select…</option>
+                    {buildings.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                  </select>
                 </div>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
+                <div className="space-y-1"><Label>Title</Label><Input value={meetTitle} onChange={(e) => setMeetTitle(e.target.value)} /></div>
+                <div className="space-y-1"><Label>Date & time</Label><Input type="datetime-local" value={meetAt} onChange={(e) => setMeetAt(e.target.value)} /></div>
+                <div className="space-y-1"><Label>Location</Label><Input value={meetLoc} onChange={(e) => setMeetLoc(e.target.value)} placeholder="Lobby, Tower A" /></div>
+
+                <div className="space-y-2 md:col-span-2">
+                  <Label>Agenda items (set resolution type per Art 63/64/89)</Label>
+                  {agendaItems.map((item, idx) => (
+                    <div key={item.id} className="flex flex-wrap items-center gap-2">
+                      <Input
+                        className="min-w-[180px] flex-1"
+                        value={item.title}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          setAgendaItems((cur) => cur.map((c, i) => (i === idx ? { ...c, title: v } : c)));
+                        }}
+                        placeholder={`Agenda item ${idx + 1}`}
+                      />
+                      <select
+                        className="rounded-md border bg-background p-2 text-sm"
+                        value={item.resolution_type}
+                        onChange={(e) => {
+                          const v = e.target.value as ResolutionType;
+                          setAgendaItems((cur) => cur.map((c, i) => (i === idx ? { ...c, resolution_type: v } : c)));
+                        }}
+                      >
+                        {RESOLUTION_TYPES.map((r) => <option key={r} value={r}>{r}</option>)}
+                      </select>
+                      <Button size="icon" variant="ghost" onClick={() => setAgendaItems((cur) => cur.filter((_, i) => i !== idx))}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                  <Button size="sm" variant="outline" onClick={() => setAgendaItems((cur) => [...cur, newAgendaItem()])}>
+                    <Plus className="mr-1 h-4 w-4" /> Add item
+                  </Button>
+                </div>
+
+                {noticeWarning && (
+                  <div className="md:col-span-2">
+                    <Alert variant="default" className="border-amber-500/50">
+                      <Clock className="h-4 w-4" />
+                      <AlertTitle>Short notice warning</AlertTitle>
+                      <AlertDescription className="text-xs">{noticeWarning}</AlertDescription>
+                    </Alert>
+                  </div>
+                )}
+
+                <div className="md:col-span-2 flex justify-end">
+                  <Button onClick={createMeeting}><Plus className="mr-1 h-4 w-4" /> Schedule</Button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                {meetings.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No meetings scheduled.</p>
+                ) : meetings.map((m) => (
+                  <MeetingCard
+                    key={m.id}
+                    meeting={m}
+                    properties={properties}
+                    ownerStatuses={ownerStatuses}
+                    rsvps={rsvps}
+                    proxies={proxies}
+                    ownerNames={ownerNames}
+                    buildingName={buildingName(m.building_id)}
+                    onDelete={() => void deleteMeeting(m.id)}
+                    onStatusChange={(s) => void updateMeetingStatus(m.id, s)}
+                    onQuorumSet={(v) => void setQuorumMet(m.id, v)}
+                    onPostpone={() => void postponeMeeting(m)}
+                  />
+                ))}
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="board" className="space-y-4">
-      {/* OA BOARD */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Users className="h-4 w-4" /> {t("pm.boardRegistry")}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-3 md:grid-cols-5">
-            <div className="space-y-1 md:col-span-2">
-              <Label>Building</Label>
-              <select className={inputCls} value={boardBuilding} onChange={(e) => setBoardBuilding(e.target.value)}>
-                <option value="">Select…</option>
-                {buildings.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-              </select>
-            </div>
-            <div className="space-y-1 md:col-span-2">
-              <Label>Owner</Label>
-              <select
-                className={inputCls}
-                value={boardProfile}
-                onChange={(e) => setBoardProfile(e.target.value)}
-                disabled={!boardBuilding}
-              >
-                <option value="">
-                  {boardBuilding
-                    ? boardOwnerOptions.length
-                      ? "Select owner…"
-                      : "No owners registered for this building"
-                    : "Select a building first"}
-                </option>
-                {boardOwnerOptions.map((o) => (
-                  <option key={o.profile_id} value={o.profile_id}>{o.label}</option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-1">
-              <Label>Role</Label>
-              <select className={inputCls} value={boardRole} onChange={(e) => setBoardRole(e.target.value as typeof BOARD_ROLES[number])}>
-                {BOARD_ROLES.map((r) => <option key={r} value={r}>{r.replace("_", " ")}</option>)}
-              </select>
-            </div>
-            <label className="flex items-center gap-2 text-sm md:col-span-2">
-              <input type="checkbox" checked={boardResident} onChange={(e) => setBoardResident(e.target.checked)} /> Resident
-            </label>
-            <label className="flex items-center gap-2 text-sm md:col-span-2">
-              <input type="checkbox" checked={boardConduct} onChange={(e) => setBoardConduct(e.target.checked)} /> Good conduct verified
-            </label>
-            <div className="md:col-span-1 flex justify-end">
-              <Button onClick={addBoardMember}><Plus className="mr-1 h-4 w-4" /> Add</Button>
-            </div>
-          </div>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Users className="h-4 w-4" /> {t("pm.boardRegistry")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid gap-3 md:grid-cols-5">
+                <div className="space-y-1 md:col-span-2">
+                  <Label>Building</Label>
+                  <select className={inputCls} value={boardBuilding} onChange={(e) => setBoardBuilding(e.target.value)}>
+                    <option value="">Select…</option>
+                    {buildings.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                  </select>
+                </div>
+                <div className="space-y-1 md:col-span-2">
+                  <Label>Owner</Label>
+                  <select
+                    className={inputCls}
+                    value={boardProfile}
+                    onChange={(e) => setBoardProfile(e.target.value)}
+                    disabled={!boardBuilding}
+                  >
+                    <option value="">
+                      {boardBuilding
+                        ? boardOwnerOptions.length ? "Select owner…" : "No owners registered for this building"
+                        : "Select a building first"}
+                    </option>
+                    {boardOwnerOptions.map((o) => (
+                      <option key={o.profile_id} value={o.profile_id}>{o.label}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-1">
+                  <Label>Role</Label>
+                  <select className={inputCls} value={boardRole} onChange={(e) => setBoardRole(e.target.value as typeof BOARD_ROLES[number])}>
+                    {BOARD_ROLES.map((r) => <option key={r} value={r}>{r.replace("_", " ")}</option>)}
+                  </select>
+                </div>
+                <label className="flex items-center gap-2 text-sm md:col-span-2">
+                  <input type="checkbox" checked={boardResident} onChange={(e) => setBoardResident(e.target.checked)} /> Resident
+                </label>
+                <label className="flex items-center gap-2 text-sm md:col-span-2">
+                  <input type="checkbox" checked={boardConduct} onChange={(e) => setBoardConduct(e.target.checked)} /> Good conduct verified
+                </label>
+                <div className="md:col-span-1 flex justify-end">
+                  <Button onClick={addBoardMember}><Plus className="mr-1 h-4 w-4" /> Add</Button>
+                </div>
+              </div>
 
-          {board.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("pm.noBoard")}</p>
-          ) : (
-            <div className="grid gap-2">
-              {board.map((m) => {
-                const compliant = m.good_conduct_status && m.is_resident;
-                const docs = boardDocs.filter((d) => d.board_member_id === m.id);
-                return (
-                  <div key={m.id} className="space-y-2 rounded-md border p-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <p className="font-medium">{m.full_name ?? m.profile_id.slice(0, 8)}</p>
-                        <p className="text-xs text-muted-foreground capitalize">{m.role.replace("_", " ")} · {buildingName(m.building_id)}</p>
+              {board.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t("pm.noBoard")}</p>
+              ) : (
+                <div className="grid gap-2">
+                  {board.map((m) => {
+                    const compliant = m.good_conduct_status && m.is_resident;
+                    const docs = boardDocs.filter((d) => d.board_member_id === m.id);
+                    const expired = m.term_end ? new Date(m.term_end) < new Date() : false;
+                    return (
+                      <div key={m.id} className="space-y-2 rounded-md border p-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <p className="font-medium">{m.full_name ?? m.profile_id.slice(0, 8)}</p>
+                            <p className="text-xs text-muted-foreground capitalize">
+                              {m.role.replace("_", " ")} · {buildingName(m.building_id)}
+                              {m.term_start && m.term_end ? ` · term ${m.term_start} → ${m.term_end}` : ""}
+                            </p>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1">
+                            {expired && (
+                              <Badge variant="destructive" className="gap-1">
+                                <AlertTriangle className="h-3 w-3" /> term ended — re-election due (Art 40)
+                              </Badge>
+                            )}
+                            <Badge variant={m.is_resident ? "secondary" : "destructive"}>{m.is_resident ? t("pm.resident") : t("pm.nonResident")}</Badge>
+                            <Badge variant={m.good_conduct_status ? "secondary" : "destructive"}>
+                              {m.good_conduct_status ? <><CheckCircle2 className="mr-1 h-3 w-3" />{t("pm.goodConduct")}</> : <><ShieldAlert className="mr-1 h-3 w-3" />{t("pm.goodConductMissing")}</>}
+                            </Badge>
+                            <Badge variant={compliant ? "default" : "outline"}>{compliant ? t("pm.reraVerified") : t("pm.reviewNeeded")}</Badge>
+                            <Button size="icon" variant="ghost" onClick={() => void removeBoardMember(m.id)}><Trash2 className="h-4 w-4" /></Button>
+                          </div>
+                        </div>
+                        <DocAttachments
+                          docs={docs}
+                          types={BOARD_DOC_TYPES as readonly string[]}
+                          onUpload={(type, file) => void uploadBoardDoc(m, type, file)}
+                          onOpen={openDoc}
+                          onDelete={(d) => void deleteBoardDoc(d as BoardDoc)}
+                        />
                       </div>
-                      <div className="flex flex-wrap items-center gap-1">
-                        <Badge variant={m.is_resident ? "secondary" : "destructive"}>{m.is_resident ? t("pm.resident") : t("pm.nonResident")}</Badge>
-                        <Badge variant={m.good_conduct_status ? "secondary" : "destructive"}>
-                          {m.good_conduct_status ? <><CheckCircle2 className="mr-1 h-3 w-3" />{t("pm.goodConduct")}</> : <><ShieldAlert className="mr-1 h-3 w-3" />{t("pm.goodConductMissing")}</>}
-                        </Badge>
-                        <Badge variant={compliant ? "default" : "outline"}>{compliant ? t("pm.reraVerified") : t("pm.reviewNeeded")}</Badge>
-                        <Button size="icon" variant="ghost" onClick={() => void removeBoardMember(m.id)}><Trash2 className="h-4 w-4" /></Button>
-                      </div>
-                    </div>
-                    <DocAttachments
-                      docs={docs}
-                      types={BOARD_DOC_TYPES as readonly string[]}
-                      onUpload={(type, file) => void uploadBoardDoc(m, type, file)}
-                      onOpen={openDoc}
-                      onDelete={(d) => void deleteBoardDoc(d as BoardDoc)}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="capex" className="space-y-4">
-      {/* CAPEX */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Hammer className="h-4 w-4" /> Capital expenditure projects
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-3 md:grid-cols-2">
-            <div className="space-y-1">
-              <Label>Building</Label>
-              <select className={inputCls} value={capexBuilding} onChange={(e) => setCapexBuilding(e.target.value)}>
-                <option value="">Select…</option>
-                {buildings.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-              </select>
-            </div>
-            <div className="space-y-1"><Label>Title</Label><Input value={capexTitle} onChange={(e) => setCapexTitle(e.target.value)} placeholder="Roof waterproofing" /></div>
-            <div className="space-y-1"><Label>Estimated cost (BHD)</Label><Input type="number" step="0.001" value={capexCost} onChange={(e) => setCapexCost(e.target.value)} /></div>
-            <div className="space-y-1"><Label>Contractor</Label><Input value={capexContractor} onChange={(e) => setCapexContractor(e.target.value)} /></div>
-            <div className="space-y-1 md:col-span-2">
-              <Label>Description</Label>
-              <Textarea rows={2} value={capexDesc} onChange={(e) => setCapexDesc(e.target.value)} />
-            </div>
-            <div className="md:col-span-2 flex justify-end">
-              <Button onClick={createCapex}><Plus className="mr-1 h-4 w-4" /> Add project</Button>
-            </div>
-          </div>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Hammer className="h-4 w-4" /> Capital expenditure projects
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid gap-3 md:grid-cols-2">
+                <div className="space-y-1">
+                  <Label>Building</Label>
+                  <select className={inputCls} value={capexBuilding} onChange={(e) => setCapexBuilding(e.target.value)}>
+                    <option value="">Select…</option>
+                    {buildings.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                  </select>
+                </div>
+                <div className="space-y-1"><Label>Title</Label><Input value={capexTitle} onChange={(e) => setCapexTitle(e.target.value)} placeholder="Roof waterproofing" /></div>
+                <div className="space-y-1"><Label>Estimated cost (BHD)</Label><Input type="number" step="0.001" value={capexCost} onChange={(e) => setCapexCost(e.target.value)} /></div>
+                <div className="space-y-1"><Label>Contractor</Label><Input value={capexContractor} onChange={(e) => setCapexContractor(e.target.value)} /></div>
+                <div className="space-y-1 md:col-span-2">
+                  <Label>Description</Label>
+                  <Textarea rows={2} value={capexDesc} onChange={(e) => setCapexDesc(e.target.value)} />
+                </div>
+                <div className="md:col-span-2 flex justify-end">
+                  <Button onClick={createCapex}><Plus className="mr-1 h-4 w-4" /> Add project</Button>
+                </div>
+              </div>
 
-          {capex.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No capex projects yet.</p>
-          ) : (
-            <div className="space-y-2">
-              {capex.map((c) => {
-                const docs = capexDocs.filter((d) => d.capex_project_id === c.id);
-                return (
-                  <div key={c.id} className="space-y-2 rounded-md border p-3">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div>
-                        <p className="font-medium">{c.title}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {buildingName(c.building_id)} · est. {formatBHD(c.estimated_cost)}{c.contractor_name ? ` · ${c.contractor_name}` : ""}
-                        </p>
-                        {c.description && <p className="mt-1 text-sm">{c.description}</p>}
+              {capex.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No capex projects yet.</p>
+              ) : (
+                <div className="space-y-2">
+                  {capex.map((c) => {
+                    const docs = capexDocs.filter((d) => d.capex_project_id === c.id);
+                    return (
+                      <div key={c.id} className="space-y-2 rounded-md border p-3">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div>
+                            <p className="font-medium">{c.title}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {buildingName(c.building_id)} · est. {formatBHD(c.estimated_cost)}{c.contractor_name ? ` · ${c.contractor_name}` : ""}
+                            </p>
+                            {c.description && <p className="mt-1 text-sm">{c.description}</p>}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1">
+                            <Badge variant={c.status === "completed" ? "secondary" : c.status === "cancelled" ? "outline" : "default"}>{c.status.replace("_", " ")}</Badge>
+                            <select className="rounded-md border bg-background p-1 text-xs" value={c.status} onChange={(e) => void updateCapexStatus(c.id, e.target.value)}>
+                              {CAPEX_STATUSES.map((s) => <option key={s} value={s}>{s.replace("_", " ")}</option>)}
+                            </select>
+                            <Button size="icon" variant="ghost" onClick={() => void deleteCapex(c.id)}><Trash2 className="h-4 w-4" /></Button>
+                          </div>
+                        </div>
+                        <DocAttachments
+                          docs={docs}
+                          types={CAPEX_DOC_TYPES as readonly string[]}
+                          onUpload={(type, file) => void uploadCapexDoc(c.id, type, file)}
+                          onOpen={openDoc}
+                          onDelete={(d) => void deleteCapexDoc(d as CapexDoc)}
+                        />
                       </div>
-                      <div className="flex flex-wrap items-center gap-1">
-                        <Badge variant={c.status === "completed" ? "secondary" : c.status === "cancelled" ? "outline" : "default"}>{c.status.replace("_", " ")}</Badge>
-                        <select className="rounded-md border bg-background p-1 text-xs" value={c.status} onChange={(e) => void updateCapexStatus(c.id, e.target.value)}>
-                          {CAPEX_STATUSES.map((s) => <option key={s} value={s}>{s.replace("_", " ")}</option>)}
-                        </select>
-                        <Button size="icon" variant="ghost" onClick={() => void deleteCapex(c.id)}><Trash2 className="h-4 w-4" /></Button>
-                      </div>
-                    </div>
-                    <DocAttachments
-                      docs={docs}
-                      types={CAPEX_DOC_TYPES as readonly string[]}
-                      onUpload={(type, file) => void uploadCapexDoc(c.id, type, file)}
-                      onOpen={openDoc}
-                      onDelete={(d) => void deleteCapexDoc(d as CapexDoc)}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="backlog" className="space-y-4">
-      {/* BACKLOG */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{t("pm.backlogAssistant")}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-2 md:grid-cols-3 md:items-end">
-            <div>
-              <Label>{t("pm.backlogTotal")} (BHD)</Label>
-              <Input type="number" step="0.001" value={calcAmount} onChange={(e) => setCalcAmount(e.target.value)} />
-            </div>
-            <div>
-              <Label>{t("pm.months")}</Label>
-              <Input type="number" value={calcMonths} onChange={(e) => setCalcMonths(e.target.value)} />
-            </div>
-            <p className="text-sm">{t("pm.suggestedMonthly")}: <strong>{formatBHD(suggested)}</strong></p>
-          </div>
-
-          {backlogs.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("pm.noBacklog")}</p>
-          ) : (
-            <div className="space-y-2">
-              {backlogs.map((b) => (
-                <div key={b.id} className="rounded-md border p-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className="font-medium">{b.landlord_name ?? b.landlord_id.slice(0, 8)}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {t("pm.backlogTotal")}: {formatBHD(b.total_backlog_amount)} · {formatBHD(b.suggested_monthly_add_on)} × {b.plan_duration_months}m
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {b.warnings_count >= 3 && (
-                        <Badge variant="destructive"><AlertTriangle className="mr-1 h-3 w-3" />{t("pm.dueDirectDebit")}</Badge>
-                      )}
-                      <Dialog>
-                        <DialogTrigger asChild>
-                          <Button size="sm" variant="outline">{t("pm.sendWarning")} ({b.warnings_count}/3)</Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                          <DialogHeader><DialogTitle>{t("pm.sendWarning")}</DialogTitle></DialogHeader>
-                          <p className="text-sm">{t("pm.warningConfirm")}</p>
-                          <DialogFooter><Button onClick={() => void sendWarning(b)}>{t("common.continue")}</Button></DialogFooter>
-                        </DialogContent>
-                      </Dialog>
-                    </div>
-                  </div>
-                  <Progress className="mt-2" value={Math.min(100, (b.warnings_count / 3) * 100)} />
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">{t("pm.backlogAssistant")}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid gap-2 md:grid-cols-3 md:items-end">
+                <div>
+                  <Label>{t("pm.backlogTotal")} (BHD)</Label>
+                  <Input type="number" step="0.001" value={calcAmount} onChange={(e) => setCalcAmount(e.target.value)} />
                 </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                <div>
+                  <Label>{t("pm.months")}</Label>
+                  <Input type="number" value={calcMonths} onChange={(e) => setCalcMonths(e.target.value)} />
+                </div>
+                <p className="text-sm">{t("pm.suggestedMonthly")}: <strong>{formatBHD(suggested)}</strong></p>
+              </div>
+
+              {backlogs.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t("pm.noBacklog")}</p>
+              ) : (
+                <div className="space-y-2">
+                  {backlogs.map((b) => (
+                    <div key={b.id} className="rounded-md border p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="font-medium">{b.landlord_name ?? b.landlord_id.slice(0, 8)}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {t("pm.backlogTotal")}: {formatBHD(b.total_backlog_amount)} · {formatBHD(b.suggested_monthly_add_on)} × {b.plan_duration_months}m
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {b.warnings_count >= 3 && (
+                            <Badge variant="destructive"><AlertTriangle className="mr-1 h-3 w-3" />{t("pm.dueDirectDebit")}</Badge>
+                          )}
+                          <Dialog>
+                            <DialogTrigger asChild>
+                              <Button size="sm" variant="outline">{t("pm.sendWarning")} ({b.warnings_count}/3)</Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                              <DialogHeader><DialogTitle>{t("pm.sendWarning")}</DialogTitle></DialogHeader>
+                              <p className="text-sm">{t("pm.warningConfirm")}</p>
+                              <DialogFooter><Button onClick={() => void sendWarning(b)}>{t("common.continue")}</Button></DialogFooter>
+                            </DialogContent>
+                          </Dialog>
+                        </div>
+                      </div>
+                      <Progress className="mt-2" value={Math.min(100, (b.warnings_count / 3) * 100)} />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
+    </div>
+  );
+}
+
+// ---- Meeting card with quorum + per-item tally + postpone ----
+
+function MeetingCard({
+  meeting, properties, ownerStatuses, rsvps, proxies, ownerNames,
+  buildingName, onDelete, onStatusChange, onQuorumSet, onPostpone,
+}: {
+  meeting: Meeting;
+  properties: Property[];
+  ownerStatuses: OwnerStatus[];
+  rsvps: Rsvp[];
+  proxies: Proxy[];
+  ownerNames: Map<string, string>;
+  buildingName: string;
+  onDelete: () => void;
+  onStatusChange: (s: string) => void;
+  onQuorumSet: (v: boolean) => void;
+  onPostpone: () => void;
+}) {
+  const [weighted, setWeighted] = useState(false);
+
+  const bldgProps = properties.filter((p) => p.building_id === meeting.building_id);
+  const bldgOwners = ownerStatuses.filter((o) => o.building_id === meeting.building_id);
+  const totalOwners = bldgOwners.length;
+  const totalArea = bldgProps.reduce((s, p) => s + (Number(p.area_sqm) || 0), 0);
+  const hasIncompleteArea = bldgProps.some((p) => p.landlord_id && (p.area_sqm === null || Number(p.area_sqm) === 0));
+
+  const accepted = new Set(
+    rsvps.filter((r) => r.meeting_id === meeting.id && r.response === "accepted").map((r) => r.owner_id),
+  );
+  const activeProxies = proxies.filter((p) => p.agm_meeting_id === meeting.id && p.status === "active");
+  const proxyGrantors = new Set(activeProxies.map((p) => p.owner_id));
+  const presentOwners = new Set<string>([...accepted, ...proxyGrantors]);
+
+  const required = Math.ceil(totalOwners * 0.5);
+  const quorumOk = presentOwners.size >= required;
+
+  const isPostponed = meeting.is_postponed_session;
+
+  function ownerWeight(landlord_id: string): { raw: number; capped: number; wasCapped: boolean } {
+    const own = bldgOwners.find((o) => o.landlord_id === landlord_id);
+    const area = Number(own?.total_area_sqm ?? 0);
+    const share = totalArea > 0 ? area / totalArea : 0;
+    const capped = Math.min(share, 0.5);
+    return { raw: share, capped, wasCapped: share > 0.5 };
+  }
+
+  // Compute per-agenda-item tally
+  const itemTallies = meeting.agenda.map((item) => {
+    const eligibleArrears = item.resolution_type === "ordinary";
+    const voters: { owner_id: string; vote: "yes" | "no" | "abstain"; viaProxy: boolean }[] = [];
+
+    for (const owner_id of accepted) {
+      const o = bldgOwners.find((x) => x.landlord_id === owner_id);
+      if (eligibleArrears && o?.has_arrears) continue;
+      // accepted attendees: vote unknown until in-meeting; treat as not yet voted
+      voters.push({ owner_id, vote: "abstain", viaProxy: false });
+    }
+    for (const p of activeProxies) {
+      const o = bldgOwners.find((x) => x.landlord_id === p.owner_id);
+      if (eligibleArrears && o?.has_arrears) continue;
+      const av = (p.agenda_votes as { votes?: { agenda_item_id: string; vote: "yes" | "no" | "abstain" }[] } | null) ?? null;
+      const entry = av?.votes?.find((v) => v.agenda_item_id === item.id);
+      voters.push({ owner_id: p.owner_id, vote: entry?.vote ?? "abstain", viaProxy: true });
+    }
+
+    let yes = 0, no = 0, abstain = 0;
+    let yesWeight = 0, totalWeight = 0;
+    const cappedOwners: string[] = [];
+    for (const v of voters) {
+      if (weighted) {
+        const w = ownerWeight(v.owner_id);
+        if (w.wasCapped) cappedOwners.push(v.owner_id);
+        totalWeight += w.capped;
+        if (v.vote === "yes") yesWeight += w.capped;
+      }
+      if (v.vote === "yes") yes++;
+      else if (v.vote === "no") no++;
+      else abstain++;
+    }
+    const cast = yes + no;
+    const ordinaryPass = cast > 0 && yes > no;
+    const specialPass = weighted
+      ? (totalArea > 0 && (yesWeight / totalArea) >= 0.6 && (voters.length > 0 && yes / voters.length >= 0.6))
+      : (voters.length > 0 && yes / voters.length >= 0.6);
+    const terminationPass = weighted
+      ? (totalArea > 0 && (yesWeight / totalArea) >= 0.9 && (voters.length > 0 && yes / voters.length >= 0.9))
+      : (voters.length > 0 && yes / voters.length >= 0.9);
+    const pass =
+      item.resolution_type === "ordinary" ? ordinaryPass
+      : item.resolution_type === "special" ? specialPass
+      : terminationPass;
+    const threshold =
+      item.resolution_type === "ordinary" ? "majority of votes cast (Art 63)"
+      : item.resolution_type === "special" ? "≥60% area + ≥60% owners (Art 64)"
+      : "≥90% area + ≥90% owners (Art 89)";
+    return { item, yes, no, abstain, voters: voters.length, pass, threshold, cappedOwners };
+  });
+
+  return (
+    <div className="rounded-md border p-3">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <p className="font-medium flex items-center gap-2">
+            {meeting.title}
+            {isPostponed && <Badge variant="secondary">postponed session</Badge>}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {buildingName} · {new Date(meeting.scheduled_at).toLocaleString()}{meeting.location ? ` · ${meeting.location}` : ""}
+          </p>
+          {isPostponed && (
+            <p className="text-xs text-muted-foreground mt-1">Postponed session — any attendance valid (Art 61)</p>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-1">
+          <Badge variant={meeting.status === "scheduled" ? "default" : meeting.status === "completed" ? "secondary" : "outline"}>{meeting.status}</Badge>
+          <select className="rounded-md border bg-background p-1 text-xs" value={meeting.status} onChange={(e) => onStatusChange(e.target.value)}>
+            <option value="scheduled">scheduled</option>
+            <option value="completed">completed</option>
+            <option value="cancelled">cancelled</option>
+          </select>
+          {!isPostponed && (
+            <Button size="sm" variant="outline" onClick={onPostpone}>
+              <Clock className="mr-1 h-3 w-3" /> Postpone (Art 61)
+            </Button>
+          )}
+          <Button size="icon" variant="ghost" onClick={onDelete}><Trash2 className="h-4 w-4" /></Button>
+        </div>
+      </div>
+
+      {/* Quorum */}
+      <div className="mt-3 rounded-md border bg-muted/30 p-2 text-xs space-y-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-medium">Quorum (Art 61):</span>
+          <span>{presentOwners.size} present (RSVP {accepted.size} + proxies {proxyGrantors.size}) of {totalOwners} owners — need {required}</span>
+          {isPostponed ? (
+            <Badge variant="secondary">postponed — any attendance valid</Badge>
+          ) : (
+            <Badge variant={quorumOk ? "secondary" : "destructive"}>{quorumOk ? "met" : "not met"}</Badge>
+          )}
+          <div className="ml-auto flex items-center gap-2">
+            <Label className="text-xs">PM quorum decision:</Label>
+            <select
+              className="rounded-md border bg-background p-1 text-xs"
+              value={meeting.quorum_met === null ? "" : meeting.quorum_met ? "yes" : "no"}
+              onChange={(e) => onQuorumSet(e.target.value === "yes")}
+            >
+              <option value="">unset</option>
+              <option value="yes">met</option>
+              <option value="no">not met</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Tally mode toggle */}
+      <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
+        <Vote className="h-3 w-3" />
+        <span className="font-medium">Vote tally:</span>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="flex items-center gap-2">
+                <Switch checked={weighted} onCheckedChange={setWeighted} disabled={hasIncompleteArea || totalArea === 0} />
+                <Label className="text-xs">weighted by vote ratio (Art 63)</Label>
+              </span>
+            </TooltipTrigger>
+            {(hasIncompleteArea || totalArea === 0) && (
+              <TooltipContent>
+                <p className="max-w-xs text-xs">Weighted mode disabled — at least one owner's unit has NULL or zero area. Fill in unit areas to enable.</p>
+              </TooltipContent>
+            )}
+          </Tooltip>
+        </TooltipProvider>
+        {hasIncompleteArea && (
+          <Badge variant="outline" className="border-amber-500 text-amber-700 dark:text-amber-300">
+            <AlertTriangle className="mr-1 h-3 w-3" /> entitlement data incomplete — proxy cap not enforced
+          </Badge>
+        )}
+      </div>
+
+      {/* Per-item tally */}
+      {itemTallies.length > 0 ? (
+        <ul className="mt-2 space-y-2">
+          {itemTallies.map((it) => (
+            <li key={it.item.id} className="rounded-md border p-2 text-xs">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <p className="font-medium text-sm">{it.item.title}</p>
+                  <p className="text-muted-foreground">type: {it.item.resolution_type} · threshold: {it.threshold}</p>
+                </div>
+                <Badge variant={it.pass ? "secondary" : "outline"}>{it.pass ? "PASS" : "FAIL / pending"}</Badge>
+              </div>
+              <div className="mt-1 flex flex-wrap gap-2">
+                <Badge variant="secondary">Yes {it.yes}</Badge>
+                <Badge variant="outline">No {it.no}</Badge>
+                <Badge variant="outline">Abstain {it.abstain}</Badge>
+                <Badge variant="outline">Eligible voters {it.voters}</Badge>
+                {it.cappedOwners.length > 0 && weighted && (
+                  <Badge variant="outline" className="border-amber-500 text-amber-700 dark:text-amber-300">
+                    {it.cappedOwners.length} owner(s) capped at 50% (Decision 1/2026)
+                  </Badge>
+                )}
+                {it.item.resolution_type === "ordinary" && (
+                  <Badge variant="outline">arrears excluded (Art 59)</Badge>
+                )}
+              </div>
+              {it.cappedOwners.length > 0 && weighted && (
+                <p className="mt-1 text-muted-foreground">
+                  Capped: {it.cappedOwners.map((id) => ownerNames.get(id) ?? id.slice(0, 6)).join(", ")}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-2 text-xs text-muted-foreground">No agenda items.</p>
+      )}
     </div>
   );
 }
