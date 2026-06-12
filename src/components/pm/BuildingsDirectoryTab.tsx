@@ -148,7 +148,7 @@ export function BuildingsDirectoryTab() {
     if (ids.length) {
       const { data: ps } = await supabase
         .from("properties")
-        .select("id,unit_number,building_id,status,landlord_id")
+        .select("id,unit_number,building_id,status,landlord_id,landlord_claimed_at")
         .in("building_id", ids)
         .order("unit_number");
       const map = new Map((bs ?? []).map((b) => [b.id, b.name]));
@@ -160,6 +160,7 @@ export function BuildingsDirectoryTab() {
           building_name: map.get(p.building_id) ?? "—",
           status: p.status,
           landlord_id: p.landlord_id,
+          landlord_claimed_at: p.landlord_claimed_at,
         })),
       );
     } else {
