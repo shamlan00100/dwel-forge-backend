@@ -847,6 +847,7 @@ export type Database = {
           monthly_rent: number
           property_id: string
           start_date: string
+          tenant_claimed_at: string | null
           tenant_id: string
           updated_at: string
         }
@@ -859,6 +860,7 @@ export type Database = {
           monthly_rent: number
           property_id: string
           start_date: string
+          tenant_claimed_at?: string | null
           tenant_id: string
           updated_at?: string
         }
@@ -871,6 +873,7 @@ export type Database = {
           monthly_rent?: number
           property_id?: string
           start_date?: string
+          tenant_claimed_at?: string | null
           tenant_id?: string
           updated_at?: string
         }
@@ -1479,6 +1482,7 @@ export type Database = {
           is_leased: boolean
           is_owner_occupied: boolean
           is_vacant_and_seeking: boolean
+          landlord_claimed_at: string | null
           landlord_id: string | null
           rera_ad_qr_url: string | null
           status: Database["public"]["Enums"]["property_status"]
@@ -1495,6 +1499,7 @@ export type Database = {
           is_leased?: boolean
           is_owner_occupied?: boolean
           is_vacant_and_seeking?: boolean
+          landlord_claimed_at?: string | null
           landlord_id?: string | null
           rera_ad_qr_url?: string | null
           status?: Database["public"]["Enums"]["property_status"]
@@ -1511,6 +1516,7 @@ export type Database = {
           is_leased?: boolean
           is_owner_occupied?: boolean
           is_vacant_and_seeking?: boolean
+          landlord_claimed_at?: string | null
           landlord_id?: string | null
           rera_ad_qr_url?: string | null
           status?: Database["public"]["Enums"]["property_status"]
