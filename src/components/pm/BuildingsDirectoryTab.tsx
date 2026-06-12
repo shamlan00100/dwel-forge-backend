@@ -16,10 +16,12 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BAHRAIN_AREAS } from "@/lib/bahrain-areas";
 import { Textarea } from "@/components/ui/textarea";
-import { Building2, Copy, Crown, FileUp, Layers, Mail, Pencil, Plus, Trash2 } from "lucide-react";
+import { Building2, Copy, Crown, FileUp, Layers, Loader2, Mail, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { InviteOwnerDialog } from "./InviteOwnerDialog";
 import { ImportBuildingDataDialog } from "./ImportBuildingDataDialog";
+import { useServerFn } from "@tanstack/react-start";
+import { pmResendUnitInvite } from "@/lib/pm-import.functions";
 
 const UNIT_QUOTA = 30;
 
@@ -41,6 +43,7 @@ type UnitRow = {
   building_name: string;
   status: string;
   landlord_id: string | null;
+  landlord_claimed_at: string | null;
 };
 
 async function getCurrentPmId(userId: string): Promise<string | null> {
@@ -74,6 +77,28 @@ export function BuildingsDirectoryTab() {
   const [bulkPaste, setBulkPaste] = useState("");
   const [bulkBusy, setBulkBusy] = useState(false);
   const [importFor, setImportFor] = useState<Building | null>(null);
+  const [resendingUnitId, setResendingUnitId] = useState<string | null>(null);
+  const resendInvite = useServerFn(pmResendUnitInvite);
+
+  async function handleResend(u: UnitRow) {
+    setResendingUnitId(u.id);
+    try {
+      const res = await resendInvite({ data: { property_id: u.id, role: "landlord" } });
+      const url = `${window.location.origin}/accept-invite?token=${res.token}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        toast.success(`Invite link for ${res.email} copied to clipboard`, {
+          description: res.reused ? "Reusing existing pending invite." : "Fresh invite minted.",
+        });
+      } catch {
+        toast.success("Invite ready", { description: url });
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to resend invite");
+    } finally {
+      setResendingUnitId(null);
+    }
+  }
 
   function rangePreview(): string[] {
     const s = parseInt(bulkStart, 10);
@@ -147,7 +172,7 @@ export function BuildingsDirectoryTab() {
     if (ids.length) {
       const { data: ps } = await supabase
         .from("properties")
-        .select("id,unit_number,building_id,status,landlord_id")
+        .select("id,unit_number,building_id,status,landlord_id,landlord_claimed_at")
         .in("building_id", ids)
         .order("unit_number");
       const map = new Map((bs ?? []).map((b) => [b.id, b.name]));
@@ -159,6 +184,7 @@ export function BuildingsDirectoryTab() {
           building_name: map.get(p.building_id) ?? "—",
           status: p.status,
           landlord_id: p.landlord_id,
+          landlord_claimed_at: p.landlord_claimed_at,
         })),
       );
     } else {
@@ -462,16 +488,35 @@ export function BuildingsDirectoryTab() {
                         <Badge variant={u.status === "vacant" ? "outline" : "secondary"}>{u.status}</Badge>
                       </TableCell>
                       <TableCell>
-                        {u.landlord_id ? (
+                        {!u.landlord_id ? (
+                          <Badge variant="outline">Unassigned</Badge>
+                        ) : u.landlord_claimed_at ? (
                           <Badge variant="secondary">Claimed</Badge>
                         ) : (
-                          <Badge variant="outline">Unassigned</Badge>
+                          <Badge variant="outline" className="border-amber-500 text-amber-700 dark:text-amber-400">
+                            Pending claim
+                          </Badge>
                         )}
                       </TableCell>
                       <TableCell className="text-right">
                         {!u.landlord_id && (
                           <Button size="sm" variant="outline" onClick={() => setInviteUnit(u)}>
                             <Mail className="mr-1.5 h-3.5 w-3.5" /> Invite owner
+                          </Button>
+                        )}
+                        {u.landlord_id && !u.landlord_claimed_at && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={resendingUnitId === u.id}
+                            onClick={() => void handleResend(u)}
+                          >
+                            {resendingUnitId === u.id ? (
+                              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Mail className="mr-1.5 h-3.5 w-3.5" />
+                            )}
+                            Resend invite
                           </Button>
                         )}
                       </TableCell>

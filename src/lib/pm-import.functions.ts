@@ -170,21 +170,12 @@ export const pmImportBuilding = createServerFn({ method: "POST" })
         const propertyId = payload.property_id!;
         const leaseId = payload.lease_id ?? null;
 
-        // Create / refresh invites for owner & tenant (idempotent: replace unused)
+        // Create / refresh invites (idempotent: replace unused).
+        // Pre-provisioning the auth.users row does NOT count as claimed —
+        // the user is "Pending claim" until they actually accept the invite.
         let ownerToken: string | null = null;
         let tenantToken: string | null = null;
         if (row.owner_email && ownerId) {
-          // Check if owner already linked + active (used invite). If profile has been claimed, skip.
-          const { data: prop } = await supabase
-            .from("properties")
-            .select("landlord_id")
-            .eq("id", propertyId)
-            .maybeSingle();
-          const claimed = !!prop?.landlord_id && prop.landlord_id === ownerId;
-          // The pre-provisioned auth.users already has the same id as landlord — still pending
-          // until they set a password and sign in. We treat them as pending in either case
-          // (the row above sets landlord_id during import).
-          // Generate a fresh invite token.
           await supabaseAdmin
             .from("unit_invites")
             .delete()
@@ -204,7 +195,7 @@ export const pmImportBuilding = createServerFn({ method: "POST" })
             expires_at: new Date(Date.now() + 30 * 86400_000).toISOString(),
           });
           if (invErr) throw new Error(invErr.message);
-          if (!claimed) owners += 1;
+          owners += 1;
         }
 
         if (row.tenant_email && tenantId) {
@@ -259,5 +250,105 @@ export const pmImportBuilding = createServerFn({ method: "POST" })
       tenants_pending: tenants,
       leases_imported: leases,
       results,
+    };
+  });
+
+// ---------- Resend invite for an existing unit (reuses unused token if present) ----------
+
+const ResendInputSchema = z.object({
+  property_id: z.string().uuid(),
+  role: z.enum(["landlord", "tenant"]),
+});
+
+export type ResendInviteResult = {
+  token: string;
+  email: string;
+  full_name: string | null;
+  invited_phone: string | null;
+  reused: boolean;
+};
+
+export const pmResendUnitInvite = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => ResendInputSchema.parse(data))
+  .handler(async ({ data, context }): Promise<ResendInviteResult> => {
+    const { supabase, userId } = context;
+    // Authorize: caller must be PM of the building this property belongs to.
+    const { data: prop, error: propErr } = await supabase
+      .from("properties")
+      .select("id, building_id")
+      .eq("id", data.property_id)
+      .maybeSingle();
+    if (propErr) throw new Error(propErr.message);
+    if (!prop) throw new Error("Property not found");
+
+    const { data: bm } = await supabase
+      .from("building_manager_pm")
+      .select("pm_id")
+      .eq("profile_id", userId)
+      .maybeSingle();
+    if (!bm?.pm_id) throw new Error("Not a building manager");
+
+    const { data: bld } = await supabase
+      .from("buildings")
+      .select("id")
+      .eq("id", prop.building_id)
+      .eq("pm_id", bm.pm_id)
+      .maybeSingle();
+    if (!bld) throw new Error("Not your building");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Reuse the most recent unused invite for this property+role if it exists and
+    // hasn't expired; otherwise mint a fresh one carrying the existing email/name.
+    const { data: existing } = await supabaseAdmin
+      .from("unit_invites")
+      .select("id, token, email, full_name, invited_phone, expires_at, used_at")
+      .eq("property_id", data.property_id)
+      .eq("invited_role", data.role)
+      .is("used_at", null)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (existing && new Date(existing.expires_at).getTime() > Date.now()) {
+      return {
+        token: existing.token,
+        email: existing.email,
+        full_name: existing.full_name,
+        invited_phone: existing.invited_phone,
+        reused: true,
+      };
+    }
+
+    if (!existing) throw new Error("No prior invite found for this unit — use Invite owner instead");
+
+    // Expired: delete and replace, keeping the original contact info.
+    await supabaseAdmin.from("unit_invites").delete().eq("id", existing.id);
+
+    const fresh = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24))))
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/g, "");
+
+    const { error: insErr } = await supabaseAdmin.from("unit_invites").insert({
+      property_id: data.property_id,
+      building_id: prop.building_id,
+      email: existing.email,
+      full_name: existing.full_name,
+      invited_phone: existing.invited_phone,
+      invited_role: data.role,
+      token: fresh,
+      created_by: userId,
+      expires_at: new Date(Date.now() + 30 * 86400_000).toISOString(),
+    });
+    if (insErr) throw new Error(insErr.message);
+
+    return {
+      token: fresh,
+      email: existing.email,
+      full_name: existing.full_name,
+      invited_phone: existing.invited_phone,
+      reused: false,
     };
   });

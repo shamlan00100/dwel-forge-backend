@@ -25,7 +25,14 @@ type Props = {
   onImported?: () => void;
 };
 
-type ParsedRow = { ok: boolean; row?: ImportRowInput; raw: Record<string, string>; errors: string[]; lineNo: number };
+type ParsedRow = {
+  ok: boolean;
+  row?: ImportRowInput;
+  raw: Record<string, string>;
+  errors: string[];
+  warnings: string[];
+  lineNo: number;
+};
 
 const EXPECTED_COLS = [
   "unit_number", "area_sqm", "unit_mode",
@@ -96,20 +103,27 @@ function validateRow(raw: Record<string, string>, lineNo: number, seenUnits: Set
     errors.push("monthly_rent_bhd must be a non-negative number");
   }
 
-  // A tenant-bearing row should have a tenant email OR a lease block; otherwise warn
+  // A tenant-bearing row should have a tenant email AND a complete lease block.
   const hasTenantInfo = !!(tenant_email || lease_start || lease_end || rentStr);
   if (hasTenantInfo) {
     if (!tenant_email) errors.push("tenant_email required when lease fields are provided");
     if (!lease_start || !lease_end || !rentStr) errors.push("lease_start, lease_end, and monthly_rent_bhd must all be set together");
   }
 
-  if (errors.length) return { ok: false, raw, errors, lineNo };
+  // Warnings (do not block import).
+  const warnings: string[] = [];
+  if (hasTenantInfo && !owner_email) {
+    warnings.push("lease has no owner — unit will be imported tenant-only");
+  }
+
+  if (errors.length) return { ok: false, raw, errors, warnings, lineNo };
 
   return {
     ok: true,
     lineNo,
     raw,
     errors: [],
+    warnings,
     row: {
       unit_number,
       area_sqm,
@@ -150,6 +164,7 @@ export function ImportBuildingDataDialog({ open, onOpenChange, buildingId, build
 
   const okRows = useMemo(() => (parsed ?? []).filter((r) => r.ok), [parsed]);
   const badRows = useMemo(() => (parsed ?? []).filter((r) => !r.ok), [parsed]);
+  const warnRows = useMemo(() => (parsed ?? []).filter((r) => r.ok && r.warnings.length > 0), [parsed]);
 
   function reset() {
     setFile(null);
@@ -289,6 +304,11 @@ export function ImportBuildingDataDialog({ open, onOpenChange, buildingId, build
                   <Badge variant={badRows.length ? "destructive" : "outline"} className="gap-1">
                     <AlertTriangle className="h-3 w-3" /> {badRows.length} with errors
                   </Badge>
+                  {warnRows.length > 0 && (
+                    <Badge variant="outline" className="gap-1 border-amber-500 text-amber-700 dark:text-amber-400">
+                      <AlertTriangle className="h-3 w-3" /> {warnRows.length} with warnings
+                    </Badge>
+                  )}
                   {badRows.length > 0 && (
                     <Button size="sm" variant="ghost" onClick={downloadErrors}>
                       <Download className="mr-1.5 h-3.5 w-3.5" /> Download error list
@@ -323,7 +343,13 @@ export function ImportBuildingDataDialog({ open, onOpenChange, buildingId, build
                           <TableCell className="font-mono text-xs">{r.raw.unit_number || "—"}</TableCell>
                           <TableCell>
                             {r.ok ? (
-                              <Badge variant="secondary">OK</Badge>
+                              r.warnings.length > 0 ? (
+                                <Badge variant="outline" className="border-amber-500 text-amber-700 dark:text-amber-400">
+                                  Warning
+                                </Badge>
+                              ) : (
+                                <Badge variant="secondary">OK</Badge>
+                              )
                             ) : (
                               <Badge variant="destructive">Error</Badge>
                             )}
@@ -334,6 +360,11 @@ export function ImportBuildingDataDialog({ open, onOpenChange, buildingId, build
                                 {r.row?.owner_email ? "owner " : ""}
                                 {r.row?.tenant_email ? "+ tenant " : ""}
                                 {r.row?.lease_start ? `lease ${r.row.lease_start} → ${r.row.lease_end}` : ""}
+                                {r.warnings.length > 0 && (
+                                  <span className="ml-1 text-amber-700 dark:text-amber-400">
+                                    · {r.warnings.join("; ")}
+                                  </span>
+                                )}
                               </span>
                             ) : (
                               <span className="text-destructive">{r.errors.join("; ")}</span>
