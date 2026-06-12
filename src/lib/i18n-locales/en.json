@@ -32,7 +32,7 @@
     "pillar2Title": "RERA compliant",
     "pillar2Body": "Periodic transaction reports, Strata license fields, and advertising QR codes built-in.",
     "pillar3Title": "Owners Association",
-    "pillar3Body": "AGM proxies, board governance with 50% voting cap, and capital project tracking."
+    "pillar3Body": "AGM proxies, board governance under Resolution 1/2020 (as amended by 2/2022 and 1/2026), and capital project tracking."
   },
   "roles": {
     "tenant": "Tenant",
@@ -272,7 +272,7 @@
   "pm": {
     "directoryTitle": "Multi-Property Unit Directory",
     "amenityToggleWarn": "Toggling an amenity offline requires a comment that residents will see immediately.",
-    "votingCap": "Per RERA Decision 1/2026, no single owner can exceed 50% voting weight.",
+    "votingCap": "Bahrain Resolution 1/2020 (as amended by 2/2022 and 1/2026) governance enforced.",
     "workspaceTitle": "Property Manager Workspace",
     "workspaceSubtitle": "Buildings, amenities, maintenance, HOA, security & RERA reports.",
     "tabDirectory": "Directory",
@@ -281,7 +281,7 @@
     "tabHoa": "HOA",
     "tabSecurity": "Security",
     "tabRera": "RERA",
-    "votingCapDesc": "Effective voting weight is automatically capped at 50% per landlord regardless of unit count.",
+    "votingCapDesc": "Two distinct caps apply: (a) per Decision 1/2026 (Art 59 bis), any single owner or developer whose ownership or voting weight exceeds 50% has their effective vote counted as exactly 50%; (b) per Art 59, a proxy holder's combined entitlement is capped at 10% of the building unless granted by a single owner who alone holds more than 10%. AGMs require 50% quorum (Art 61) with a 7-day postponed session valid at any attendance; owners with unpaid service charges past due cannot vote on ordinary items (Art 59); special resolutions require 60% of area entitlement and 60% of voting owners in favour (Art 64).",
     "addBuilding": "Add building",
     "editBuilding": "Edit building",
     "buildingDesc": "Onboard a building with its RERA Owners Association code.",
