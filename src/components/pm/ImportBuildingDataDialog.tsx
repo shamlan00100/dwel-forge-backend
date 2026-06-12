@@ -25,7 +25,14 @@ type Props = {
   onImported?: () => void;
 };
 
-type ParsedRow = { ok: boolean; row?: ImportRowInput; raw: Record<string, string>; errors: string[]; lineNo: number };
+type ParsedRow = {
+  ok: boolean;
+  row?: ImportRowInput;
+  raw: Record<string, string>;
+  errors: string[];
+  warnings: string[];
+  lineNo: number;
+};
 
 const EXPECTED_COLS = [
   "unit_number", "area_sqm", "unit_mode",
