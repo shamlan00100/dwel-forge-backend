@@ -25,10 +25,14 @@ type BoardMember = {
   good_conduct_status: boolean; is_resident: boolean; profile_id: string;
   profiles: { full_name: string | null } | null;
 };
+type ResolutionType = "ordinary" | "special" | "termination";
+type AgendaItem = { id: string; title: string; resolution_type: ResolutionType };
 type Meeting = {
   id: string; building_id: string; title: string; scheduled_at: string;
-  location: string | null; status: string; agenda: unknown;
+  location: string | null; status: string; agenda: AgendaItem[];
+  is_postponed_session?: boolean;
 };
+
 type Rsvp = { id: string; meeting_id: string; response: string; notes: string | null };
 type Capex = {
   id: string; building_id: string; title: string; description: string | null;
