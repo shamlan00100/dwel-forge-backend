@@ -245,7 +245,7 @@ export function HoaGovernanceTab() {
     const dt = new Date(input);
     if (isNaN(dt.getTime())) return toast.error("Invalid date");
     const { error } = await supabase.rpc("create_postponed_session", {
-      p_meeting_id: m.id, p_scheduled_at: dt.toISOString(), p_location: null,
+      p_meeting_id: m.id, p_scheduled_at: dt.toISOString(), p_location: "",
     });
     if (error) toast.error(error.message); else { toast.success("Postponed session created"); void load(); }
   }
