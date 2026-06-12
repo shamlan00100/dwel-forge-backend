@@ -103,20 +103,27 @@ function validateRow(raw: Record<string, string>, lineNo: number, seenUnits: Set
     errors.push("monthly_rent_bhd must be a non-negative number");
   }
 
-  // A tenant-bearing row should have a tenant email OR a lease block; otherwise warn
+  // A tenant-bearing row should have a tenant email AND a complete lease block.
   const hasTenantInfo = !!(tenant_email || lease_start || lease_end || rentStr);
   if (hasTenantInfo) {
     if (!tenant_email) errors.push("tenant_email required when lease fields are provided");
     if (!lease_start || !lease_end || !rentStr) errors.push("lease_start, lease_end, and monthly_rent_bhd must all be set together");
   }
 
-  if (errors.length) return { ok: false, raw, errors, lineNo };
+  // Warnings (do not block import).
+  const warnings: string[] = [];
+  if (hasTenantInfo && !owner_email) {
+    warnings.push("lease has no owner — unit will be imported tenant-only");
+  }
+
+  if (errors.length) return { ok: false, raw, errors, warnings, lineNo };
 
   return {
     ok: true,
     lineNo,
     raw,
     errors: [],
+    warnings,
     row: {
       unit_number,
       area_sqm,
