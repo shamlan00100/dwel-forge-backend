@@ -303,6 +303,11 @@ export function ImportBuildingDataDialog({ open, onOpenChange, buildingId, build
                   <Badge variant={badRows.length ? "destructive" : "outline"} className="gap-1">
                     <AlertTriangle className="h-3 w-3" /> {badRows.length} with errors
                   </Badge>
+                  {warnRows.length > 0 && (
+                    <Badge variant="outline" className="gap-1 border-amber-500 text-amber-700 dark:text-amber-400">
+                      <AlertTriangle className="h-3 w-3" /> {warnRows.length} with warnings
+                    </Badge>
+                  )}
                   {badRows.length > 0 && (
                     <Button size="sm" variant="ghost" onClick={downloadErrors}>
                       <Download className="mr-1.5 h-3.5 w-3.5" /> Download error list
@@ -337,7 +342,13 @@ export function ImportBuildingDataDialog({ open, onOpenChange, buildingId, build
                           <TableCell className="font-mono text-xs">{r.raw.unit_number || "—"}</TableCell>
                           <TableCell>
                             {r.ok ? (
-                              <Badge variant="secondary">OK</Badge>
+                              r.warnings.length > 0 ? (
+                                <Badge variant="outline" className="border-amber-500 text-amber-700 dark:text-amber-400">
+                                  Warning
+                                </Badge>
+                              ) : (
+                                <Badge variant="secondary">OK</Badge>
+                              )
                             ) : (
                               <Badge variant="destructive">Error</Badge>
                             )}
@@ -348,6 +359,11 @@ export function ImportBuildingDataDialog({ open, onOpenChange, buildingId, build
                                 {r.row?.owner_email ? "owner " : ""}
                                 {r.row?.tenant_email ? "+ tenant " : ""}
                                 {r.row?.lease_start ? `lease ${r.row.lease_start} → ${r.row.lease_end}` : ""}
+                                {r.warnings.length > 0 && (
+                                  <span className="ml-1 text-amber-700 dark:text-amber-400">
+                                    · {r.warnings.join("; ")}
+                                  </span>
+                                )}
                               </span>
                             ) : (
                               <span className="text-destructive">{r.errors.join("; ")}</span>
