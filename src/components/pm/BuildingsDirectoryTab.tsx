@@ -488,16 +488,35 @@ export function BuildingsDirectoryTab() {
                         <Badge variant={u.status === "vacant" ? "outline" : "secondary"}>{u.status}</Badge>
                       </TableCell>
                       <TableCell>
-                        {u.landlord_id ? (
+                        {!u.landlord_id ? (
+                          <Badge variant="outline">Unassigned</Badge>
+                        ) : u.landlord_claimed_at ? (
                           <Badge variant="secondary">Claimed</Badge>
                         ) : (
-                          <Badge variant="outline">Unassigned</Badge>
+                          <Badge variant="outline" className="border-amber-500 text-amber-700 dark:text-amber-400">
+                            Pending claim
+                          </Badge>
                         )}
                       </TableCell>
                       <TableCell className="text-right">
                         {!u.landlord_id && (
                           <Button size="sm" variant="outline" onClick={() => setInviteUnit(u)}>
                             <Mail className="mr-1.5 h-3.5 w-3.5" /> Invite owner
+                          </Button>
+                        )}
+                        {u.landlord_id && !u.landlord_claimed_at && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={resendingUnitId === u.id}
+                            onClick={() => void handleResend(u)}
+                          >
+                            {resendingUnitId === u.id ? (
+                              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Mail className="mr-1.5 h-3.5 w-3.5" />
+                            )}
+                            Resend invite
                           </Button>
                         )}
                       </TableCell>
