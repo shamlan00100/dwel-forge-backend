@@ -1982,6 +1982,16 @@ export type Database = {
           units: string
         }[]
       }
+      peek_unit_invite: {
+        Args: { p_token: string }
+        Returns: {
+          email: string
+          expired: boolean
+          expires_at: string
+          invited_role: string
+          used: boolean
+        }[]
+      }
       pm_add_empty_unit: {
         Args: { p_building_id: string; p_unit_number: string }
         Returns: string
