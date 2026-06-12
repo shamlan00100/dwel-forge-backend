@@ -145,7 +145,7 @@ export const pmImportBuilding = createServerFn({ method: "POST" })
           tenantId = await ensureUser(row.tenant_email, row.tenant_full_name ?? null, "tenant");
         }
 
-        const { data: rpcData, error: rpcErr } = await supabase.rpc("pm_import_unit_row", {
+        const rpcArgs = {
           p_building_id: data.building_id,
           p_unit_number: unitNumber,
           p_area_sqm: row.area_sqm,
@@ -163,7 +163,8 @@ export const pmImportBuilding = createServerFn({ method: "POST" })
           p_lease_end: row.lease_end ?? null,
           p_monthly_rent: row.monthly_rent_bhd ?? null,
           p_moj_ref: row.moj_registration_ref ?? null,
-        });
+        } as never;
+        const { data: rpcData, error: rpcErr } = await supabase.rpc("pm_import_unit_row", rpcArgs);
         if (rpcErr) throw new Error(rpcErr.message);
         const payload = (rpcData ?? {}) as { property_id?: string; lease_id?: string | null };
         const propertyId = payload.property_id!;
