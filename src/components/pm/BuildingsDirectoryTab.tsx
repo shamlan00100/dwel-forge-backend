@@ -77,6 +77,28 @@ export function BuildingsDirectoryTab() {
   const [bulkPaste, setBulkPaste] = useState("");
   const [bulkBusy, setBulkBusy] = useState(false);
   const [importFor, setImportFor] = useState<Building | null>(null);
+  const [resendingUnitId, setResendingUnitId] = useState<string | null>(null);
+  const resendInvite = useServerFn(pmResendUnitInvite);
+
+  async function handleResend(u: UnitRow) {
+    setResendingUnitId(u.id);
+    try {
+      const res = await resendInvite({ data: { property_id: u.id, role: "landlord" } });
+      const url = `${window.location.origin}/accept-invite?token=${res.token}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        toast.success(`Invite link for ${res.email} copied to clipboard`, {
+          description: res.reused ? "Reusing existing pending invite." : "Fresh invite minted.",
+        });
+      } catch {
+        toast.success("Invite ready", { description: url });
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to resend invite");
+    } finally {
+      setResendingUnitId(null);
+    }
+  }
 
   function rangePreview(): string[] {
     const s = parseInt(bulkStart, 10);
