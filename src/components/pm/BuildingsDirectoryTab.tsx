@@ -416,12 +416,15 @@ export function BuildingsDirectoryTab() {
                     <p className="text-muted-foreground">
                       {units.filter((u) => u.building_id === b.id).length} {t("nav.units")}
                     </p>
-                    <div className="flex gap-1.5">
+                    <div className="flex flex-wrap gap-1.5">
                       <Button size="sm" variant="outline" onClick={() => { setAddUnitFor(b); setNewUnitNumber(""); }}>
                         <Plus className="mr-1.5 h-3.5 w-3.5" /> Add unit
                       </Button>
                       <Button size="sm" variant="secondary" onClick={() => { setBulkFor(b); setBulkPaste(""); }}>
                         <Layers className="mr-1.5 h-3.5 w-3.5" /> Bulk add
+                      </Button>
+                      <Button size="sm" variant="default" onClick={() => setImportFor(b)}>
+                        <FileUp className="mr-1.5 h-3.5 w-3.5" /> Import CSV
                       </Button>
                     </div>
                   </div>
