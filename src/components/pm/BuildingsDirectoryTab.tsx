@@ -16,9 +16,10 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BAHRAIN_AREAS } from "@/lib/bahrain-areas";
 import { Textarea } from "@/components/ui/textarea";
-import { Building2, Copy, Crown, Layers, Mail, Pencil, Plus, Trash2 } from "lucide-react";
+import { Building2, Copy, Crown, FileUp, Layers, Mail, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { InviteOwnerDialog } from "./InviteOwnerDialog";
+import { ImportBuildingDataDialog } from "./ImportBuildingDataDialog";
 
 const UNIT_QUOTA = 30;
 
@@ -72,6 +73,7 @@ export function BuildingsDirectoryTab() {
   const [bulkPad, setBulkPad] = useState("0");
   const [bulkPaste, setBulkPaste] = useState("");
   const [bulkBusy, setBulkBusy] = useState(false);
+  const [importFor, setImportFor] = useState<Building | null>(null);
 
   function rangePreview(): string[] {
     const s = parseInt(bulkStart, 10);
@@ -414,12 +416,15 @@ export function BuildingsDirectoryTab() {
                     <p className="text-muted-foreground">
                       {units.filter((u) => u.building_id === b.id).length} {t("nav.units")}
                     </p>
-                    <div className="flex gap-1.5">
+                    <div className="flex flex-wrap gap-1.5">
                       <Button size="sm" variant="outline" onClick={() => { setAddUnitFor(b); setNewUnitNumber(""); }}>
                         <Plus className="mr-1.5 h-3.5 w-3.5" /> Add unit
                       </Button>
                       <Button size="sm" variant="secondary" onClick={() => { setBulkFor(b); setBulkPaste(""); }}>
                         <Layers className="mr-1.5 h-3.5 w-3.5" /> Bulk add
+                      </Button>
+                      <Button size="sm" variant="default" onClick={() => setImportFor(b)}>
+                        <FileUp className="mr-1.5 h-3.5 w-3.5" /> Import CSV
                       </Button>
                     </div>
                   </div>
@@ -595,6 +600,16 @@ export function BuildingsDirectoryTab() {
           </Tabs>
         </DialogContent>
       </Dialog>
+
+      {importFor && (
+        <ImportBuildingDataDialog
+          open={!!importFor}
+          onOpenChange={(o) => { if (!o) setImportFor(null); }}
+          buildingId={importFor.id}
+          buildingName={importFor.name}
+          onImported={() => void load()}
+        />
+      )}
     </div>
   );
 }
