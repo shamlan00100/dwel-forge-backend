@@ -1995,6 +1995,28 @@ export type Database = {
         Args: { p_building_id: string; p_period_start: string }
         Returns: number
       }
+      pm_import_unit_row: {
+        Args: {
+          p_area_sqm: number
+          p_building_id: string
+          p_lease_end: string
+          p_lease_start: string
+          p_moj_ref: string
+          p_monthly_rent: number
+          p_owner_cpr: string
+          p_owner_full_name: string
+          p_owner_iban: string
+          p_owner_id: string
+          p_owner_phone: string
+          p_tenant_cpr: string
+          p_tenant_full_name: string
+          p_tenant_id: string
+          p_tenant_phone: string
+          p_unit_mode: string
+          p_unit_number: string
+        }
+        Returns: Json
+      }
       pm_invite_unit_owner: {
         Args: {
           p_email: string
