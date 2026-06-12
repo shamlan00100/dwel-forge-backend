@@ -164,6 +164,7 @@ export function ImportBuildingDataDialog({ open, onOpenChange, buildingId, build
 
   const okRows = useMemo(() => (parsed ?? []).filter((r) => r.ok), [parsed]);
   const badRows = useMemo(() => (parsed ?? []).filter((r) => !r.ok), [parsed]);
+  const warnRows = useMemo(() => (parsed ?? []).filter((r) => r.ok && r.warnings.length > 0), [parsed]);
 
   function reset() {
     setFile(null);
