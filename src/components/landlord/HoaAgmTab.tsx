@@ -25,10 +25,14 @@ type BoardMember = {
   good_conduct_status: boolean; is_resident: boolean; profile_id: string;
   profiles: { full_name: string | null } | null;
 };
+type ResolutionType = "ordinary" | "special" | "termination";
+type AgendaItem = { id: string; title: string; resolution_type: ResolutionType };
 type Meeting = {
   id: string; building_id: string; title: string; scheduled_at: string;
-  location: string | null; status: string; agenda: unknown;
+  location: string | null; status: string; agenda: AgendaItem[];
+  is_postponed_session?: boolean;
 };
+
 type Rsvp = { id: string; meeting_id: string; response: string; notes: string | null };
 type Capex = {
   id: string; building_id: string; title: string; description: string | null;
@@ -78,10 +82,19 @@ export function HoaAgmTab() {
     queryKey: ["agm-meetings", buildingIds.join(",")],
     queryFn: async () => {
       const { data, error } = await supabase.from("agm_meetings")
-        .select("id,building_id,title,scheduled_at,location,status,agenda")
+        .select("id,building_id,title,scheduled_at,location,status,agenda,is_postponed_session")
         .in("building_id", buildingIds).order("scheduled_at", { ascending: false });
       if (error) throw error;
-      return (data ?? []) as Meeting[];
+      return ((data ?? []) as unknown as Meeting[]).map((m) => ({
+        ...m,
+        agenda: Array.isArray(m.agenda)
+          ? (m.agenda as unknown[]).map((r) => {
+              if (typeof r === "string") return { id: crypto.randomUUID(), title: r, resolution_type: "ordinary" as ResolutionType };
+              const o = r as Partial<AgendaItem>;
+              return { id: o.id ?? crypto.randomUUID(), title: String(o.title ?? ""), resolution_type: (o.resolution_type ?? "ordinary") as ResolutionType };
+            })
+          : [],
+      }));
     },
   });
 
@@ -166,12 +179,15 @@ export function HoaAgmTab() {
   function renderMeetingItem(m: Meeting) {
     const mine = rsvpFor(m.id);
     const status = mine?.response;
-    const agenda = Array.isArray(m.agenda) ? (m.agenda as string[]) : [];
+    const agenda = m.agenda;
     return (
       <li key={m.id} className="rounded-md border p-3 text-sm">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <p className="font-medium">{m.title}</p>
+            <p className="font-medium flex items-center gap-2">
+              {m.title}
+              {m.is_postponed_session && <Badge variant="secondary">postponed</Badge>}
+            </p>
             <p className="text-xs text-muted-foreground">
               {new Date(m.scheduled_at).toLocaleString()}{m.location ? ` · ${m.location}` : ""}
             </p>
@@ -180,7 +196,12 @@ export function HoaAgmTab() {
         </div>
         {agenda.length > 0 && (
           <ul className="mt-2 list-disc pl-5 text-xs text-muted-foreground">
-            {agenda.map((a, i) => <li key={i}>{a}</li>)}
+            {agenda.map((a) => (
+              <li key={a.id}>
+                {a.title}
+                {a.resolution_type !== "ordinary" && <Badge variant="outline" className="ml-2 text-[10px]">{a.resolution_type}</Badge>}
+              </li>
+            ))}
           </ul>
         )}
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -364,13 +385,15 @@ export function HoaAgmTab() {
 }
 
 function ProxyDialog({
-  meeting, ownerId, ownerName, onClose, onDone,
+  meeting, ownerName, onClose, onDone,
 }: {
   meeting: Meeting; ownerId: string; ownerName: string;
   onClose: () => void; onDone: () => void;
 }) {
   const [holder, setHolder] = useState<string>("");
-  const [vote, setVote] = useState<"yes" | "no" | "abstain">("yes");
+  const [votes, setVotes] = useState<Record<string, "yes" | "no" | "abstain">>(() =>
+    Object.fromEntries(meeting.agenda.map((a) => [a.id, "abstain" as const])),
+  );
   const [signature, setSignature] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -394,14 +417,12 @@ function ProxyDialog({
     }
     setBusy(true);
     try {
-      const { error } = await supabase.from("agm_proxies").insert({
-        building_id: meeting.building_id,
-        owner_id: ownerId,
-        proxy_holder_id: holder,
-        meeting_date: meeting.scheduled_at.slice(0, 10),
-        agm_meeting_id: meeting.id,
-        agenda_votes: { vote, signed_name: signature.trim(), signed_at: new Date().toISOString() },
-        document_url: null,
+      const votePayload = meeting.agenda.map((a) => ({ agenda_item_id: a.id, vote: votes[a.id] ?? "abstain" }));
+      const { error } = await supabase.rpc("assign_agm_proxy", {
+        p_meeting_id: meeting.id,
+        p_holder_id: holder,
+        p_votes: votePayload,
+        p_signed_name: signature.trim(),
       });
       if (error) throw error;
       toast.success("Proxy authorization signed");
@@ -413,7 +434,7 @@ function ProxyDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
         <DialogHeader><DialogTitle>Assign a proxy</DialogTitle></DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1.5">
@@ -431,16 +452,30 @@ function ProxyDialog({
               </SelectContent>
             </Select>
           </div>
-          <div className="space-y-1.5">
-            <Label>Vote instruction</Label>
-            <Select value={vote} onValueChange={(v) => setVote(v as "yes" | "no" | "abstain")}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="yes">Vote Yes</SelectItem>
-                <SelectItem value="no">Vote No</SelectItem>
-                <SelectItem value="abstain">Abstain</SelectItem>
-              </SelectContent>
-            </Select>
+
+          <div className="space-y-2">
+            <Label>Vote instruction per agenda item</Label>
+            {meeting.agenda.length === 0 ? (
+              <p className="text-xs text-muted-foreground">No agenda items.</p>
+            ) : meeting.agenda.map((item) => (
+              <div key={item.id} className="rounded-md border p-2 space-y-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-medium">{item.title}</p>
+                  <Badge variant="outline" className="text-[10px]">{item.resolution_type}</Badge>
+                </div>
+                <Select
+                  value={votes[item.id] ?? "abstain"}
+                  onValueChange={(v) => setVotes((cur) => ({ ...cur, [item.id]: v as "yes" | "no" | "abstain" }))}
+                >
+                  <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="yes">Vote Yes</SelectItem>
+                    <SelectItem value="no">Vote No</SelectItem>
+                    <SelectItem value="abstain">Abstain</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            ))}
           </div>
 
           <div className="rounded-md border bg-muted/30 p-3 text-xs leading-relaxed">
@@ -449,8 +484,9 @@ function ProxyDialog({
               I, <strong>{ownerName}</strong>, as a registered unit owner, hereby appoint{" "}
               <strong>{selected ? `${selected.full_name} (Unit ${selected.units})` : "[select a co-owner]"}</strong>{" "}
               as my proxy to attend and vote on my behalf at the meeting <em>{meeting.title}</em>{" "}
-              scheduled for <strong>{meetingDate}</strong>. My instruction on agenda items is to{" "}
-              <strong>vote {vote}</strong>. This authorization is valid only for this meeting.
+              scheduled for <strong>{meetingDate}</strong>, in accordance with my instructions above for each agenda item.
+              This authorization is valid only for this meeting and is subject to Bahrain Resolution 1/2020 (as amended)
+              including the Art 59 one-proxy and 10% caps, and the Art 59 bis / Decision 1/2026 50% cap.
             </p>
           </div>
 
@@ -467,6 +503,7 @@ function ProxyDialog({
             </p>
           </div>
         </div>
+
         <DialogFooter>
           <Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>
           <Button onClick={() => void submit()} disabled={busy || !holder}>{busy ? "Signing…" : "Sign & submit"}</Button>
