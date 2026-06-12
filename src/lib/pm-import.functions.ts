@@ -170,21 +170,12 @@ export const pmImportBuilding = createServerFn({ method: "POST" })
         const propertyId = payload.property_id!;
         const leaseId = payload.lease_id ?? null;
 
-        // Create / refresh invites for owner & tenant (idempotent: replace unused)
+        // Create / refresh invites (idempotent: replace unused).
+        // Pre-provisioning the auth.users row does NOT count as claimed —
+        // the user is "Pending claim" until they actually accept the invite.
         let ownerToken: string | null = null;
         let tenantToken: string | null = null;
         if (row.owner_email && ownerId) {
-          // Check if owner already linked + active (used invite). If profile has been claimed, skip.
-          const { data: prop } = await supabase
-            .from("properties")
-            .select("landlord_id")
-            .eq("id", propertyId)
-            .maybeSingle();
-          const claimed = !!prop?.landlord_id && prop.landlord_id === ownerId;
-          // The pre-provisioned auth.users already has the same id as landlord — still pending
-          // until they set a password and sign in. We treat them as pending in either case
-          // (the row above sets landlord_id during import).
-          // Generate a fresh invite token.
           await supabaseAdmin
             .from("unit_invites")
             .delete()
@@ -204,7 +195,7 @@ export const pmImportBuilding = createServerFn({ method: "POST" })
             expires_at: new Date(Date.now() + 30 * 86400_000).toISOString(),
           });
           if (invErr) throw new Error(invErr.message);
-          if (!claimed) owners += 1;
+          owners += 1;
         }
 
         if (row.tenant_email && tenantId) {
