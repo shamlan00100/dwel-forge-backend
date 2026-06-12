@@ -82,10 +82,19 @@ export function HoaAgmTab() {
     queryKey: ["agm-meetings", buildingIds.join(",")],
     queryFn: async () => {
       const { data, error } = await supabase.from("agm_meetings")
-        .select("id,building_id,title,scheduled_at,location,status,agenda")
+        .select("id,building_id,title,scheduled_at,location,status,agenda,is_postponed_session")
         .in("building_id", buildingIds).order("scheduled_at", { ascending: false });
       if (error) throw error;
-      return (data ?? []) as Meeting[];
+      return ((data ?? []) as unknown as Meeting[]).map((m) => ({
+        ...m,
+        agenda: Array.isArray(m.agenda)
+          ? (m.agenda as unknown[]).map((r) => {
+              if (typeof r === "string") return { id: crypto.randomUUID(), title: r, resolution_type: "ordinary" as ResolutionType };
+              const o = r as Partial<AgendaItem>;
+              return { id: o.id ?? crypto.randomUUID(), title: String(o.title ?? ""), resolution_type: (o.resolution_type ?? "ordinary") as ResolutionType };
+            })
+          : [],
+      }));
     },
   });
 
@@ -170,12 +179,15 @@ export function HoaAgmTab() {
   function renderMeetingItem(m: Meeting) {
     const mine = rsvpFor(m.id);
     const status = mine?.response;
-    const agenda = Array.isArray(m.agenda) ? (m.agenda as string[]) : [];
+    const agenda = m.agenda;
     return (
       <li key={m.id} className="rounded-md border p-3 text-sm">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <p className="font-medium">{m.title}</p>
+            <p className="font-medium flex items-center gap-2">
+              {m.title}
+              {m.is_postponed_session && <Badge variant="secondary">postponed</Badge>}
+            </p>
             <p className="text-xs text-muted-foreground">
               {new Date(m.scheduled_at).toLocaleString()}{m.location ? ` · ${m.location}` : ""}
             </p>
@@ -184,7 +196,12 @@ export function HoaAgmTab() {
         </div>
         {agenda.length > 0 && (
           <ul className="mt-2 list-disc pl-5 text-xs text-muted-foreground">
-            {agenda.map((a, i) => <li key={i}>{a}</li>)}
+            {agenda.map((a) => (
+              <li key={a.id}>
+                {a.title}
+                {a.resolution_type !== "ordinary" && <Badge variant="outline" className="ml-2 text-[10px]">{a.resolution_type}</Badge>}
+              </li>
+            ))}
           </ul>
         )}
         <div className="mt-3 flex flex-wrap items-center gap-2">
