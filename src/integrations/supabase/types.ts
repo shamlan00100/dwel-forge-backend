@@ -21,7 +21,11 @@ export type Database = {
           created_at: string
           created_by: string | null
           id: string
+          is_postponed_session: boolean
           location: string | null
+          minutes_path: string | null
+          parent_meeting_id: string | null
+          quorum_met: boolean | null
           scheduled_at: string
           status: string
           title: string
@@ -33,7 +37,11 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          is_postponed_session?: boolean
           location?: string | null
+          minutes_path?: string | null
+          parent_meeting_id?: string | null
+          quorum_met?: boolean | null
           scheduled_at: string
           status?: string
           title: string
@@ -45,7 +53,11 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          is_postponed_session?: boolean
           location?: string | null
+          minutes_path?: string | null
+          parent_meeting_id?: string | null
+          quorum_met?: boolean | null
           scheduled_at?: string
           status?: string
           title?: string
@@ -66,6 +78,13 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "agm_meetings_parent_meeting_id_fkey"
+            columns: ["parent_meeting_id"]
+            isOneToOne: false
+            referencedRelation: "agm_meetings"
+            referencedColumns: ["id"]
+          },
         ]
       }
       agm_proxies: {
@@ -79,6 +98,7 @@ export type Database = {
           meeting_date: string
           owner_id: string
           proxy_holder_id: string
+          status: string
           updated_at: string
         }
         Insert: {
@@ -91,6 +111,7 @@ export type Database = {
           meeting_date: string
           owner_id: string
           proxy_holder_id: string
+          status?: string
           updated_at?: string
         }
         Update: {
@@ -103,6 +124,7 @@ export type Database = {
           meeting_date?: string
           owner_id?: string
           proxy_holder_id?: string
+          status?: string
           updated_at?: string
         }
         Relationships: [
@@ -1308,6 +1330,8 @@ export type Database = {
           is_resident: boolean
           profile_id: string
           role: string
+          term_end: string | null
+          term_start: string | null
         }
         Insert: {
           building_id: string
@@ -1317,6 +1341,8 @@ export type Database = {
           is_resident?: boolean
           profile_id: string
           role: string
+          term_end?: string | null
+          term_start?: string | null
         }
         Update: {
           building_id?: string
@@ -1326,6 +1352,8 @@ export type Database = {
           is_resident?: boolean
           profile_id?: string
           role?: string
+          term_end?: string | null
+          term_start?: string | null
         }
         Relationships: [
           {
@@ -1903,7 +1931,31 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      owner_voting_status: {
+        Row: {
+          building_id: string | null
+          has_arrears: boolean | null
+          landlord_id: string | null
+          total_area_sqm: number | null
+          units_count: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "properties_building_id_fkey"
+            columns: ["building_id"]
+            isOneToOne: false
+            referencedRelation: "buildings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "properties_landlord_id_fkey"
+            columns: ["landlord_id"]
+            isOneToOne: false
+            referencedRelation: "landlords"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       accept_unit_invite: { Args: { p_token: string }; Returns: Json }
@@ -1911,8 +1963,25 @@ export type Database = {
         Args: { p_token: string; p_user_id: string }
         Returns: Json
       }
+      assign_agm_proxy: {
+        Args: {
+          p_holder_id: string
+          p_meeting_id: string
+          p_signed_name: string
+          p_votes: Json
+        }
+        Returns: string
+      }
       bm_can_see_profile: { Args: { p_profile: string }; Returns: boolean }
       bm_can_see_property: { Args: { p_property: string }; Returns: boolean }
+      create_postponed_session: {
+        Args: {
+          p_location: string
+          p_meeting_id: string
+          p_scheduled_at: string
+        }
+        Returns: string
+      }
       current_pm_id: { Args: never; Returns: string }
       has_role: {
         Args: {
