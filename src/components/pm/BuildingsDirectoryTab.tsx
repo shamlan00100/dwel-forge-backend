@@ -600,6 +600,16 @@ export function BuildingsDirectoryTab() {
           </Tabs>
         </DialogContent>
       </Dialog>
+
+      {importFor && (
+        <ImportBuildingDataDialog
+          open={!!importFor}
+          onOpenChange={(o) => { if (!o) setImportFor(null); }}
+          buildingId={importFor.id}
+          buildingName={importFor.name}
+          onImported={() => void load()}
+        />
+      )}
     </div>
   );
 }
