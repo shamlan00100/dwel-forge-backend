@@ -13,6 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { ShieldCheck, ShieldAlert, Check, X, HelpCircle, FileSignature } from "lucide-react";
 import { formatBHD } from "@/lib/currency";
 import { getSignedUrl } from "@/lib/storage";
@@ -31,9 +32,13 @@ type Meeting = {
   id: string; building_id: string; title: string; scheduled_at: string;
   location: string | null; status: string; agenda: AgendaItem[];
   is_postponed_session?: boolean;
+  voting_status: "not_open" | "open" | "closed";
 };
 
 type Rsvp = { id: string; meeting_id: string; response: string; notes: string | null };
+type MyVote = { meeting_id: string; agenda_item_id: string; vote: "yes" | "no" | "abstain" };
+type MyProxy = { id: string; agm_meeting_id: string | null; status: string };
+type OwnerStatusRow = { building_id: string; has_arrears: boolean };
 type Capex = {
   id: string; building_id: string; title: string; description: string | null;
   estimated_cost: number; status: string; contractor_name: string | null;
@@ -82,7 +87,7 @@ export function HoaAgmTab() {
     queryKey: ["agm-meetings", buildingIds.join(",")],
     queryFn: async () => {
       const { data, error } = await supabase.from("agm_meetings")
-        .select("id,building_id,title,scheduled_at,location,status,agenda,is_postponed_session")
+        .select("id,building_id,title,scheduled_at,location,status,agenda,is_postponed_session,voting_status")
         .in("building_id", buildingIds).order("scheduled_at", { ascending: false });
       if (error) throw error;
       return ((data ?? []) as unknown as Meeting[]).map((m) => ({
@@ -106,6 +111,40 @@ export function HoaAgmTab() {
         .select("id,meeting_id,response,notes").eq("owner_id", user!.id);
       if (error) throw error;
       return (data ?? []) as Rsvp[];
+    },
+  });
+
+  const meetingIds = meetings.map((m) => m.id);
+  const { data: myVotes = [] } = useQuery<MyVote[]>({
+    enabled: !!user && meetingIds.length > 0,
+    queryKey: ["agm-votes-mine", user?.id, meetingIds.join(",")],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("agm_votes")
+        .select("meeting_id,agenda_item_id,vote").eq("owner_id", user!.id).in("meeting_id", meetingIds);
+      if (error) throw error;
+      return (data ?? []) as MyVote[];
+    },
+  });
+
+  const { data: myProxies = [] } = useQuery<MyProxy[]>({
+    enabled: !!user && meetingIds.length > 0,
+    queryKey: ["agm-proxies-mine", user?.id, meetingIds.join(",")],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("agm_proxies")
+        .select("id,agm_meeting_id,status").eq("owner_id", user!.id).in("agm_meeting_id", meetingIds);
+      if (error) throw error;
+      return (data ?? []) as MyProxy[];
+    },
+  });
+
+  const { data: myStatus = [] } = useQuery<OwnerStatusRow[]>({
+    enabled: !!user && buildingIds.length > 0,
+    queryKey: ["owner-status-mine", user?.id, buildingIds.join(",")],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("owner_voting_status")
+        .select("building_id,has_arrears").eq("landlord_id", user!.id).in("building_id", buildingIds);
+      if (error) throw error;
+      return (data ?? []) as OwnerStatusRow[];
     },
   });
 
@@ -176,10 +215,25 @@ export function HoaAgmTab() {
     setDeclineFor(null); setDeclineNote("");
   }
 
+  async function castVote(meetingId: string, agendaItemId: string, vote: "yes" | "no" | "abstain") {
+    const { error } = await supabase.rpc("cast_agm_vote", {
+      p_meeting_id: meetingId, p_agenda_item_id: agendaItemId, p_vote: vote,
+      p_channel: "electronic",
+    });
+    if (error) toast.error(error.message);
+    else { toast.success("Vote recorded"); await qc.invalidateQueries({ queryKey: ["agm-votes-mine"] }); }
+  }
+
+
+
   function renderMeetingItem(m: Meeting) {
     const mine = rsvpFor(m.id);
     const status = mine?.response;
     const agenda = m.agenda;
+    const hasActiveProxy = myProxies.some((p) => p.agm_meeting_id === m.id && p.status === "active");
+    const hasArrears = myStatus.find((s) => s.building_id === m.building_id)?.has_arrears ?? false;
+    const votingOpen = m.voting_status === "open";
+    const voteFor = (itemId: string) => myVotes.find((v) => v.meeting_id === m.id && v.agenda_item_id === itemId)?.vote;
     return (
       <li key={m.id} className="rounded-md border p-3 text-sm">
         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -192,16 +246,54 @@ export function HoaAgmTab() {
               {new Date(m.scheduled_at).toLocaleString()}{m.location ? ` · ${m.location}` : ""}
             </p>
           </div>
-          <Badge variant="outline">{m.status}</Badge>
+          <div className="flex flex-wrap gap-1">
+            <Badge variant="outline">{m.status}</Badge>
+            <Badge variant={votingOpen ? "default" : "outline"}>voting {m.voting_status.replace("_"," ")}</Badge>
+          </div>
         </div>
         {agenda.length > 0 && (
-          <ul className="mt-2 list-disc pl-5 text-xs text-muted-foreground">
-            {agenda.map((a) => (
-              <li key={a.id}>
-                {a.title}
-                {a.resolution_type !== "ordinary" && <Badge variant="outline" className="ml-2 text-[10px]">{a.resolution_type}</Badge>}
-              </li>
-            ))}
+          <ul className="mt-2 space-y-2 text-xs">
+            {agenda.map((a) => {
+              const my = voteFor(a.id);
+              const ordinaryBlocked = a.resolution_type === "ordinary" && hasArrears;
+              const blocked = !votingOpen || hasActiveProxy || ordinaryBlocked;
+              const reason = !votingOpen
+                ? "Voting is not open"
+                : hasActiveProxy
+                ? "Your proxy holder votes on your behalf"
+                : ordinaryBlocked
+                ? "You have unpaid service charges past due — cannot vote on ordinary resolutions (Art 59)"
+                : "";
+              return (
+                <li key={a.id} className="rounded-md border p-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-medium text-foreground">{a.title}</span>
+                    {a.resolution_type !== "ordinary" && <Badge variant="outline" className="text-[10px]">{a.resolution_type}</Badge>}
+                  </div>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <div className="mt-2 flex flex-wrap gap-1">
+                          {(["yes","no","abstain"] as const).map((v) => (
+                            <Button
+                              key={v}
+                              size="sm"
+                              variant={my === v ? "default" : "outline"}
+                              disabled={blocked}
+                              onClick={() => void castVote(m.id, a.id, v)}
+                            >{v}</Button>
+                          ))}
+                          {my && <Badge variant="secondary" className="self-center">your vote: {my}</Badge>}
+                        </div>
+                      </TooltipTrigger>
+                      {blocked && reason && (
+                        <TooltipContent><p className="max-w-xs text-xs">{reason}</p></TooltipContent>
+                      )}
+                    </Tooltip>
+                  </TooltipProvider>
+                </li>
+              );
+            })}
           </ul>
         )}
         <div className="mt-3 flex flex-wrap items-center gap-2">

@@ -45,6 +45,7 @@ type Meeting = {
   location: string | null; status: string; agenda: AgendaItem[];
   quorum_met: boolean | null; is_postponed_session: boolean;
   parent_meeting_id: string | null; minutes_path: string | null;
+  voting_status: "not_open" | "open" | "closed";
 };
 type Rsvp = { id: string; meeting_id: string; owner_id: string; response: string };
 type Proxy = {
@@ -52,6 +53,7 @@ type Proxy = {
   owner_id: string; proxy_holder_id: string; status: string;
   agenda_votes: unknown;
 };
+type AgmVote = { id: string; meeting_id: string; agenda_item_id: string; owner_id: string; vote: "yes" | "no" | "abstain"; channel: "electronic" | "in_person" };
 type Capex = {
   id: string; building_id: string; title: string; description: string | null;
   estimated_cost: number; actual_cost: number | null; status: string;
@@ -93,6 +95,7 @@ export function HoaGovernanceTab() {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [rsvps, setRsvps] = useState<Rsvp[]>([]);
   const [proxies, setProxies] = useState<Proxy[]>([]);
+  const [votes, setVotes] = useState<AgmVote[]>([]);
   const [capex, setCapex] = useState<Capex[]>([]);
   const [properties, setProperties] = useState<Property[]>([]);
   const [ownerStatuses, setOwnerStatuses] = useState<OwnerStatus[]>([]);
@@ -132,11 +135,12 @@ export function HoaGovernanceTab() {
     const [
       { data: bs }, { data: bm }, { data: bl }, { data: ms }, { data: rs },
       { data: px }, { data: cx }, { data: pr }, { data: ov }, { data: bd }, { data: cd },
+      { data: vt },
     ] = await Promise.all([
       supabase.from("buildings").select("id,name"),
       supabase.from("oa_board_members").select("id,building_id,profile_id,role,good_conduct_status,is_resident,term_start,term_end,created_at"),
       supabase.from("hoa_backlog_plans").select("id,landlord_id,building_id,total_backlog_amount,suggested_monthly_add_on,plan_duration_months,warnings_count,is_active"),
-      supabase.from("agm_meetings").select("id,building_id,title,scheduled_at,location,status,agenda,quorum_met,is_postponed_session,parent_meeting_id,minutes_path").order("scheduled_at", { ascending: false }),
+      supabase.from("agm_meetings").select("id,building_id,title,scheduled_at,location,status,agenda,quorum_met,is_postponed_session,parent_meeting_id,minutes_path,voting_status").order("scheduled_at", { ascending: false }),
       supabase.from("agm_rsvps").select("id,meeting_id,owner_id,response"),
       supabase.from("agm_proxies").select("id,agm_meeting_id,building_id,owner_id,proxy_holder_id,status,agenda_votes"),
       supabase.from("capex_projects").select("id,building_id,title,description,estimated_cost,actual_cost,status,start_date,end_date,contractor_name").order("created_at", { ascending: false }),
@@ -144,6 +148,7 @@ export function HoaGovernanceTab() {
       supabase.from("owner_voting_status").select("building_id,landlord_id,units_count,total_area_sqm,has_arrears"),
       supabase.from("oa_board_member_documents").select("id,board_member_id,doc_type,file_name,file_path"),
       supabase.from("capex_documents").select("id,capex_project_id,doc_type,file_name,file_path"),
+      supabase.from("agm_votes").select("id,meeting_id,agenda_item_id,owner_id,vote,channel"),
     ]);
     setBuildings((bs ?? []) as Building[]);
     const props = (pr ?? []) as Property[];
@@ -168,6 +173,7 @@ export function HoaGovernanceTab() {
     setBoardDocs((bd ?? []) as BoardDoc[]);
     setCapexDocs((cd ?? []) as CapexDoc[]);
     setOwnerNames(nameMap);
+    setVotes((vt ?? []) as AgmVote[]);
   }, []);
 
   const boardOwnerOptions = useMemo(() => {
@@ -229,6 +235,21 @@ export function HoaGovernanceTab() {
     const { error } = await supabase.from("agm_meetings").delete().eq("id", id);
     if (error) toast.error(error.message); else { toast.success("Meeting removed"); void load(); }
   }
+
+  async function setVotingStatus(id: string, status: "not_open" | "open" | "closed") {
+    const { error } = await supabase.rpc("set_agm_voting_status", { p_meeting_id: id, p_status: status });
+    if (error) toast.error(error.message); else { toast.success(`Voting ${status.replace("_"," ")}`); void load(); }
+  }
+
+  async function recordInPersonVote(meetingId: string, agendaItemId: string, ownerId: string, vote: "yes" | "no" | "abstain") {
+    const { error } = await supabase.rpc("cast_agm_vote", {
+      p_meeting_id: meetingId, p_agenda_item_id: agendaItemId, p_vote: vote,
+      p_channel: "in_person", p_owner_id: ownerId,
+    });
+    if (error) toast.error(error.message); else { toast.success("Vote recorded"); void load(); }
+  }
+
+
 
   async function setQuorumMet(id: string, value: boolean) {
     const { error } = await supabase.from("agm_meetings").update({ quorum_met: value }).eq("id", id);
@@ -452,12 +473,15 @@ export function HoaGovernanceTab() {
                     ownerStatuses={ownerStatuses}
                     rsvps={rsvps}
                     proxies={proxies}
+                    votes={votes.filter((v) => v.meeting_id === m.id)}
                     ownerNames={ownerNames}
                     buildingName={buildingName(m.building_id)}
                     onDelete={() => void deleteMeeting(m.id)}
                     onStatusChange={(s) => void updateMeetingStatus(m.id, s)}
                     onQuorumSet={(v) => void setQuorumMet(m.id, v)}
                     onPostpone={() => void postponeMeeting(m)}
+                    onSetVoting={(s) => void setVotingStatus(m.id, s)}
+                    onRecordVote={(itemId, ownerId, vote) => void recordInPersonVote(m.id, itemId, ownerId, vote)}
                   />
                 ))}
               </div>
@@ -695,20 +719,24 @@ export function HoaGovernanceTab() {
 // ---- Meeting card with quorum + per-item tally + postpone ----
 
 function MeetingCard({
-  meeting, properties, ownerStatuses, rsvps, proxies, ownerNames,
+  meeting, properties, ownerStatuses, rsvps, proxies, votes, ownerNames,
   buildingName, onDelete, onStatusChange, onQuorumSet, onPostpone,
+  onSetVoting, onRecordVote,
 }: {
   meeting: Meeting;
   properties: Property[];
   ownerStatuses: OwnerStatus[];
   rsvps: Rsvp[];
   proxies: Proxy[];
+  votes: AgmVote[];
   ownerNames: Map<string, string>;
   buildingName: string;
   onDelete: () => void;
   onStatusChange: (s: string) => void;
   onQuorumSet: (v: boolean) => void;
   onPostpone: () => void;
+  onSetVoting: (s: "not_open" | "open" | "closed") => void;
+  onRecordVote: (agendaItemId: string, ownerId: string, vote: "yes" | "no" | "abstain") => void;
 }) {
   const [weighted, setWeighted] = useState(false);
 
@@ -723,7 +751,8 @@ function MeetingCard({
   );
   const activeProxies = proxies.filter((p) => p.agm_meeting_id === meeting.id && p.status === "active");
   const proxyGrantors = new Set(activeProxies.map((p) => p.owner_id));
-  const presentOwners = new Set<string>([...accepted, ...proxyGrantors]);
+  const electronicVoters = new Set(votes.filter((v) => v.channel === "electronic").map((v) => v.owner_id));
+  const presentOwners = new Set<string>([...accepted, ...proxyGrantors, ...electronicVoters]);
 
   const required = Math.ceil(totalOwners * 0.5);
   const quorumOk = presentOwners.size >= required;
@@ -738,38 +767,51 @@ function MeetingCard({
     return { raw: share, capped, wasCapped: share > 0.5 };
   }
 
-  // Compute per-agenda-item tally
+  // owner_id -> all building owners (for in-person voting controls)
+  const ownerList = bldgOwners.map((o) => ({
+    id: o.landlord_id,
+    name: ownerNames.get(o.landlord_id) ?? o.landlord_id.slice(0, 6),
+  }));
+
+  // Compute per-agenda-item tally — one vote per owner max; proxy grantors counted via proxy only.
   const itemTallies = meeting.agenda.map((item) => {
     const eligibleArrears = item.resolution_type === "ordinary";
-    const voters: { owner_id: string; vote: "yes" | "no" | "abstain"; viaProxy: boolean }[] = [];
+    type Voter = { owner_id: string; vote: "yes" | "no" | "abstain"; channel: "electronic" | "in_person" | "proxy" };
+    const byOwner = new Map<string, Voter>();
 
-    for (const owner_id of accepted) {
-      const o = bldgOwners.find((x) => x.landlord_id === owner_id);
-      if (eligibleArrears && o?.has_arrears) continue;
-      // accepted attendees: vote unknown until in-meeting; treat as not yet voted
-      voters.push({ owner_id, vote: "abstain", viaProxy: false });
-    }
+    // Proxies first (authoritative for grantor)
     for (const p of activeProxies) {
       const o = bldgOwners.find((x) => x.landlord_id === p.owner_id);
       if (eligibleArrears && o?.has_arrears) continue;
       const av = (p.agenda_votes as { votes?: { agenda_item_id: string; vote: "yes" | "no" | "abstain" }[] } | null) ?? null;
       const entry = av?.votes?.find((v) => v.agenda_item_id === item.id);
-      voters.push({ owner_id: p.owner_id, vote: entry?.vote ?? "abstain", viaProxy: true });
+      byOwner.set(p.owner_id, { owner_id: p.owner_id, vote: entry?.vote ?? "abstain", channel: "proxy" });
+    }
+    // Direct votes (skip if owner already counted via proxy)
+    for (const v of votes.filter((vv) => vv.agenda_item_id === item.id)) {
+      if (byOwner.has(v.owner_id)) continue;
+      const o = bldgOwners.find((x) => x.landlord_id === v.owner_id);
+      if (eligibleArrears && o?.has_arrears) continue;
+      byOwner.set(v.owner_id, { owner_id: v.owner_id, vote: v.vote, channel: v.channel });
     }
 
+    const voters = Array.from(byOwner.values());
     let yes = 0, no = 0, abstain = 0;
-    let yesWeight = 0, totalWeight = 0;
+    let yesWeight = 0;
+    let chElectronic = 0, chInPerson = 0, chProxy = 0;
     const cappedOwners: string[] = [];
     for (const v of voters) {
       if (weighted) {
         const w = ownerWeight(v.owner_id);
         if (w.wasCapped) cappedOwners.push(v.owner_id);
-        totalWeight += w.capped;
         if (v.vote === "yes") yesWeight += w.capped;
       }
       if (v.vote === "yes") yes++;
       else if (v.vote === "no") no++;
       else abstain++;
+      if (v.channel === "electronic") chElectronic++;
+      else if (v.channel === "in_person") chInPerson++;
+      else chProxy++;
     }
     const cast = yes + no;
     const ordinaryPass = cast > 0 && yes > no;
@@ -787,8 +829,10 @@ function MeetingCard({
       item.resolution_type === "ordinary" ? "majority of votes cast (Art 63)"
       : item.resolution_type === "special" ? "≥60% area + ≥60% owners (Art 64)"
       : "≥90% area + ≥90% owners (Art 89)";
-    return { item, yes, no, abstain, voters: voters.length, pass, threshold, cappedOwners };
+    return { item, yes, no, abstain, voters: voters.length, pass, threshold, cappedOwners,
+             chElectronic, chInPerson, chProxy, voterRecords: voters };
   });
+
 
   return (
     <div className="rounded-md border p-3">
@@ -817,6 +861,14 @@ function MeetingCard({
               <Clock className="mr-1 h-3 w-3" /> Postpone (Art 61)
             </Button>
           )}
+          <Badge variant={meeting.voting_status === "open" ? "default" : "outline"} className="gap-1">
+            <Vote className="h-3 w-3" /> voting {meeting.voting_status.replace("_"," ")}
+          </Badge>
+          {meeting.voting_status !== "open" ? (
+            <Button size="sm" variant="outline" onClick={() => onSetVoting("open")}>Open voting</Button>
+          ) : (
+            <Button size="sm" variant="outline" onClick={() => onSetVoting("closed")}>Close voting</Button>
+          )}
           <Button size="icon" variant="ghost" onClick={onDelete}><Trash2 className="h-4 w-4" /></Button>
         </div>
       </div>
@@ -825,7 +877,7 @@ function MeetingCard({
       <div className="mt-3 rounded-md border bg-muted/30 p-2 text-xs space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium">Quorum (Art 61):</span>
-          <span>{presentOwners.size} present (RSVP {accepted.size} + proxies {proxyGrantors.size}) of {totalOwners} owners — need {required}</span>
+          <span>{presentOwners.size} present (RSVP {accepted.size} + proxies {proxyGrantors.size} + electronic votes {electronicVoters.size}) of {totalOwners} owners — need {required}</span>
           {isPostponed ? (
             <Badge variant="secondary">postponed — any attendance valid</Badge>
           ) : (
@@ -889,6 +941,9 @@ function MeetingCard({
                 <Badge variant="outline">No {it.no}</Badge>
                 <Badge variant="outline">Abstain {it.abstain}</Badge>
                 <Badge variant="outline">Eligible voters {it.voters}</Badge>
+                <Badge variant="outline">electronic {it.chElectronic}</Badge>
+                <Badge variant="outline">in person {it.chInPerson}</Badge>
+                <Badge variant="outline">via proxy {it.chProxy}</Badge>
                 {it.cappedOwners.length > 0 && weighted && (
                   <Badge variant="outline" className="border-amber-500 text-amber-700 dark:text-amber-300">
                     {it.cappedOwners.length} owner(s) capped at 50% (Decision 1/2026)
@@ -902,6 +957,29 @@ function MeetingCard({
                 <p className="mt-1 text-muted-foreground">
                   Capped: {it.cappedOwners.map((id) => ownerNames.get(id) ?? id.slice(0, 6)).join(", ")}
                 </p>
+              )}
+              {meeting.voting_status === "open" && (
+                <div className="mt-2 space-y-1 border-t pt-2">
+                  <p className="text-[11px] font-medium text-muted-foreground">Record in-person vote (Art 61)</p>
+                  <div className="flex flex-wrap items-center gap-1">
+                    <select
+                      id={`vote-owner-${meeting.id}-${it.item.id}`}
+                      className="rounded-md border bg-background p-1 text-xs"
+                      defaultValue=""
+                    >
+                      <option value="">Select owner…</option>
+                      {ownerList.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                    </select>
+                    {(["yes","no","abstain"] as const).map((v) => (
+                      <Button key={v} size="sm" variant="outline" onClick={() => {
+                        const sel = document.getElementById(`vote-owner-${meeting.id}-${it.item.id}`) as HTMLSelectElement | null;
+                        const ownerId = sel?.value ?? "";
+                        if (!ownerId) { toast.error("Select an owner"); return; }
+                        onRecordVote(it.item.id, ownerId, v);
+                      }}>{v}</Button>
+                    ))}
+                  </div>
+                </div>
               )}
             </li>
           ))}
