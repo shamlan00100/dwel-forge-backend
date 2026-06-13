@@ -113,6 +113,40 @@ export function HoaAgmTab() {
     },
   });
 
+  const meetingIds = meetings.map((m) => m.id);
+  const { data: myVotes = [] } = useQuery<MyVote[]>({
+    enabled: !!user && meetingIds.length > 0,
+    queryKey: ["agm-votes-mine", user?.id, meetingIds.join(",")],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("agm_votes")
+        .select("meeting_id,agenda_item_id,vote").eq("owner_id", user!.id).in("meeting_id", meetingIds);
+      if (error) throw error;
+      return (data ?? []) as MyVote[];
+    },
+  });
+
+  const { data: myProxies = [] } = useQuery<MyProxy[]>({
+    enabled: !!user && meetingIds.length > 0,
+    queryKey: ["agm-proxies-mine", user?.id, meetingIds.join(",")],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("agm_proxies")
+        .select("id,agm_meeting_id,status").eq("owner_id", user!.id).in("agm_meeting_id", meetingIds);
+      if (error) throw error;
+      return (data ?? []) as MyProxy[];
+    },
+  });
+
+  const { data: myStatus = [] } = useQuery<OwnerStatusRow[]>({
+    enabled: !!user && buildingIds.length > 0,
+    queryKey: ["owner-status-mine", user?.id, buildingIds.join(",")],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("owner_voting_status")
+        .select("building_id,has_arrears").eq("landlord_id", user!.id).in("building_id", buildingIds);
+      if (error) throw error;
+      return (data ?? []) as OwnerStatusRow[];
+    },
+  });
+
   const { data: capex = [] } = useQuery<Capex[]>({
     enabled: buildingIds.length > 0,
     queryKey: ["capex", buildingIds.join(",")],
