@@ -221,12 +221,21 @@ export function ServiceChargesPanel() {
       </div>
 
       {activeBuilding && (
-        <div className="grid gap-3 md:grid-cols-4">
-          <RateCard label={t("finance.rateLabel")} value={`${formatBHD(activeBuilding.service_charge_rate_per_sqm)}/m²`} />
-          <RateCard label={t("finance.capexShare")} value={`${activeBuilding.capex_contribution_percent}%`} />
-          <RateCard label={t("finance.billed")} value={formatBHD(totals.billed)} />
-          <RateCard label={t("finance.outstanding")} value={formatBHD(totals.outstanding)} highlight={totals.outstanding > 0} />
-        </div>
+        <>
+          <div className="grid gap-3 md:grid-cols-4">
+            <RateCard label={t("finance.rateLabel")} value={`${formatBHD(activeBuilding.service_charge_rate_per_sqm)}/m²`} />
+            <RateCard label={t("finance.capexShare")} value={`${activeBuilding.capex_contribution_percent}%`} />
+            <RateCard label={t("finance.billed")} value={formatBHD(totals.billed)} />
+            <RateCard
+              label="Collection"
+              value={collectionPct !== null ? `${collectionPct}%` : "—"}
+              highlight={collectionPct !== null && collectionPct < 80}
+            />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {activeBuilding.capex_contribution_percent}% of each charge is allocated to the reserve fund.
+          </p>
+        </>
       )}
 
       <Card>
@@ -256,7 +265,17 @@ export function ServiceChargesPanel() {
               <TableBody>
                 {invoices.map((inv) => (
                   <TableRow key={inv.id}>
-                    <TableCell className="text-sm">{inv.area_sqm} m²</TableCell>
+                    <TableCell className="text-sm">
+                      {inv.area_sqm} m²
+                      <div className="mt-0.5 flex flex-wrap gap-1">
+                        {inv.billed_to === "unassigned" && (
+                          <Badge variant="outline" className="border-amber-500 text-amber-700 dark:text-amber-400">no owner linked</Badge>
+                        )}
+                        {inv.is_opening_balance && (
+                          <Badge variant="outline" className="border-amber-500 text-amber-700 dark:text-amber-400">Opening balance</Badge>
+                        )}
+                      </div>
+                    </TableCell>
                     <TableCell className="text-right">{formatBHD(inv.opex_amount)}</TableCell>
                     <TableCell className="text-right">{formatBHD(inv.capex_amount)}</TableCell>
                     <TableCell className="text-right font-medium">{formatBHD(inv.total_amount)}</TableCell>
