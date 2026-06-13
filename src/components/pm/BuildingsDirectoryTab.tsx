@@ -20,6 +20,7 @@ import { Building2, Copy, Crown, FileUp, Layers, Loader2, Mail, Pencil, Plus, Re
 import { toast } from "sonner";
 import { InviteOwnerDialog } from "./InviteOwnerDialog";
 import { ImportBuildingDataDialog } from "./ImportBuildingDataDialog";
+import { UnitDetailSheet } from "./UnitDetailSheet";
 import { useServerFn } from "@tanstack/react-start";
 import { pmResendUnitInvite } from "@/lib/pm-import.functions";
 
@@ -78,6 +79,7 @@ export function BuildingsDirectoryTab() {
   const [bulkBusy, setBulkBusy] = useState(false);
   const [importFor, setImportFor] = useState<Building | null>(null);
   const [resendingUnitId, setResendingUnitId] = useState<string | null>(null);
+  const [activeUnitId, setActiveUnitId] = useState<string | null>(null);
   const resendInvite = useServerFn(pmResendUnitInvite);
 
   async function handleResend(u: UnitRow) {
