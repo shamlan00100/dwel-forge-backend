@@ -877,7 +877,7 @@ function MeetingCard({
       <div className="mt-3 rounded-md border bg-muted/30 p-2 text-xs space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium">Quorum (Art 61):</span>
-          <span>{presentOwners.size} present (RSVP {accepted.size} + proxies {proxyGrantors.size}) of {totalOwners} owners — need {required}</span>
+          <span>{presentOwners.size} present (RSVP {accepted.size} + proxies {proxyGrantors.size} + electronic votes {electronicVoters.size}) of {totalOwners} owners — need {required}</span>
           {isPostponed ? (
             <Badge variant="secondary">postponed — any attendance valid</Badge>
           ) : (
