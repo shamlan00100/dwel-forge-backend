@@ -861,6 +861,14 @@ function MeetingCard({
               <Clock className="mr-1 h-3 w-3" /> Postpone (Art 61)
             </Button>
           )}
+          <Badge variant={meeting.voting_status === "open" ? "default" : "outline"} className="gap-1">
+            <Vote className="h-3 w-3" /> voting {meeting.voting_status.replace("_"," ")}
+          </Badge>
+          {meeting.voting_status !== "open" ? (
+            <Button size="sm" variant="outline" onClick={() => onSetVoting("open")}>Open voting</Button>
+          ) : (
+            <Button size="sm" variant="outline" onClick={() => onSetVoting("closed")}>Close voting</Button>
+          )}
           <Button size="icon" variant="ghost" onClick={onDelete}><Trash2 className="h-4 w-4" /></Button>
         </div>
       </div>
