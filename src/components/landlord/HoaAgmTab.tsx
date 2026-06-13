@@ -86,7 +86,7 @@ export function HoaAgmTab() {
     queryKey: ["agm-meetings", buildingIds.join(",")],
     queryFn: async () => {
       const { data, error } = await supabase.from("agm_meetings")
-        .select("id,building_id,title,scheduled_at,location,status,agenda,is_postponed_session")
+        .select("id,building_id,title,scheduled_at,location,status,agenda,is_postponed_session,voting_status")
         .in("building_id", buildingIds).order("scheduled_at", { ascending: false });
       if (error) throw error;
       return ((data ?? []) as unknown as Meeting[]).map((m) => ({
