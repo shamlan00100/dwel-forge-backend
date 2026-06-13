@@ -45,6 +45,7 @@ type Meeting = {
   location: string | null; status: string; agenda: AgendaItem[];
   quorum_met: boolean | null; is_postponed_session: boolean;
   parent_meeting_id: string | null; minutes_path: string | null;
+  voting_status: "not_open" | "open" | "closed";
 };
 type Rsvp = { id: string; meeting_id: string; owner_id: string; response: string };
 type Proxy = {
@@ -52,6 +53,7 @@ type Proxy = {
   owner_id: string; proxy_holder_id: string; status: string;
   agenda_votes: unknown;
 };
+type AgmVote = { id: string; meeting_id: string; agenda_item_id: string; owner_id: string; vote: "yes" | "no" | "abstain"; channel: "electronic" | "in_person" };
 type Capex = {
   id: string; building_id: string; title: string; description: string | null;
   estimated_cost: number; actual_cost: number | null; status: string;
