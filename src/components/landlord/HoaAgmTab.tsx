@@ -31,9 +31,13 @@ type Meeting = {
   id: string; building_id: string; title: string; scheduled_at: string;
   location: string | null; status: string; agenda: AgendaItem[];
   is_postponed_session?: boolean;
+  voting_status: "not_open" | "open" | "closed";
 };
 
 type Rsvp = { id: string; meeting_id: string; response: string; notes: string | null };
+type MyVote = { meeting_id: string; agenda_item_id: string; vote: "yes" | "no" | "abstain" };
+type MyProxy = { id: string; agm_meeting_id: string | null; status: string };
+type OwnerStatusRow = { building_id: string; has_arrears: boolean };
 type Capex = {
   id: string; building_id: string; title: string; description: string | null;
   estimated_cost: number; status: string; contractor_name: string | null;
