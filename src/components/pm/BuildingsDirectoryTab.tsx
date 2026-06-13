@@ -16,12 +16,10 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BAHRAIN_AREAS } from "@/lib/bahrain-areas";
 import { Textarea } from "@/components/ui/textarea";
-import { Building2, Copy, Crown, FileUp, Layers, Loader2, Mail, Pencil, Plus, Receipt, Trash2 } from "lucide-react";
+import { Building2, Copy, Crown, FileUp, Layers, Pencil, Plus, Receipt, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { InviteOwnerDialog } from "./InviteOwnerDialog";
 import { ImportBuildingDataDialog } from "./ImportBuildingDataDialog";
-import { useServerFn } from "@tanstack/react-start";
-import { pmResendUnitInvite } from "@/lib/pm-import.functions";
+import { UnitDetailSheet } from "./UnitDetailSheet";
 
 const UNIT_QUOTA = 30;
 
@@ -65,7 +63,6 @@ export function BuildingsDirectoryTab() {
   const [editing, setEditing] = useState<Building | null>(null);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: "", address: "", area: "", rera_oa_number: "", rera_strata_license: "", maintenance_coverage_policy: false });
-  const [inviteUnit, setInviteUnit] = useState<UnitRow | null>(null);
   const [addUnitFor, setAddUnitFor] = useState<Building | null>(null);
   const [newUnitNumber, setNewUnitNumber] = useState("");
   const [addingUnit, setAddingUnit] = useState(false);
@@ -77,28 +74,9 @@ export function BuildingsDirectoryTab() {
   const [bulkPaste, setBulkPaste] = useState("");
   const [bulkBusy, setBulkBusy] = useState(false);
   const [importFor, setImportFor] = useState<Building | null>(null);
-  const [resendingUnitId, setResendingUnitId] = useState<string | null>(null);
-  const resendInvite = useServerFn(pmResendUnitInvite);
+  const [activeUnitId, setActiveUnitId] = useState<string | null>(null);
 
-  async function handleResend(u: UnitRow) {
-    setResendingUnitId(u.id);
-    try {
-      const res = await resendInvite({ data: { property_id: u.id, role: "landlord" } });
-      const url = `${window.location.origin}/accept-invite?token=${res.token}`;
-      try {
-        await navigator.clipboard.writeText(url);
-        toast.success(`Invite link for ${res.email} copied to clipboard`, {
-          description: res.reused ? "Reusing existing pending invite." : "Fresh invite minted.",
-        });
-      } catch {
-        toast.success("Invite ready", { description: url });
-      }
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to resend invite");
-    } finally {
-      setResendingUnitId(null);
-    }
-  }
+
 
   function rangePreview(): string[] {
     const s = parseInt(bulkStart, 10);
@@ -482,20 +460,24 @@ export function BuildingsDirectoryTab() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t("pm.unit")}</TableHead>
-                    <TableHead>{t("nav.buildings")}</TableHead>
                     <TableHead>{t("pm.status")}</TableHead>
                     <TableHead>Owner</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {units.length === 0 && (
-                    <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground">{t("pm.noUnits")}</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground">{t("pm.noUnits")}</TableCell></TableRow>
                   )}
                   {units.map((u) => (
-                    <TableRow key={u.id}>
-                      <TableCell className="font-mono">{u.unit_number}</TableCell>
-                      <TableCell>{u.building_name}</TableCell>
+                    <TableRow
+                      key={u.id}
+                      className="cursor-pointer hover:bg-muted/50"
+                      onClick={() => setActiveUnitId(u.id)}
+                    >
+                      <TableCell className="font-mono">
+                        <div>{u.unit_number}</div>
+                        <div className="text-[10px] text-muted-foreground">{u.building_name}</div>
+                      </TableCell>
                       <TableCell>
                         <Badge variant={u.status === "vacant" ? "outline" : "secondary"}>{u.status}</Badge>
                       </TableCell>
@@ -510,28 +492,6 @@ export function BuildingsDirectoryTab() {
                           </Badge>
                         )}
                       </TableCell>
-                      <TableCell className="text-right">
-                        {!u.landlord_id && (
-                          <Button size="sm" variant="outline" onClick={() => setInviteUnit(u)}>
-                            <Mail className="mr-1.5 h-3.5 w-3.5" /> Invite owner
-                          </Button>
-                        )}
-                        {u.landlord_id && !u.landlord_claimed_at && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={resendingUnitId === u.id}
-                            onClick={() => void handleResend(u)}
-                          >
-                            {resendingUnitId === u.id ? (
-                              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                            ) : (
-                              <Mail className="mr-1.5 h-3.5 w-3.5" />
-                            )}
-                            Resend invite
-                          </Button>
-                        )}
-                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -541,15 +501,14 @@ export function BuildingsDirectoryTab() {
         </TabsContent>
       </Tabs>
 
-      {inviteUnit && (
-        <InviteOwnerDialog
-          propertyId={inviteUnit.id}
-          unitLabel={`${inviteUnit.unit_number} · ${inviteUnit.building_name}`}
-          open={!!inviteUnit}
-          onOpenChange={(o) => { if (!o) setInviteUnit(null); }}
-          onInvited={() => void load()}
-        />
-      )}
+      <UnitDetailSheet
+        open={!!activeUnitId}
+        unitId={activeUnitId}
+        onOpenChange={(o) => { if (!o) setActiveUnitId(null); }}
+        onChanged={() => void load()}
+      />
+
+
 
       <Dialog open={!!addUnitFor} onOpenChange={(o) => { if (!o) setAddUnitFor(null); }}>
         <DialogContent>

@@ -30,7 +30,7 @@ type Invoice = {
   id: string;
   building_id: string;
   property_id: string;
-  landlord_id: string;
+  landlord_id: string | null;
   period_start: string;
   period_end: string;
   due_date: string;
@@ -42,6 +42,8 @@ type Invoice = {
   paid_at: string | null;
   paid_via: string | null;
   receipt_path: string | null;
+  billed_to: "owner" | "unassigned";
+  is_opening_balance: boolean;
 };
 
 export function ServiceChargesPanel() {
@@ -82,7 +84,7 @@ export function ServiceChargesPanel() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("service_charge_invoices")
-        .select("id, building_id, property_id, landlord_id, period_start, period_end, due_date, area_sqm, opex_amount, capex_amount, total_amount, status, paid_at, paid_via, receipt_path")
+        .select("id, building_id, property_id, landlord_id, period_start, period_end, due_date, area_sqm, opex_amount, capex_amount, total_amount, status, paid_at, paid_via, receipt_path, billed_to, is_opening_balance")
         .eq("building_id", activeId)
         .eq("period_start", period)
         .order("created_at", { ascending: false });
@@ -93,7 +95,7 @@ export function ServiceChargesPanel() {
         opex_amount: Number(r.opex_amount),
         capex_amount: Number(r.capex_amount),
         total_amount: Number(r.total_amount),
-      })) as Invoice[];
+      })) as unknown as Invoice[];
     },
   });
 
@@ -115,15 +117,23 @@ export function ServiceChargesPanel() {
     };
   }, [activeId, qc]);
 
+  // Collection % excludes opening balances and ownerless invoices
   const totals = invoices.reduce(
     (acc, i) => {
       acc.billed += i.total_amount;
       if (i.status === "paid") acc.collected += i.total_amount;
       else acc.outstanding += i.total_amount;
+      if (!i.is_opening_balance && i.billed_to === "owner") {
+        acc.collectionBilled += i.total_amount;
+        if (i.status === "paid") acc.collectionPaid += i.total_amount;
+      }
       return acc;
     },
-    { billed: 0, collected: 0, outstanding: 0 },
+    { billed: 0, collected: 0, outstanding: 0, collectionBilled: 0, collectionPaid: 0 },
   );
+  const collectionPct = totals.collectionBilled > 0
+    ? Math.round((totals.collectionPaid / totals.collectionBilled) * 100)
+    : null;
 
   async function generate() {
     if (!activeId) return;
@@ -211,12 +221,21 @@ export function ServiceChargesPanel() {
       </div>
 
       {activeBuilding && (
-        <div className="grid gap-3 md:grid-cols-4">
-          <RateCard label={t("finance.rateLabel")} value={`${formatBHD(activeBuilding.service_charge_rate_per_sqm)}/m²`} />
-          <RateCard label={t("finance.capexShare")} value={`${activeBuilding.capex_contribution_percent}%`} />
-          <RateCard label={t("finance.billed")} value={formatBHD(totals.billed)} />
-          <RateCard label={t("finance.outstanding")} value={formatBHD(totals.outstanding)} highlight={totals.outstanding > 0} />
-        </div>
+        <>
+          <div className="grid gap-3 md:grid-cols-4">
+            <RateCard label={t("finance.rateLabel")} value={`${formatBHD(activeBuilding.service_charge_rate_per_sqm)}/m²`} />
+            <RateCard label={t("finance.capexShare")} value={`${activeBuilding.capex_contribution_percent}%`} />
+            <RateCard label={t("finance.billed")} value={formatBHD(totals.billed)} />
+            <RateCard
+              label="Collection"
+              value={collectionPct !== null ? `${collectionPct}%` : "—"}
+              highlight={collectionPct !== null && collectionPct < 80}
+            />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {activeBuilding.capex_contribution_percent}% of each charge is allocated to the reserve fund.
+          </p>
+        </>
       )}
 
       <Card>
@@ -246,7 +265,17 @@ export function ServiceChargesPanel() {
               <TableBody>
                 {invoices.map((inv) => (
                   <TableRow key={inv.id}>
-                    <TableCell className="text-sm">{inv.area_sqm} m²</TableCell>
+                    <TableCell className="text-sm">
+                      {inv.area_sqm} m²
+                      <div className="mt-0.5 flex flex-wrap gap-1">
+                        {inv.billed_to === "unassigned" && (
+                          <Badge variant="outline" className="border-amber-500 text-amber-700 dark:text-amber-400">no owner linked</Badge>
+                        )}
+                        {inv.is_opening_balance && (
+                          <Badge variant="outline" className="border-amber-500 text-amber-700 dark:text-amber-400">Opening balance</Badge>
+                        )}
+                      </div>
+                    </TableCell>
                     <TableCell className="text-right">{formatBHD(inv.opex_amount)}</TableCell>
                     <TableCell className="text-right">{formatBHD(inv.capex_amount)}</TableCell>
                     <TableCell className="text-right font-medium">{formatBHD(inv.total_amount)}</TableCell>

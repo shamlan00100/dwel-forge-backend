@@ -50,6 +50,8 @@ type Invoice = {
   status: "pending" | "submitted" | "paid" | "overdue" | "waived";
   paid_at: string | null;
   receipt_path: string | null;
+  is_opening_balance: boolean;
+  note: string | null;
   properties: { unit_number: string; buildings: { name: string } | null } | null;
 };
 
@@ -76,7 +78,7 @@ export function ServiceChargesCard() {
       const { data, error } = await supabase
         .from("service_charge_invoices")
         .select(
-          "id, building_id, property_id, period_start, period_end, due_date, area_sqm, opex_amount, capex_amount, total_amount, status, paid_at, receipt_path, properties:property_id ( unit_number, buildings:building_id ( name ) )",
+          "id, building_id, property_id, period_start, period_end, due_date, area_sqm, opex_amount, capex_amount, total_amount, status, paid_at, receipt_path, is_opening_balance, note, properties:property_id ( unit_number, buildings:building_id ( name ) )",
         )
         .order("due_date", { ascending: false });
       if (error) throw error;
@@ -194,10 +196,9 @@ export function ServiceChargesCard() {
               <TableRow>
                 <TableHead>{t("finance.unit")}</TableHead>
                 <TableHead>{t("finance.period")}</TableHead>
-                <TableHead className="text-right">{t("finance.opex")}</TableHead>
-                <TableHead className="text-right">{t("finance.capex")}</TableHead>
                 <TableHead className="text-right">{t("finance.total")}</TableHead>
                 <TableHead>{t("tenant.status")}</TableHead>
+                <TableHead>{t("finance.due")}</TableHead>
                 <TableHead className="text-right">{t("common.continue")}</TableHead>
               </TableRow>
             </TableHeader>
@@ -205,15 +206,27 @@ export function ServiceChargesCard() {
               {invoices.map((inv) => (
                 <TableRow key={inv.id}>
                   <TableCell className="text-sm">{inv.properties?.buildings?.name} · {inv.properties?.unit_number}</TableCell>
-                  <TableCell className="text-xs">{inv.period_start} → {inv.period_end}</TableCell>
-                  <TableCell className="text-right">{formatBHD(inv.opex_amount)}</TableCell>
-                  <TableCell className="text-right">{formatBHD(inv.capex_amount)}</TableCell>
-                  <TableCell className="text-right font-medium">{formatBHD(inv.total_amount)}</TableCell>
+                  <TableCell className="text-xs">
+                    {inv.is_opening_balance ? (
+                      <Badge variant="outline" className="border-amber-500 text-amber-700 dark:text-amber-400">Opening balance</Badge>
+                    ) : (
+                      <span>{inv.period_start} → {inv.period_end}</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="font-medium">{formatBHD(inv.total_amount)}</div>
+                    {!inv.is_opening_balance && inv.capex_amount > 0 && (
+                      <div className="text-[10px] text-muted-foreground">
+                        includes {formatBHD(inv.capex_amount)} reserve contribution
+                      </div>
+                    )}
+                  </TableCell>
                   <TableCell>
                     <Badge variant={inv.status === "paid" ? "secondary" : inv.status === "submitted" ? "default" : inv.status === "overdue" ? "destructive" : "outline"}>
-                      {inv.status}
+                      {inv.status === "submitted" ? "Awaiting approval" : inv.status}
                     </Badge>
                   </TableCell>
+                  <TableCell className="text-xs">{inv.due_date}</TableCell>
                   <TableCell className="text-right space-x-1">
                     <Button
                       size="icon"
@@ -224,7 +237,7 @@ export function ServiceChargesCard() {
                           invoiceRef: `SC-${inv.id.slice(0, 8).toUpperCase()}`,
                           issuedOn: inv.period_start,
                           dueDate: inv.due_date,
-                          type: `Service charge ${inv.period_start} → ${inv.period_end}`,
+                          type: inv.is_opening_balance ? "Opening balance" : `Service charge ${inv.period_start} → ${inv.period_end}`,
                           amount: inv.opex_amount + inv.capex_amount,
                           vatAmount: 0,
                           landlordName: "Building Manager",

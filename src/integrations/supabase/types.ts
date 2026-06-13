@@ -1745,13 +1745,16 @@ export type Database = {
       service_charge_invoices: {
         Row: {
           area_sqm: number
+          billed_to: string
           building_id: string
           capex_amount: number
           capex_rate: number
           created_at: string
           due_date: string
           id: string
-          landlord_id: string
+          is_opening_balance: boolean
+          landlord_id: string | null
+          note: string | null
           opex_amount: number
           opex_rate: number
           paid_at: string | null
@@ -1768,13 +1771,16 @@ export type Database = {
         }
         Insert: {
           area_sqm: number
+          billed_to?: string
           building_id: string
           capex_amount: number
           capex_rate: number
           created_at?: string
           due_date: string
           id?: string
-          landlord_id: string
+          is_opening_balance?: boolean
+          landlord_id?: string | null
+          note?: string | null
           opex_amount: number
           opex_rate: number
           paid_at?: string | null
@@ -1791,13 +1797,16 @@ export type Database = {
         }
         Update: {
           area_sqm?: number
+          billed_to?: string
           building_id?: string
           capex_amount?: number
           capex_rate?: number
           created_at?: string
           due_date?: string
           id?: string
-          landlord_id?: string
+          is_opening_balance?: boolean
+          landlord_id?: string | null
+          note?: string | null
           opex_amount?: number
           opex_rate?: number
           paid_at?: string | null
@@ -2212,6 +2221,10 @@ export type Database = {
           id: string
           token: string
         }[]
+      }
+      pm_set_opening_balance: {
+        Args: { p_amount: number; p_property: string }
+        Returns: string
       }
       pm_verify_service_charge: {
         Args: { p_approve: boolean; p_invoice_id: string; p_remarks: string }

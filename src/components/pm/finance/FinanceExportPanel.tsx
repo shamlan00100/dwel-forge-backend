@@ -44,7 +44,7 @@ export function FinanceExportPanel() {
         supabase.from("operating_expenses").select("*").gte("expense_date", from).lte("expense_date", to),
         supabase.from("capex_projects").select("*").gte("created_at", from).lte("created_at", `${to}T23:59:59`),
         supabase.from("capex_payments").select("*").gte("paid_on", from).lte("paid_on", to),
-        supabase.from("service_charge_invoices").select("*").gte("period_start", from).lte("period_start", to),
+        supabase.from("service_charge_invoices").select("*").eq("is_opening_balance", false).gte("period_start", from).lte("period_start", to),
         supabase.from("assets").select("*").gte("created_at", from).lte("created_at", `${to}T23:59:59`),
         supabase.from("asset_cost_history").select("*").gte("incurred_on", from).lte("incurred_on", to),
         supabase.from("maintenance_tickets").select("id, title, status, urgency, estimated_cost, actual_cost, property_id, assigned_vendor_id, created_at").gte("created_at", from).lte("created_at", `${to}T23:59:59`),

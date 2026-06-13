@@ -23,6 +23,7 @@ const RowSchema = z.object({
   lease_end: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().nullable(),
   monthly_rent_bhd: z.number().min(0).optional().nullable(),
   moj_registration_ref: z.string().max(64).optional().nullable(),
+  owner_opening_balance_bhd: z.number().min(0).optional().nullable(),
 });
 
 const InputSchema = z.object({
@@ -50,6 +51,7 @@ export type ImportSummary = {
   owners_pending: number;
   tenants_pending: number;
   leases_imported: number;
+  opening_balances_recorded: number;
   results: ImportRowResult[];
 };
 
@@ -131,6 +133,7 @@ export const pmImportBuilding = createServerFn({ method: "POST" })
     let owners = 0;
     let tenants = 0;
     let leases = 0;
+    let openingBalances = 0;
 
     for (const row of data.rows) {
       const unitNumber = row.unit_number.trim();
@@ -224,6 +227,17 @@ export const pmImportBuilding = createServerFn({ method: "POST" })
         units += 1;
         if (leaseId) leases += 1;
 
+        // Opening balance (Part C). Idempotent: pm_set_opening_balance is upsert
+        // on pending rows only and rejects negative values.
+        if (row.owner_opening_balance_bhd && row.owner_opening_balance_bhd > 0) {
+          const { error: obErr } = await supabase.rpc("pm_set_opening_balance", {
+            p_property: propertyId,
+            p_amount: row.owner_opening_balance_bhd,
+          });
+          if (obErr) throw new Error(`opening balance: ${obErr.message}`);
+          openingBalances += 1;
+        }
+
         results.push({
           unit_number: unitNumber,
           ok: true,
@@ -249,6 +263,7 @@ export const pmImportBuilding = createServerFn({ method: "POST" })
       owners_pending: owners,
       tenants_pending: tenants,
       leases_imported: leases,
+      opening_balances_recorded: openingBalances,
       results,
     };
   });
