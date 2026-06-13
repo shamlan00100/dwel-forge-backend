@@ -941,6 +941,9 @@ function MeetingCard({
                 <Badge variant="outline">No {it.no}</Badge>
                 <Badge variant="outline">Abstain {it.abstain}</Badge>
                 <Badge variant="outline">Eligible voters {it.voters}</Badge>
+                <Badge variant="outline">electronic {it.chElectronic}</Badge>
+                <Badge variant="outline">in person {it.chInPerson}</Badge>
+                <Badge variant="outline">via proxy {it.chProxy}</Badge>
                 {it.cappedOwners.length > 0 && weighted && (
                   <Badge variant="outline" className="border-amber-500 text-amber-700 dark:text-amber-300">
                     {it.cappedOwners.length} owner(s) capped at 50% (Decision 1/2026)
@@ -954,6 +957,29 @@ function MeetingCard({
                 <p className="mt-1 text-muted-foreground">
                   Capped: {it.cappedOwners.map((id) => ownerNames.get(id) ?? id.slice(0, 6)).join(", ")}
                 </p>
+              )}
+              {meeting.voting_status === "open" && (
+                <div className="mt-2 space-y-1 border-t pt-2">
+                  <p className="text-[11px] font-medium text-muted-foreground">Record in-person vote (Art 61)</p>
+                  <div className="flex flex-wrap items-center gap-1">
+                    <select
+                      id={`vote-owner-${meeting.id}-${it.item.id}`}
+                      className="rounded-md border bg-background p-1 text-xs"
+                      defaultValue=""
+                    >
+                      <option value="">Select owner…</option>
+                      {ownerList.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                    </select>
+                    {(["yes","no","abstain"] as const).map((v) => (
+                      <Button key={v} size="sm" variant="outline" onClick={() => {
+                        const sel = document.getElementById(`vote-owner-${meeting.id}-${it.item.id}`) as HTMLSelectElement | null;
+                        const ownerId = sel?.value ?? "";
+                        if (!ownerId) { toast.error("Select an owner"); return; }
+                        onRecordVote(it.item.id, ownerId, v);
+                      }}>{v}</Button>
+                    ))}
+                  </div>
+                </div>
               )}
             </li>
           ))}
