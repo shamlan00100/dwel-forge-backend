@@ -484,20 +484,24 @@ export function BuildingsDirectoryTab() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t("pm.unit")}</TableHead>
-                    <TableHead>{t("nav.buildings")}</TableHead>
                     <TableHead>{t("pm.status")}</TableHead>
                     <TableHead>Owner</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {units.length === 0 && (
-                    <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground">{t("pm.noUnits")}</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground">{t("pm.noUnits")}</TableCell></TableRow>
                   )}
                   {units.map((u) => (
-                    <TableRow key={u.id}>
-                      <TableCell className="font-mono">{u.unit_number}</TableCell>
-                      <TableCell>{u.building_name}</TableCell>
+                    <TableRow
+                      key={u.id}
+                      className="cursor-pointer hover:bg-muted/50"
+                      onClick={() => setActiveUnitId(u.id)}
+                    >
+                      <TableCell className="font-mono">
+                        <div>{u.unit_number}</div>
+                        <div className="text-[10px] text-muted-foreground">{u.building_name}</div>
+                      </TableCell>
                       <TableCell>
                         <Badge variant={u.status === "vacant" ? "outline" : "secondary"}>{u.status}</Badge>
                       </TableCell>
@@ -512,28 +516,6 @@ export function BuildingsDirectoryTab() {
                           </Badge>
                         )}
                       </TableCell>
-                      <TableCell className="text-right">
-                        {!u.landlord_id && (
-                          <Button size="sm" variant="outline" onClick={() => setInviteUnit(u)}>
-                            <Mail className="mr-1.5 h-3.5 w-3.5" /> Invite owner
-                          </Button>
-                        )}
-                        {u.landlord_id && !u.landlord_claimed_at && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={resendingUnitId === u.id}
-                            onClick={() => void handleResend(u)}
-                          >
-                            {resendingUnitId === u.id ? (
-                              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                            ) : (
-                              <Mail className="mr-1.5 h-3.5 w-3.5" />
-                            )}
-                            Resend invite
-                          </Button>
-                        )}
-                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -542,6 +524,13 @@ export function BuildingsDirectoryTab() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <UnitDetailSheet
+        open={!!activeUnitId}
+        unitId={activeUnitId}
+        onOpenChange={(o) => { if (!o) setActiveUnitId(null); }}
+        onChanged={() => void load()}
+      />
 
       {inviteUnit && (
         <InviteOwnerDialog
