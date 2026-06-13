@@ -19,16 +19,19 @@ type Invoice = {
   type: "rent" | "service_charge" | "utility";
   amount: number;
   vat_amount: number;
-  status: "pending" | "paid" | "unpaid" | "overdue";
+  status: "pending" | "submitted" | "paid" | "unpaid" | "overdue";
   due_date: string;
   reference_code: string;
   lease_id: string;
   landlord_iban: string;
   landlord_name: string | null;
+  latest_receipt_at: string | null;
+  latest_remarks: string | null;
 };
 
 const statusVariant: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
   paid: "secondary",
+  submitted: "default",
   pending: "outline",
   unpaid: "outline",
   overdue: "destructive",
@@ -44,14 +47,14 @@ export function RentTab() {
     enabled: !!user,
     queryKey: ["tenant-invoices", user?.id],
     queryFn: async () => {
-      // Idempotent overdue sweep — fallback in case the cron has not run today
+      // Idempotent overdue sweep — only flips pending past due; submitted is never touched
       await supabase.rpc("mark_overdue_invoices");
-      // RLS narrows invoices to those on this tenant's lease(s)
       const { data, error } = await supabase
         .from("invoices")
         .select(`
           id, type, amount, vat_amount, status, due_date, reference_code, lease_id,
-          leases:lease_id ( property_id, properties:property_id ( landlord_id, landlords:landlord_id ( iban ) ) )
+          leases:lease_id ( property_id, properties:property_id ( landlord_id, landlords:landlord_id ( iban ) ) ),
+          receipt_uploads ( created_at, verified_status, landlord_remarks )
         `)
         .order("due_date", { ascending: true });
       if (error) throw error;
@@ -65,24 +68,34 @@ export function RentTab() {
         reference_code: string;
         lease_id: string;
         leases: { properties: { landlords: { iban: string } | null } | null } | null;
+        receipt_uploads: { created_at: string; verified_status: string; landlord_remarks: string | null }[] | null;
       };
-      return ((data ?? []) as unknown as Row[]).map((row): Invoice => ({
-        id: row.id,
-        type: row.type,
-        amount: Number(row.amount),
-        vat_amount: Number(row.vat_amount),
-        status: row.status,
-        due_date: row.due_date,
-        reference_code: row.reference_code,
-        lease_id: row.lease_id,
-        landlord_iban: row.leases?.properties?.landlords?.iban ?? "",
-        landlord_name: null,
-      }));
+      return ((data ?? []) as unknown as Row[]).map((row): Invoice => {
+        const rs = (row.receipt_uploads ?? []).slice().sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+        const lastPending = rs.find((r) => r.verified_status === "pending");
+        const lastRejected = rs.find((r) => r.verified_status === "rejected");
+        return {
+          id: row.id,
+          type: row.type,
+          amount: Number(row.amount),
+          vat_amount: Number(row.vat_amount),
+          status: row.status,
+          due_date: row.due_date,
+          reference_code: row.reference_code,
+          lease_id: row.lease_id,
+          landlord_iban: row.leases?.properties?.landlords?.iban ?? "",
+          landlord_name: null,
+          latest_receipt_at: lastPending?.created_at ?? null,
+          latest_remarks: lastRejected && !lastPending ? lastRejected.landlord_remarks : null,
+        };
+      });
     },
   });
 
   const totals = {
-    pending: invoices.filter((i) => i.status !== "paid").reduce((s, i) => s + i.amount + i.vat_amount, 0),
+    pending: invoices
+      .filter((i) => i.status !== "paid" && i.status !== "submitted")
+      .reduce((s, i) => s + i.amount + i.vat_amount, 0),
     count: invoices.filter((i) => i.status !== "paid").length,
     overdue: invoices.filter((i) => i.status === "overdue").length,
   };
