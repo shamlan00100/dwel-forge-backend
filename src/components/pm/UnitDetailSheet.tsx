@@ -100,12 +100,10 @@ export function UnitDetailSheet({ open, onOpenChange, unitId, onChanged }: Props
     const { data: u } = await supabase
       .from("properties")
       .select(`id, unit_number, building_id, area_sqm, unit_mode, status, landlord_id, landlord_claimed_at,
-               buildings:building_id ( name ),
-               landlord_profile:profiles!properties_landlord_id_fkey ( full_name, phone )`)
+               buildings:building_id ( name )`)
       .eq("id", unitId)
       .maybeSingle();
-    // profiles is not FK-linked to properties via constraint name above; do a second query
-    const unitRow = u as unknown as UnitRow | null;
+    const unitRow = (u ? { ...u, landlord_profile: null } : null) as unknown as UnitRow | null;
     if (unitRow && unitRow.landlord_id) {
       const { data: p } = await supabase
         .from("profiles").select("full_name, phone").eq("id", unitRow.landlord_id).maybeSingle();
