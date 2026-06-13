@@ -1,0 +1,1 @@
+ALTER VIEW public.owner_voting_status SET (security_invoker = true);
