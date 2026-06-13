@@ -247,6 +247,9 @@ export function HoaGovernanceTab() {
       p_channel: "in_person", p_owner_id: ownerId,
     });
     if (error) toast.error(error.message); else { toast.success("Vote recorded"); void load(); }
+  }
+
+
 
   async function setQuorumMet(id: string, value: boolean) {
     const { error } = await supabase.from("agm_meetings").update({ quorum_met: value }).eq("id", id);
