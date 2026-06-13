@@ -229,6 +229,10 @@ export function HoaAgmTab() {
     const mine = rsvpFor(m.id);
     const status = mine?.response;
     const agenda = m.agenda;
+    const hasActiveProxy = myProxies.some((p) => p.agm_meeting_id === m.id && p.status === "active");
+    const hasArrears = myStatus.find((s) => s.building_id === m.building_id)?.has_arrears ?? false;
+    const votingOpen = m.voting_status === "open";
+    const voteFor = (itemId: string) => myVotes.find((v) => v.meeting_id === m.id && v.agenda_item_id === itemId)?.vote;
     return (
       <li key={m.id} className="rounded-md border p-3 text-sm">
         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -241,16 +245,54 @@ export function HoaAgmTab() {
               {new Date(m.scheduled_at).toLocaleString()}{m.location ? ` · ${m.location}` : ""}
             </p>
           </div>
-          <Badge variant="outline">{m.status}</Badge>
+          <div className="flex flex-wrap gap-1">
+            <Badge variant="outline">{m.status}</Badge>
+            <Badge variant={votingOpen ? "default" : "outline"}>voting {m.voting_status.replace("_"," ")}</Badge>
+          </div>
         </div>
         {agenda.length > 0 && (
-          <ul className="mt-2 list-disc pl-5 text-xs text-muted-foreground">
-            {agenda.map((a) => (
-              <li key={a.id}>
-                {a.title}
-                {a.resolution_type !== "ordinary" && <Badge variant="outline" className="ml-2 text-[10px]">{a.resolution_type}</Badge>}
-              </li>
-            ))}
+          <ul className="mt-2 space-y-2 text-xs">
+            {agenda.map((a) => {
+              const my = voteFor(a.id);
+              const ordinaryBlocked = a.resolution_type === "ordinary" && hasArrears;
+              const blocked = !votingOpen || hasActiveProxy || ordinaryBlocked;
+              const reason = !votingOpen
+                ? "Voting is not open"
+                : hasActiveProxy
+                ? "Your proxy holder votes on your behalf"
+                : ordinaryBlocked
+                ? "You have unpaid service charges past due — cannot vote on ordinary resolutions (Art 59)"
+                : "";
+              return (
+                <li key={a.id} className="rounded-md border p-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-medium text-foreground">{a.title}</span>
+                    {a.resolution_type !== "ordinary" && <Badge variant="outline" className="text-[10px]">{a.resolution_type}</Badge>}
+                  </div>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <div className="mt-2 flex flex-wrap gap-1">
+                          {(["yes","no","abstain"] as const).map((v) => (
+                            <Button
+                              key={v}
+                              size="sm"
+                              variant={my === v ? "default" : "outline"}
+                              disabled={blocked}
+                              onClick={() => void castVote(m.id, a.id, v)}
+                            >{v}</Button>
+                          ))}
+                          {my && <Badge variant="secondary" className="self-center">your vote: {my}</Badge>}
+                        </div>
+                      </TooltipTrigger>
+                      {blocked && reason && (
+                        <TooltipContent><p className="max-w-xs text-xs">{reason}</p></TooltipContent>
+                      )}
+                    </Tooltip>
+                  </TooltipProvider>
+                </li>
+              );
+            })}
           </ul>
         )}
         <div className="mt-3 flex flex-wrap items-center gap-2">
