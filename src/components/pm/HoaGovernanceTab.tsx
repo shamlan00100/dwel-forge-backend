@@ -236,6 +236,18 @@ export function HoaGovernanceTab() {
     if (error) toast.error(error.message); else { toast.success("Meeting removed"); void load(); }
   }
 
+  async function setVotingStatus(id: string, status: "not_open" | "open" | "closed") {
+    const { error } = await supabase.rpc("set_agm_voting_status", { p_meeting_id: id, p_status: status });
+    if (error) toast.error(error.message); else { toast.success(`Voting ${status.replace("_"," ")}`); void load(); }
+  }
+
+  async function recordInPersonVote(meetingId: string, agendaItemId: string, ownerId: string, vote: "yes" | "no" | "abstain") {
+    const { error } = await supabase.rpc("cast_agm_vote", {
+      p_meeting_id: meetingId, p_agenda_item_id: agendaItemId, p_vote: vote,
+      p_channel: "in_person", p_owner_id: ownerId,
+    });
+    if (error) toast.error(error.message); else { toast.success("Vote recorded"); void load(); }
+
   async function setQuorumMet(id: string, value: boolean) {
     const { error } = await supabase.from("agm_meetings").update({ quorum_met: value }).eq("id", id);
     if (error) toast.error(error.message); else void load();
