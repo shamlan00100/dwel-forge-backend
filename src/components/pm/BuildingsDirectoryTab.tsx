@@ -511,15 +511,7 @@ export function BuildingsDirectoryTab() {
         onChanged={() => void load()}
       />
 
-      {inviteUnit && (
-        <InviteOwnerDialog
-          propertyId={inviteUnit.id}
-          unitLabel={`${inviteUnit.unit_number} · ${inviteUnit.building_name}`}
-          open={!!inviteUnit}
-          onOpenChange={(o) => { if (!o) setInviteUnit(null); }}
-          onInvited={() => void load()}
-        />
-      )}
+
 
       <Dialog open={!!addUnitFor} onOpenChange={(o) => { if (!o) setAddUnitFor(null); }}>
         <DialogContent>
