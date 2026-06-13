@@ -39,13 +39,14 @@ const EXPECTED_COLS = [
   "owner_full_name", "owner_email", "owner_phone", "owner_cpr", "owner_iban",
   "tenant_full_name", "tenant_email", "tenant_phone", "tenant_cpr",
   "lease_start", "lease_end", "monthly_rent_bhd", "moj_registration_ref",
+  "owner_opening_balance_bhd",
 ];
 
 const SAMPLE_CSV = [
   EXPECTED_COLS.join(","),
-  `A-101,85.5,investor,Ahmed Al Khalifa,ahmed@example.com,+97333000001,123456789,BH00ABCD0000000000000001,Sara Hassan,sara@example.com,+97333000002,987654321,2024-01-01,2025-01-01,450.000,EJAR-2024-0001`,
-  `A-102,92,investor,Fatima Saleh,fatima@example.com,+97333000003,234567890,,,,,,,,, `.trim(),
-  `B-201,120,resident,Hassan Al Sayed,hassan@example.com,,,,,,,,,,,`,
+  `A-101,85.5,investor,Ahmed Al Khalifa,ahmed@example.com,+97333000001,123456789,BH00ABCD0000000000000001,Sara Hassan,sara@example.com,+97333000002,987654321,2024-01-01,2025-01-01,450.000,EJAR-2024-0001,0`,
+  `A-102,92,investor,Fatima Saleh,fatima@example.com,+97333000003,234567890,,,,,,,,,,150.500`,
+  `B-201,120,resident,Hassan Al Sayed,hassan@example.com,,,,,,,,,,,,`,
 ].join("\n");
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -103,6 +104,15 @@ function validateRow(raw: Record<string, string>, lineNo: number, seenUnits: Set
     errors.push("monthly_rent_bhd must be a non-negative number");
   }
 
+  const openingStr = get("owner_opening_balance_bhd");
+  let owner_opening_balance_bhd: number | undefined;
+  if (openingStr) {
+    const v = Number(openingStr);
+    if (!Number.isFinite(v)) errors.push("owner_opening_balance_bhd must be numeric");
+    else if (v < 0) errors.push("owner_opening_balance_bhd cannot be negative (credits not yet supported)");
+    else owner_opening_balance_bhd = v;
+  }
+
   // A tenant-bearing row should have a tenant email AND a complete lease block.
   const hasTenantInfo = !!(tenant_email || lease_start || lease_end || rentStr);
   if (hasTenantInfo) {
@@ -114,6 +124,9 @@ function validateRow(raw: Record<string, string>, lineNo: number, seenUnits: Set
   const warnings: string[] = [];
   if (hasTenantInfo && !owner_email) {
     warnings.push("lease has no owner — unit will be imported tenant-only");
+  }
+  if (owner_opening_balance_bhd && !owner_email) {
+    warnings.push("opening balance set on unit with no owner — will attach when owner accepts");
   }
 
   if (errors.length) return { ok: false, raw, errors, warnings, lineNo };
@@ -141,6 +154,7 @@ function validateRow(raw: Record<string, string>, lineNo: number, seenUnits: Set
       lease_end: lease_end ?? null,
       monthly_rent_bhd: monthly_rent_bhd ?? null,
       moj_registration_ref: get("moj_registration_ref") || null,
+      owner_opening_balance_bhd: owner_opening_balance_bhd ?? null,
     },
   };
 }
