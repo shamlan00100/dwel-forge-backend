@@ -78,7 +78,8 @@ export function BuildingsDirectoryTab() {
   const [bulkBusy, setBulkBusy] = useState(false);
   const [importFor, setImportFor] = useState<Building | null>(null);
   const [activeUnitId, setActiveUnitId] = useState<string | null>(null);
-  }
+
+
 
   function rangePreview(): string[] {
     const s = parseInt(bulkStart, 10);
