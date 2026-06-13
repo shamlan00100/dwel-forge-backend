@@ -84,7 +84,7 @@ export function ServiceChargesPanel() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("service_charge_invoices")
-        .select("id, building_id, property_id, landlord_id, period_start, period_end, due_date, area_sqm, opex_amount, capex_amount, total_amount, status, paid_at, paid_via, receipt_path")
+        .select("id, building_id, property_id, landlord_id, period_start, period_end, due_date, area_sqm, opex_amount, capex_amount, total_amount, status, paid_at, paid_via, receipt_path, billed_to, is_opening_balance")
         .eq("building_id", activeId)
         .eq("period_start", period)
         .order("created_at", { ascending: false });
@@ -95,7 +95,7 @@ export function ServiceChargesPanel() {
         opex_amount: Number(r.opex_amount),
         capex_amount: Number(r.capex_amount),
         total_amount: Number(r.total_amount),
-      })) as Invoice[];
+      })) as unknown as Invoice[];
     },
   });
 
