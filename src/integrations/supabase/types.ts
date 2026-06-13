@@ -30,6 +30,7 @@ export type Database = {
           status: string
           title: string
           updated_at: string
+          voting_status: string
         }
         Insert: {
           agenda?: Json
@@ -46,6 +47,7 @@ export type Database = {
           status?: string
           title: string
           updated_at?: string
+          voting_status?: string
         }
         Update: {
           agenda?: Json
@@ -62,6 +64,7 @@ export type Database = {
           status?: string
           title?: string
           updated_at?: string
+          voting_status?: string
         }
         Relationships: [
           {
@@ -197,6 +200,67 @@ export type Database = {
           {
             foreignKeyName: "agm_rsvps_owner_id_fkey"
             columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agm_votes: {
+        Row: {
+          agenda_item_id: string
+          cast_at: string
+          channel: string
+          created_at: string
+          id: string
+          meeting_id: string
+          owner_id: string
+          recorded_by: string | null
+          updated_at: string
+          vote: string
+        }
+        Insert: {
+          agenda_item_id: string
+          cast_at?: string
+          channel: string
+          created_at?: string
+          id?: string
+          meeting_id: string
+          owner_id: string
+          recorded_by?: string | null
+          updated_at?: string
+          vote: string
+        }
+        Update: {
+          agenda_item_id?: string
+          cast_at?: string
+          channel?: string
+          created_at?: string
+          id?: string
+          meeting_id?: string
+          owner_id?: string
+          recorded_by?: string | null
+          updated_at?: string
+          vote?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agm_votes_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
+            referencedRelation: "agm_meetings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agm_votes_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agm_votes_recorded_by_fkey"
+            columns: ["recorded_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -1974,6 +2038,16 @@ export type Database = {
       }
       bm_can_see_profile: { Args: { p_profile: string }; Returns: boolean }
       bm_can_see_property: { Args: { p_property: string }; Returns: boolean }
+      cast_agm_vote: {
+        Args: {
+          p_agenda_item_id: string
+          p_channel?: string
+          p_meeting_id: string
+          p_owner_id?: string
+          p_vote: string
+        }
+        Returns: string
+      }
       create_postponed_session: {
         Args: {
           p_location: string
@@ -2129,6 +2203,10 @@ export type Database = {
       }
       select_maintenance_quote: {
         Args: { p_quote_id: string }
+        Returns: undefined
+      }
+      set_agm_voting_status: {
+        Args: { p_meeting_id: string; p_status: string }
         Returns: undefined
       }
       tenant_claim_unit: { Args: { p_unit_key: string }; Returns: Json }
