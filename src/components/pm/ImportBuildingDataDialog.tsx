@@ -420,6 +420,10 @@ export function ImportBuildingDataDialog({ open, onOpenChange, buildingId, build
                 <p className="text-xs text-muted-foreground">Leases imported</p>
                 <p className="text-lg font-medium">{summary.leases_imported}</p>
               </div>
+              <div className="rounded-md border p-3">
+                <p className="text-xs text-muted-foreground">Opening balances recorded</p>
+                <p className="text-lg font-medium">{summary.opening_balances_recorded}</p>
+              </div>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="outline" onClick={downloadInviteTokens}>
