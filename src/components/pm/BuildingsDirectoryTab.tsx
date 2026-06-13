@@ -452,6 +452,18 @@ export function BuildingsDirectoryTab() {
                       <Button size="sm" variant="default" onClick={() => setImportFor(b)}>
                         <FileUp className="mr-1.5 h-3.5 w-3.5" /> Import CSV
                       </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={async () => {
+                          const { data, error } = await supabase.rpc("generate_rent_invoices", { p_property: null });
+                          if (error) return toast.error(error.message);
+                          const row = Array.isArray(data) ? data[0] : data;
+                          toast.success(`Generated ${row?.created ?? 0} · skipped ${row?.skipped ?? 0}`);
+                        }}
+                      >
+                        <Receipt className="mr-1.5 h-3.5 w-3.5" /> Generate rent
+                      </Button>
                     </div>
                   </div>
                 </CardContent>
