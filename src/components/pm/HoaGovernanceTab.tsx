@@ -95,6 +95,7 @@ export function HoaGovernanceTab() {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [rsvps, setRsvps] = useState<Rsvp[]>([]);
   const [proxies, setProxies] = useState<Proxy[]>([]);
+  const [votes, setVotes] = useState<AgmVote[]>([]);
   const [capex, setCapex] = useState<Capex[]>([]);
   const [properties, setProperties] = useState<Property[]>([]);
   const [ownerStatuses, setOwnerStatuses] = useState<OwnerStatus[]>([]);
