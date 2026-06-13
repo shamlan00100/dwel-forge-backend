@@ -169,6 +169,7 @@ export function ReceiptApprovalTab() {
 
   return (
     <div className="space-y-4">
+      <RentInvoicesPanel />
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>{t("landlord.verificationQueue")}</CardTitle>
