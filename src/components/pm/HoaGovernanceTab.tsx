@@ -135,11 +135,12 @@ export function HoaGovernanceTab() {
     const [
       { data: bs }, { data: bm }, { data: bl }, { data: ms }, { data: rs },
       { data: px }, { data: cx }, { data: pr }, { data: ov }, { data: bd }, { data: cd },
+      { data: vt },
     ] = await Promise.all([
       supabase.from("buildings").select("id,name"),
       supabase.from("oa_board_members").select("id,building_id,profile_id,role,good_conduct_status,is_resident,term_start,term_end,created_at"),
       supabase.from("hoa_backlog_plans").select("id,landlord_id,building_id,total_backlog_amount,suggested_monthly_add_on,plan_duration_months,warnings_count,is_active"),
-      supabase.from("agm_meetings").select("id,building_id,title,scheduled_at,location,status,agenda,quorum_met,is_postponed_session,parent_meeting_id,minutes_path").order("scheduled_at", { ascending: false }),
+      supabase.from("agm_meetings").select("id,building_id,title,scheduled_at,location,status,agenda,quorum_met,is_postponed_session,parent_meeting_id,minutes_path,voting_status").order("scheduled_at", { ascending: false }),
       supabase.from("agm_rsvps").select("id,meeting_id,owner_id,response"),
       supabase.from("agm_proxies").select("id,agm_meeting_id,building_id,owner_id,proxy_holder_id,status,agenda_votes"),
       supabase.from("capex_projects").select("id,building_id,title,description,estimated_cost,actual_cost,status,start_date,end_date,contractor_name").order("created_at", { ascending: false }),
@@ -147,6 +148,7 @@ export function HoaGovernanceTab() {
       supabase.from("owner_voting_status").select("building_id,landlord_id,units_count,total_area_sqm,has_arrears"),
       supabase.from("oa_board_member_documents").select("id,board_member_id,doc_type,file_name,file_path"),
       supabase.from("capex_documents").select("id,capex_project_id,doc_type,file_name,file_path"),
+      supabase.from("agm_votes").select("id,meeting_id,agenda_item_id,owner_id,vote,channel"),
     ]);
     setBuildings((bs ?? []) as Building[]);
     const props = (pr ?? []) as Property[];
@@ -171,6 +173,7 @@ export function HoaGovernanceTab() {
     setBoardDocs((bd ?? []) as BoardDoc[]);
     setCapexDocs((cd ?? []) as CapexDoc[]);
     setOwnerNames(nameMap);
+    setVotes((vt ?? []) as AgmVote[]);
   }, []);
 
   const boardOwnerOptions = useMemo(() => {
