@@ -719,20 +719,24 @@ export function HoaGovernanceTab() {
 // ---- Meeting card with quorum + per-item tally + postpone ----
 
 function MeetingCard({
-  meeting, properties, ownerStatuses, rsvps, proxies, ownerNames,
+  meeting, properties, ownerStatuses, rsvps, proxies, votes, ownerNames,
   buildingName, onDelete, onStatusChange, onQuorumSet, onPostpone,
+  onSetVoting, onRecordVote,
 }: {
   meeting: Meeting;
   properties: Property[];
   ownerStatuses: OwnerStatus[];
   rsvps: Rsvp[];
   proxies: Proxy[];
+  votes: AgmVote[];
   ownerNames: Map<string, string>;
   buildingName: string;
   onDelete: () => void;
   onStatusChange: (s: string) => void;
   onQuorumSet: (v: boolean) => void;
   onPostpone: () => void;
+  onSetVoting: (s: "not_open" | "open" | "closed") => void;
+  onRecordVote: (agendaItemId: string, ownerId: string, vote: "yes" | "no" | "abstain") => void;
 }) {
   const [weighted, setWeighted] = useState(false);
 
@@ -747,7 +751,8 @@ function MeetingCard({
   );
   const activeProxies = proxies.filter((p) => p.agm_meeting_id === meeting.id && p.status === "active");
   const proxyGrantors = new Set(activeProxies.map((p) => p.owner_id));
-  const presentOwners = new Set<string>([...accepted, ...proxyGrantors]);
+  const electronicVoters = new Set(votes.filter((v) => v.channel === "electronic").map((v) => v.owner_id));
+  const presentOwners = new Set<string>([...accepted, ...proxyGrantors, ...electronicVoters]);
 
   const required = Math.ceil(totalOwners * 0.5);
   const quorumOk = presentOwners.size >= required;
@@ -762,38 +767,51 @@ function MeetingCard({
     return { raw: share, capped, wasCapped: share > 0.5 };
   }
 
-  // Compute per-agenda-item tally
+  // owner_id -> all building owners (for in-person voting controls)
+  const ownerList = bldgOwners.map((o) => ({
+    id: o.landlord_id,
+    name: ownerNames.get(o.landlord_id) ?? o.landlord_id.slice(0, 6),
+  }));
+
+  // Compute per-agenda-item tally — one vote per owner max; proxy grantors counted via proxy only.
   const itemTallies = meeting.agenda.map((item) => {
     const eligibleArrears = item.resolution_type === "ordinary";
-    const voters: { owner_id: string; vote: "yes" | "no" | "abstain"; viaProxy: boolean }[] = [];
+    type Voter = { owner_id: string; vote: "yes" | "no" | "abstain"; channel: "electronic" | "in_person" | "proxy" };
+    const byOwner = new Map<string, Voter>();
 
-    for (const owner_id of accepted) {
-      const o = bldgOwners.find((x) => x.landlord_id === owner_id);
-      if (eligibleArrears && o?.has_arrears) continue;
-      // accepted attendees: vote unknown until in-meeting; treat as not yet voted
-      voters.push({ owner_id, vote: "abstain", viaProxy: false });
-    }
+    // Proxies first (authoritative for grantor)
     for (const p of activeProxies) {
       const o = bldgOwners.find((x) => x.landlord_id === p.owner_id);
       if (eligibleArrears && o?.has_arrears) continue;
       const av = (p.agenda_votes as { votes?: { agenda_item_id: string; vote: "yes" | "no" | "abstain" }[] } | null) ?? null;
       const entry = av?.votes?.find((v) => v.agenda_item_id === item.id);
-      voters.push({ owner_id: p.owner_id, vote: entry?.vote ?? "abstain", viaProxy: true });
+      byOwner.set(p.owner_id, { owner_id: p.owner_id, vote: entry?.vote ?? "abstain", channel: "proxy" });
+    }
+    // Direct votes (skip if owner already counted via proxy)
+    for (const v of votes.filter((vv) => vv.agenda_item_id === item.id)) {
+      if (byOwner.has(v.owner_id)) continue;
+      const o = bldgOwners.find((x) => x.landlord_id === v.owner_id);
+      if (eligibleArrears && o?.has_arrears) continue;
+      byOwner.set(v.owner_id, { owner_id: v.owner_id, vote: v.vote, channel: v.channel });
     }
 
+    const voters = Array.from(byOwner.values());
     let yes = 0, no = 0, abstain = 0;
-    let yesWeight = 0, totalWeight = 0;
+    let yesWeight = 0;
+    let chElectronic = 0, chInPerson = 0, chProxy = 0;
     const cappedOwners: string[] = [];
     for (const v of voters) {
       if (weighted) {
         const w = ownerWeight(v.owner_id);
         if (w.wasCapped) cappedOwners.push(v.owner_id);
-        totalWeight += w.capped;
         if (v.vote === "yes") yesWeight += w.capped;
       }
       if (v.vote === "yes") yes++;
       else if (v.vote === "no") no++;
       else abstain++;
+      if (v.channel === "electronic") chElectronic++;
+      else if (v.channel === "in_person") chInPerson++;
+      else chProxy++;
     }
     const cast = yes + no;
     const ordinaryPass = cast > 0 && yes > no;
@@ -811,8 +829,10 @@ function MeetingCard({
       item.resolution_type === "ordinary" ? "majority of votes cast (Art 63)"
       : item.resolution_type === "special" ? "≥60% area + ≥60% owners (Art 64)"
       : "≥90% area + ≥90% owners (Art 89)";
-    return { item, yes, no, abstain, voters: voters.length, pass, threshold, cappedOwners };
+    return { item, yes, no, abstain, voters: voters.length, pass, threshold, cappedOwners,
+             chElectronic, chInPerson, chProxy, voterRecords: voters };
   });
+
 
   return (
     <div className="rounded-md border p-3">
