@@ -473,12 +473,15 @@ export function HoaGovernanceTab() {
                     ownerStatuses={ownerStatuses}
                     rsvps={rsvps}
                     proxies={proxies}
+                    votes={votes.filter((v) => v.meeting_id === m.id)}
                     ownerNames={ownerNames}
                     buildingName={buildingName(m.building_id)}
                     onDelete={() => void deleteMeeting(m.id)}
                     onStatusChange={(s) => void updateMeetingStatus(m.id, s)}
                     onQuorumSet={(v) => void setQuorumMet(m.id, v)}
                     onPostpone={() => void postponeMeeting(m)}
+                    onSetVoting={(s) => void setVotingStatus(m.id, s)}
+                    onRecordVote={(itemId, ownerId, vote) => void recordInPersonVote(m.id, itemId, ownerId, vote)}
                   />
                 ))}
               </div>
