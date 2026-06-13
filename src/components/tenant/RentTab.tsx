@@ -155,7 +155,21 @@ export function RentTab() {
                     <TableCell>{inv.due_date}</TableCell>
                     <TableCell className="font-mono text-xs">{inv.reference_code}</TableCell>
                     <TableCell className="text-right font-medium">{formatBHD(inv.amount + inv.vat_amount)}</TableCell>
-                    <TableCell><Badge variant={statusVariant[inv.status]}>{inv.status}</Badge></TableCell>
+                    <TableCell>
+                      <div className="flex flex-col items-start gap-0.5">
+                        <Badge variant={statusVariant[inv.status]}>
+                          {inv.status === "submitted" ? "Awaiting landlord approval" : inv.status}
+                        </Badge>
+                        {inv.status === "submitted" && inv.latest_receipt_at && (
+                          <span className="text-[10px] text-muted-foreground">
+                            uploaded {new Date(inv.latest_receipt_at).toISOString().slice(0, 10)}
+                          </span>
+                        )}
+                        {inv.latest_remarks && inv.status !== "submitted" && (
+                          <span className="text-[10px] text-destructive">Rejected: {inv.latest_remarks}</span>
+                        )}
+                      </div>
+                    </TableCell>
                     <TableCell className="text-right">
                       {inv.status === "paid" ? (
                         <Button size="sm" variant="ghost" onClick={() => openInvoicePdf({
@@ -171,9 +185,11 @@ export function RentTab() {
                         })}>
                           <FileText className="mr-2 h-3 w-3" /> Invoice
                         </Button>
+                      ) : inv.status === "submitted" ? (
+                        <span className="text-xs text-muted-foreground">—</span>
                       ) : inv.type === "rent" ? (
                         <Button size="sm" onClick={() => setActive(inv)}>
-                          {t("tenant.payRent")}
+                          {inv.latest_remarks ? "Re-upload" : t("tenant.payRent")}
                         </Button>
                       ) : (
                         <Button size="sm" variant="secondary" onClick={() => toast.info(t("tenant.cardCheckoutSoon"))}>
