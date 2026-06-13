@@ -845,6 +845,8 @@ export type Database = {
           due_date: string
           id: string
           lease_id: string
+          note: string | null
+          period_start: string | null
           reference_code: string
           status: Database["public"]["Enums"]["invoice_status"]
           type: Database["public"]["Enums"]["invoice_type"]
@@ -857,6 +859,8 @@ export type Database = {
           due_date: string
           id?: string
           lease_id: string
+          note?: string | null
+          period_start?: string | null
           reference_code: string
           status?: Database["public"]["Enums"]["invoice_status"]
           type: Database["public"]["Enums"]["invoice_type"]
@@ -869,6 +873,8 @@ export type Database = {
           due_date?: string
           id?: string
           lease_id?: string
+          note?: string | null
+          period_start?: string | null
           reference_code?: string
           status?: Database["public"]["Enums"]["invoice_status"]
           type?: Database["public"]["Enums"]["invoice_type"]
@@ -2022,6 +2028,7 @@ export type Database = {
       }
     }
     Functions: {
+      _rent_ref_code: { Args: never; Returns: string }
       accept_unit_invite: { Args: { p_token: string }; Returns: Json }
       admin_accept_invite_for: {
         Args: { p_token: string; p_user_id: string }
@@ -2048,6 +2055,15 @@ export type Database = {
         }
         Returns: string
       }
+      create_adhoc_rent_invoice: {
+        Args: {
+          p_amount: number
+          p_due: string
+          p_lease: string
+          p_note?: string
+        }
+        Returns: string
+      }
       create_postponed_session: {
         Args: {
           p_location: string
@@ -2057,6 +2073,13 @@ export type Database = {
         Returns: string
       }
       current_pm_id: { Args: never; Returns: string }
+      generate_rent_invoices: {
+        Args: { p_property?: string }
+        Returns: {
+          created: number
+          skipped: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -2125,6 +2148,7 @@ export type Database = {
           units: string
         }[]
       }
+      mark_overdue_invoices: { Args: never; Returns: number }
       peek_unit_invite: {
         Args: { p_token: string }
         Returns: {

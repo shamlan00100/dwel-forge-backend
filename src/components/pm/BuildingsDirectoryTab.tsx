@@ -16,7 +16,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BAHRAIN_AREAS } from "@/lib/bahrain-areas";
 import { Textarea } from "@/components/ui/textarea";
-import { Building2, Copy, Crown, FileUp, Layers, Loader2, Mail, Pencil, Plus, Trash2 } from "lucide-react";
+import { Building2, Copy, Crown, FileUp, Layers, Loader2, Mail, Pencil, Plus, Receipt, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { InviteOwnerDialog } from "./InviteOwnerDialog";
 import { ImportBuildingDataDialog } from "./ImportBuildingDataDialog";
@@ -451,6 +451,18 @@ export function BuildingsDirectoryTab() {
                       </Button>
                       <Button size="sm" variant="default" onClick={() => setImportFor(b)}>
                         <FileUp className="mr-1.5 h-3.5 w-3.5" /> Import CSV
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={async () => {
+                          const { data, error } = await supabase.rpc("generate_rent_invoices", { p_property: undefined });
+                          if (error) return toast.error(error.message);
+                          const row = Array.isArray(data) ? data[0] : data;
+                          toast.success(`Generated ${row?.created ?? 0} · skipped ${row?.skipped ?? 0}`);
+                        }}
+                      >
+                        <Receipt className="mr-1.5 h-3.5 w-3.5" /> Generate rent
                       </Button>
                     </div>
                   </div>

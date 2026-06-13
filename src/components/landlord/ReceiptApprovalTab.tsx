@@ -13,6 +13,7 @@ import { getSignedUrl } from "@/lib/storage";
 import { formatBHD } from "@/lib/currency";
 import { openInvoicePdf } from "@/lib/invoice-pdf";
 import { MuteRemindersModal } from "./MuteRemindersModal";
+import { RentInvoicesPanel } from "./RentInvoicesPanel";
 import { toast } from "sonner";
 
 type Receipt = {
@@ -168,6 +169,7 @@ export function ReceiptApprovalTab() {
 
   return (
     <div className="space-y-4">
+      <RentInvoicesPanel />
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>{t("landlord.verificationQueue")}</CardTitle>
