@@ -13,6 +13,7 @@ import { getSignedUrl } from "@/lib/storage";
 import { formatBHD } from "@/lib/currency";
 import { openInvoicePdf } from "@/lib/invoice-pdf";
 import { MuteRemindersModal } from "./MuteRemindersModal";
+import { RentInvoicesPanel } from "./RentInvoicesPanel";
 import { toast } from "sonner";
 
 type Receipt = {
