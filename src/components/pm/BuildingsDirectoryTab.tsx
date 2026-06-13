@@ -456,7 +456,7 @@ export function BuildingsDirectoryTab() {
                         size="sm"
                         variant="outline"
                         onClick={async () => {
-                          const { data, error } = await supabase.rpc("generate_rent_invoices", { p_property: null });
+                          const { data, error } = await supabase.rpc("generate_rent_invoices", { p_property: undefined });
                           if (error) return toast.error(error.message);
                           const row = Array.isArray(data) ? data[0] : data;
                           toast.success(`Generated ${row?.created ?? 0} · skipped ${row?.skipped ?? 0}`);
