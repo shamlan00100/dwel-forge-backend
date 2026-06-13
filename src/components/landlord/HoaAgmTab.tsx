@@ -214,6 +214,17 @@ export function HoaAgmTab() {
     setDeclineFor(null); setDeclineNote("");
   }
 
+  async function castVote(meetingId: string, agendaItemId: string, vote: "yes" | "no" | "abstain") {
+    const { error } = await supabase.rpc("cast_agm_vote", {
+      p_meeting_id: meetingId, p_agenda_item_id: agendaItemId, p_vote: vote,
+      p_channel: "electronic", p_owner_id: null,
+    });
+    if (error) toast.error(error.message);
+    else { toast.success("Vote recorded"); await qc.invalidateQueries({ queryKey: ["agm-votes-mine"] }); }
+  }
+
+
+
   function renderMeetingItem(m: Meeting) {
     const mine = rsvpFor(m.id);
     const status = mine?.response;
