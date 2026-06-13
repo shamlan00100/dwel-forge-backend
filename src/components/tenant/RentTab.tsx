@@ -44,6 +44,8 @@ export function RentTab() {
     enabled: !!user,
     queryKey: ["tenant-invoices", user?.id],
     queryFn: async () => {
+      // Idempotent overdue sweep — fallback in case the cron has not run today
+      await supabase.rpc("mark_overdue_invoices");
       // RLS narrows invoices to those on this tenant's lease(s)
       const { data, error } = await supabase
         .from("invoices")
