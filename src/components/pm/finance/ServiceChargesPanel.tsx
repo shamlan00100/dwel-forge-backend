@@ -30,7 +30,7 @@ type Invoice = {
   id: string;
   building_id: string;
   property_id: string;
-  landlord_id: string;
+  landlord_id: string | null;
   period_start: string;
   period_end: string;
   due_date: string;
@@ -42,6 +42,8 @@ type Invoice = {
   paid_at: string | null;
   paid_via: string | null;
   receipt_path: string | null;
+  billed_to: "owner" | "unassigned";
+  is_opening_balance: boolean;
 };
 
 export function ServiceChargesPanel() {
@@ -115,15 +117,23 @@ export function ServiceChargesPanel() {
     };
   }, [activeId, qc]);
 
+  // Collection % excludes opening balances and ownerless invoices
   const totals = invoices.reduce(
     (acc, i) => {
       acc.billed += i.total_amount;
       if (i.status === "paid") acc.collected += i.total_amount;
       else acc.outstanding += i.total_amount;
+      if (!i.is_opening_balance && i.billed_to === "owner") {
+        acc.collectionBilled += i.total_amount;
+        if (i.status === "paid") acc.collectionPaid += i.total_amount;
+      }
       return acc;
     },
-    { billed: 0, collected: 0, outstanding: 0 },
+    { billed: 0, collected: 0, outstanding: 0, collectionBilled: 0, collectionPaid: 0 },
   );
+  const collectionPct = totals.collectionBilled > 0
+    ? Math.round((totals.collectionPaid / totals.collectionBilled) * 100)
+    : null;
 
   async function generate() {
     if (!activeId) return;
