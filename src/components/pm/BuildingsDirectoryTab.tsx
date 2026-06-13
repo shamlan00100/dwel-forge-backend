@@ -16,7 +16,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BAHRAIN_AREAS } from "@/lib/bahrain-areas";
 import { Textarea } from "@/components/ui/textarea";
-import { Building2, Copy, Crown, FileUp, Layers, Loader2, Mail, Pencil, Plus, Trash2 } from "lucide-react";
+import { Building2, Copy, Crown, FileUp, Layers, Loader2, Mail, Pencil, Plus, Receipt, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { InviteOwnerDialog } from "./InviteOwnerDialog";
 import { ImportBuildingDataDialog } from "./ImportBuildingDataDialog";
