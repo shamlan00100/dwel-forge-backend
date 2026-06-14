@@ -5,9 +5,9 @@ import { useAuth } from "@/lib/auth-context";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "dwel.io — Property OS for the GCC" },
+      { title: "dwelbh — Property OS for the GCC" },
       { name: "description", content: "RERA-compliant Property OS for institutional real estate in Bahrain and the GCC — zero-fee rent collection, HOA & AGM, owner transparency." },
-      { property: "og:title", content: "dwel.io — Property OS for the GCC" },
+      { property: "og:title", content: "dwelbh — Property OS for the GCC" },
       { property: "og:description", content: "Property management built for Bahrain." },
     ],
   }),
@@ -1347,7 +1347,7 @@ for <em>Institutional</em><br>
 </h1>
 
 <p class="hero-sub">
-dwel.io unites <strong>property managers, owners, and tenants</strong> under one RERA-compliant platform — automating rent collection, HOA billing, AGM voting, and municipal tax tracking across the GCC's premium freehold zones.
+dwelbh unites <strong>property managers, owners, and tenants</strong> under one RERA-compliant platform — automating rent collection, HOA billing, AGM voting, and municipal tax tracking across the GCC's premium freehold zones.
 </p>
 
 <div class="hero-actions">
@@ -1579,7 +1579,7 @@ Audited receipt auto-archived
 <div class="aud-ghost">PM</div>
 <div class="aud-role">Property Manager</div>
 <div class="aud-title">The Institutional<br><em>Operator</em></div>
-<div class="aud-desc">Institutional and boutique property management firms operating in Bahrain's premium freehold developments. dwel.io replaces the manual back-office with a compliant, automated operating layer — from day one.</div>
+<div class="aud-desc">Institutional and boutique property management firms operating in Bahrain's premium freehold developments. dwelbh replaces the manual back-office with a compliant, automated operating layer — from day one.</div>
 <ul class="aud-feats">
 <li class="aud-feat">Automated rent reconciliation across all units</li>
 <li class="aud-feat">RERA audit report generation on demand</li>
@@ -1623,7 +1623,7 @@ Audited receipt auto-archived
 <h2 class="sec-h2">Built <em>inside</em> Bahrain's<br>regulatory framework.</h2>
 <p class="sec-lead">Architected from day one around Bahrain's environment — not retrofitted to it. Zero Central Bank licensing liability. Full RERA, CBB, and MoF alignment.</p>
 </div>
-<p class="problem-prose">Our zero-liability architecture means dwel.io <strong>never touches the money</strong> — tenants pay landlords directly. dwel.io is the audit layer, not the payment processor.</p>
+<p class="problem-prose">Our zero-liability architecture means dwelbh <strong>never touches the money</strong> — tenants pay landlords directly. dwelbh is the audit layer, not the payment processor.</p>
 </div>
 <div class="comp-badges sr d2">
 <div class="comp-badge">
@@ -1758,7 +1758,7 @@ Audited receipt auto-archived
 <div>
 <div class="footer-col-title">Company</div>
 <ul class="footer-links">
-<li><a href="#">About dwel.io</a></li>
+<li><a href="#">About dwelbh</a></li>
 <li><a href="#">Founding Partners</a></li>
 <li><a href="#">Blog</a></li>
 <li><a href="#">Careers</a></li>
@@ -1776,7 +1776,7 @@ Audited receipt auto-archived
 </div>
 </div>
 <div class="footer-bottom">
-<div class="footer-legal">© 2025 dwel.io · Bahrain · All rights reserved</div>
+<div class="footer-legal">© 2025 dwelbh · Bahrain · All rights reserved</div>
 <div class="footer-badges">
 <span class="f-badge">RERA Aligned</span>
 <span class="f-badge">CBB Framework</span>

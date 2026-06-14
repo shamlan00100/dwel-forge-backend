@@ -81,18 +81,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "dwel.io — Bahrain PropTech" },
+      { title: "dwelbh — Bahrain PropTech" },
       {
         name: "description",
         content:
           "Bahrain-localized property management SaaS: direct Fawri+ rent settlement, RERA reporting, and Owners Association tooling.",
       },
-      { property: "og:title", content: "dwel.io — Bahrain PropTech" },
+      { property: "og:title", content: "dwelbh — Bahrain PropTech" },
       {
         property: "og:description",
         content: "Property management built for Bahrain.",
       },
-      { name: "twitter:title", content: "dwel.io — Bahrain PropTech" },
+      { name: "twitter:title", content: "dwelbh — Bahrain PropTech" },
       { name: "description", content: "A B2B PropTech SaaS platform for Bahrain, managing properties, tenants, landlords, and financial transactions." },
       { property: "og:description", content: "A B2B PropTech SaaS platform for Bahrain, managing properties, tenants, landlords, and financial transactions." },
       { name: "twitter:description", content: "A B2B PropTech SaaS platform for Bahrain, managing properties, tenants, landlords, and financial transactions." },

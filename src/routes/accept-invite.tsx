@@ -13,7 +13,7 @@ const search = z.object({ token: z.string().optional() });
 export const Route = createFileRoute("/accept-invite")({
   ssr: false,
   validateSearch: search,
-  head: () => ({ meta: [{ title: "Accept unit invite — dwel.io" }] }),
+  head: () => ({ meta: [{ title: "Accept unit invite — dwelbh" }] }),
   component: AcceptInvitePage,
 });
 
