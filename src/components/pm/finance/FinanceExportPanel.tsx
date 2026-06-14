@@ -50,7 +50,7 @@ export function FinanceExportPanel() {
         supabase.from("maintenance_tickets").select("id, title, status, urgency, estimated_cost, actual_cost, property_id, assigned_vendor_id, created_at").gte("created_at", from).lte("created_at", `${to}T23:59:59`),
       ]);
       const body = [
-        `Dwel.io Financial Report\nPeriod: ${from} to ${to}\nGenerated: ${new Date().toISOString()}\n`,
+        `Dwelbh Financial Report\nPeriod: ${from} to ${to}\nGenerated: ${new Date().toISOString()}\n`,
         section("Operating expenses", opex.data ?? []),
         section("CAPEX projects", capex.data ?? []),
         section("CAPEX payments", capexPay.data ?? []),
@@ -80,7 +80,7 @@ export function FinanceExportPanel() {
         supabase.from("hoa_backlog_plans").select("*"),
       ]);
       const body = [
-        `Dwel.io Operations / Governance Report\nPeriod: ${from} to ${to}\nGenerated: ${new Date().toISOString()}\n`,
+        `Dwelbh Operations / Governance Report\nPeriod: ${from} to ${to}\nGenerated: ${new Date().toISOString()}\n`,
         section("Buildings", buildings.data ?? []),
         section("OA Board members", board.data ?? []),
         section("AGM meetings", agm.data ?? []),

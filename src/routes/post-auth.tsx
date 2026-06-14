@@ -12,7 +12,7 @@ const HOME: Record<Database["public"]["Enums"]["app_role"], string> = {
 };
 
 export const Route = createFileRoute("/post-auth")({
-  head: () => ({ meta: [{ title: "dwel.io" }] }),
+  head: () => ({ meta: [{ title: "dwelbh" }] }),
   component: PostAuth,
 });
 

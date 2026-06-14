@@ -12,7 +12,7 @@ import { LangSwitcher } from "@/components/LangSwitcher";
 import { KeyRound, Building2 } from "lucide-react";
 
 export const Route = createFileRoute("/onboarding")({
-  head: () => ({ meta: [{ title: "dwel.io — Setup" }] }),
+  head: () => ({ meta: [{ title: "dwelbh — Setup" }] }),
   component: Onboarding,
 });
 

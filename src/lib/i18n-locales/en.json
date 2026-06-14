@@ -1,5 +1,5 @@
 {
-  "brand": "dwel.io",
+  "brand": "dwelbh",
   "tagline": "Bahrain's PropTech Operating System",
   "common": {
     "signIn": "Sign in",
@@ -47,11 +47,11 @@
     "switchToSignUp": "Need an account? Sign up",
     "switchToSignIn": "Already have an account? Sign in",
     "checkInbox": "Check your inbox to confirm your email.",
-    "welcome": "Welcome to dwel.io!",
+    "welcome": "Welcome to dwelbh!",
     "invalidCreds": "Invalid email or password."
   },
   "onboarding": {
-    "title": "Welcome to dwel.io",
+    "title": "Welcome to dwelbh",
     "subtitle": "A couple of quick questions to tailor your dashboard.",
     "qNationality": "Are you a foreign / offshore investor?",
     "qBahraini": "Local / GCC resident",
@@ -68,10 +68,10 @@
     "pmCompanyHint": "We use this to register your workspace and link buildings you create to your company."
   },
   "empty": {
-    "tenantTitle": "Welcome to dwel.io",
+    "tenantTitle": "Welcome to dwelbh",
     "tenantBody": "Enter the Unit Key provided by your landlord to unlock your apartment dashboard.",
     "tenantSuccess": "Connected to your unit.",
-    "landlordTitle": "Welcome to dwel.io",
+    "landlordTitle": "Welcome to dwelbh",
     "landlordBody": "Enter your Building Code to link your first property, or add a vacant property to get started.",
     "landlordSuccess": "Building linked.",
     "linkButton": "Link"
@@ -131,7 +131,7 @@
     "iban": "Landlord IBAN",
     "bankRef": "Bank confirmation reference (optional)",
     "zeroFee": "0% platform fee on rent",
-    "zeroFeeBody": "Funds move directly from your bank to the landlord via Fawri+. dwel.io never holds your money.",
+    "zeroFeeBody": "Funds move directly from your bank to the landlord via Fawri+. dwelbh never holds your money.",
     "reminderActive": "Reminder cadence active",
     "reminderCadence": "We remind 2 days before due, daily for 3 days after, then twice daily until settled — unless your landlord mutes reminders.",
     "bookAmenity": "Book an amenity",
@@ -343,7 +343,7 @@
     "warningConfirm": "After 3 warnings the landlord is flagged for direct debit.",
     "dueDirectDebit": "Flag for direct debit",
     "privacyGuard": "Commission privacy guard",
-    "privacyGuardDesc": "Marketplace order values and dwel.io commissions are hidden from this view.",
+    "privacyGuardDesc": "Marketplace order values and dwelbh commissions are hidden from this view.",
     "gatePassToday": "Today's vendor gate-pass log",
     "vendor": "Vendor",
     "serviceType": "Service",
@@ -437,7 +437,7 @@
     "send": "Send",
     "open": "Open chat",
     "hide": "Hide chat",
-    "policyNote": "Keep the conversation on dwel.io. Sharing phone numbers, emails, or external links is blocked to protect both sides.",
+    "policyNote": "Keep the conversation on dwelbh. Sharing phone numbers, emails, or external links is blocked to protect both sides.",
     "contactBlocked": "Phone numbers, emails, and external links aren't allowed in chat."
   },
   "admin": {

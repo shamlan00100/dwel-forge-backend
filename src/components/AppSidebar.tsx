@@ -118,7 +118,7 @@ export function AppSidebar() {
           />
           <div className="flex flex-col leading-tight">
             <span className="font-brand text-base font-bold tracking-tight">
-              dwel<span className="font-extralight tracking-wider opacity-60">.io</span>
+              dwel<span className="font-extralight tracking-wider opacity-60">bh</span>
             </span>
             <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-[color:var(--accent)] opacity-90">
               {role ? t(`roles.${role}`) : ""}

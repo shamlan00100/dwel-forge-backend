@@ -24,7 +24,7 @@ const searchSchema = z.object({ mode: z.enum(["signin", "signup"]).optional() })
 
 export const Route = createFileRoute("/auth")({
   validateSearch: searchSchema,
-  head: () => ({ meta: [{ title: "dwel.io — Sign in" }] }),
+  head: () => ({ meta: [{ title: "dwelbh — Sign in" }] }),
   component: AuthPage,
 });
 
