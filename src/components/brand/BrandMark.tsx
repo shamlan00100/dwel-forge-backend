@@ -92,7 +92,7 @@ export function BrandMark({
               lineHeight: 1,
             }}
           >
-            .io
+            bh
           </span>
         </span>
       )}
