@@ -86,7 +86,11 @@ export const confirmTarabutPayment = createServerFn({ method: "POST" })
       return { status: payment.status, invoiceStatus: null as null };
     }
 
-    const update: Record<string, unknown> = {
+    const update: {
+      tarabut_status: string;
+      tarabut_authorized_at?: string;
+      status?: "paid" | "submitted";
+    } = {
       tarabut_status: payment.status,
     };
     if (payment.authorizedAt) update.tarabut_authorized_at = payment.authorizedAt;
@@ -94,7 +98,11 @@ export const confirmTarabutPayment = createServerFn({ method: "POST" })
     if (newInvoiceStatus && inv.status !== "paid") {
       update.status = newInvoiceStatus;
     }
-    await supabase.from("invoices").update(update).eq("id", inv.id);
+    // Cast through unknown because the regenerated types may not yet include 'submitted'.
+    await supabase
+      .from("invoices")
+      .update(update as unknown as Record<string, never>)
+      .eq("id", inv.id);
 
     return {
       status: payment.status,
