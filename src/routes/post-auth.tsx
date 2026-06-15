@@ -19,16 +19,17 @@ export const Route = createFileRoute("/post-auth")({
 function PostAuth() {
   const { user, profile, loading, refresh } = useAuth();
   const navigate = useNavigate();
-  const refreshedRef = useRef(false);
+  const attemptsRef = useRef(0);
 
-  // If we have a session but no profile yet, retry the profile fetch once
-  // (covers transient first-load races) instead of pushing the user to onboarding.
+  // If we have a session but no profile yet, retry the profile fetch a few
+  // times (covers transient first-load races) instead of pushing the user to onboarding.
   useEffect(() => {
-    if (loading || !user || profile || refreshedRef.current) return;
+    if (loading || !user || profile) return;
+    if (attemptsRef.current >= 5) return;
     const id = setTimeout(() => {
-      refreshedRef.current = true;
+      attemptsRef.current += 1;
       void refresh();
-    }, 1500);
+    }, 800);
     return () => clearTimeout(id);
   }, [loading, user, profile, refresh]);
 
