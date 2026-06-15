@@ -849,6 +849,9 @@ export type Database = {
           period_start: string | null
           reference_code: string
           status: Database["public"]["Enums"]["invoice_status"]
+          tarabut_authorized_at: string | null
+          tarabut_payment_id: string | null
+          tarabut_status: string | null
           type: Database["public"]["Enums"]["invoice_type"]
           updated_at: string
           vat_amount: number
@@ -863,6 +866,9 @@ export type Database = {
           period_start?: string | null
           reference_code: string
           status?: Database["public"]["Enums"]["invoice_status"]
+          tarabut_authorized_at?: string | null
+          tarabut_payment_id?: string | null
+          tarabut_status?: string | null
           type: Database["public"]["Enums"]["invoice_type"]
           updated_at?: string
           vat_amount?: number
@@ -877,6 +883,9 @@ export type Database = {
           period_start?: string | null
           reference_code?: string
           status?: Database["public"]["Enums"]["invoice_status"]
+          tarabut_authorized_at?: string | null
+          tarabut_payment_id?: string | null
+          tarabut_status?: string | null
           type?: Database["public"]["Enums"]["invoice_type"]
           updated_at?: string
           vat_amount?: number
