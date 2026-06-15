@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,9 +11,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { formatBHD } from "@/lib/currency";
 import { PayRentModal } from "./PayRentModal";
-import { CreditCard, BellOff, FileText } from "lucide-react";
+import { CreditCard, BellOff, FileText, Landmark } from "lucide-react";
 import { toast } from "sonner";
 import { openInvoicePdf } from "@/lib/invoice-pdf";
+import { initiateTarabutPayment } from "@/lib/tarabut.functions";
 
 type Invoice = {
   id: string;
@@ -42,6 +44,20 @@ export function RentTab() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [active, setActive] = useState<Invoice | null>(null);
+  const [bankBusy, setBankBusy] = useState<string | null>(null);
+  const initiateBank = useServerFn(initiateTarabutPayment);
+
+  const startBankPayment = async (invoiceId: string) => {
+    setBankBusy(invoiceId);
+    try {
+      const res = await initiateBank({ data: { invoiceId } });
+      window.location.assign(res.authUrl);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to start bank payment");
+      setBankBusy(null);
+    }
+  };
+
 
   const { data: invoices = [], isLoading } = useQuery({
     enabled: !!user,
@@ -188,9 +204,21 @@ export function RentTab() {
                       ) : inv.status === "submitted" ? (
                         <span className="text-xs text-muted-foreground">—</span>
                       ) : inv.type === "rent" ? (
-                        <Button size="sm" onClick={() => setActive(inv)}>
-                          {inv.latest_remarks ? "Re-upload" : t("tenant.payRent")}
-                        </Button>
+                        <div className="flex flex-col items-end gap-1">
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            disabled={bankBusy === inv.id || !inv.landlord_iban}
+                            onClick={() => startBankPayment(inv.id)}
+                            title={!inv.landlord_iban ? "Landlord IBAN missing" : undefined}
+                          >
+                            <Landmark className="mr-2 h-3 w-3" />
+                            {bankBusy === inv.id ? "Redirecting…" : "Pay with bank"}
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => setActive(inv)}>
+                            {inv.latest_remarks ? "Re-upload" : t("tenant.payRent")}
+                          </Button>
+                        </div>
                       ) : (
                         <Button size="sm" variant="secondary" onClick={() => toast.info(t("tenant.cardCheckoutSoon"))}>
                           <CreditCard className="mr-2 h-3 w-3" /> {t("tenant.payCard")}
