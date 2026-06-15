@@ -44,6 +44,20 @@ export function RentTab() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [active, setActive] = useState<Invoice | null>(null);
+  const [bankBusy, setBankBusy] = useState<string | null>(null);
+  const initiateBank = useServerFn(initiateTarabutPayment);
+
+  const startBankPayment = async (invoiceId: string) => {
+    setBankBusy(invoiceId);
+    try {
+      const res = await initiateBank({ data: { invoiceId } });
+      window.location.assign(res.authUrl);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to start bank payment");
+      setBankBusy(null);
+    }
+  };
+
 
   const { data: invoices = [], isLoading } = useQuery({
     enabled: !!user,
