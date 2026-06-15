@@ -22,7 +22,8 @@ export const initiateTarabutPayment = createServerFn({ method: "POST" })
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!inv) throw new Error("Invoice not found");
-    if (inv.status === "paid" || inv.status === "submitted") {
+    const currentStatus = String(inv.status);
+    if (currentStatus === "paid" || currentStatus === "submitted") {
       throw new Error("Invoice already paid or pending verification");
     }
 
