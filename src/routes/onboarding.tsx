@@ -32,6 +32,24 @@ function Onboarding() {
     if (profile?.onboarding_completed) navigate({ to: "/post-auth" });
   }, [user, profile, loading, navigate]);
 
+  // If we have a signed-in user but the profile row hasn't arrived yet,
+  // retry once instead of showing an empty welcome card with a dead button.
+  useEffect(() => {
+    if (loading || !user || profile) return;
+    const id = setTimeout(() => {
+      void refresh();
+    }, 1500);
+    return () => clearTimeout(id);
+  }, [loading, user, profile, refresh]);
+
+  if (loading || (user && !profile)) {
+    return (
+      <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">
+        {t("common.loading")}
+      </div>
+    );
+  }
+
   const role = profile?.role;
   const needsNationality = role === "tenant" || role === "landlord";
   const needsBuildingCode = false;
