@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,9 +11,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { formatBHD } from "@/lib/currency";
 import { PayRentModal } from "./PayRentModal";
-import { CreditCard, BellOff, FileText } from "lucide-react";
+import { CreditCard, BellOff, FileText, Landmark } from "lucide-react";
 import { toast } from "sonner";
 import { openInvoicePdf } from "@/lib/invoice-pdf";
+import { initiateTarabutPayment } from "@/lib/tarabut.functions";
 
 type Invoice = {
   id: string;
