@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useAuth } from "@/lib/auth-context";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -17,16 +17,20 @@ export const Route = createFileRoute("/post-auth")({
 });
 
 function PostAuth() {
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, refresh } = useAuth();
   const navigate = useNavigate();
-  const [profileTimedOut, setProfileTimedOut] = useState(false);
+  const refreshedRef = useRef(false);
 
-  // If the profile row hasn't shown up after 3s, treat the user as needing onboarding.
+  // If we have a session but no profile yet, retry the profile fetch once
+  // (covers transient first-load races) instead of pushing the user to onboarding.
   useEffect(() => {
-    if (loading || !user || profile) return;
-    const id = setTimeout(() => setProfileTimedOut(true), 3000);
+    if (loading || !user || profile || refreshedRef.current) return;
+    const id = setTimeout(() => {
+      refreshedRef.current = true;
+      void refresh();
+    }, 1500);
     return () => clearTimeout(id);
-  }, [loading, user, profile]);
+  }, [loading, user, profile, refresh]);
 
   useEffect(() => {
     if (loading) return;
@@ -34,10 +38,7 @@ function PostAuth() {
       navigate({ to: "/auth" });
       return;
     }
-    if (!profile) {
-      if (profileTimedOut) navigate({ to: "/onboarding" });
-      return;
-    }
+    if (!profile) return; // keep showing the loader; refresh effect will retry
     if (!profile.onboarding_completed) {
       navigate({ to: "/onboarding" });
       return;
@@ -52,7 +53,7 @@ function PostAuth() {
       }
     }
     navigate({ to: HOME[profile.role] });
-  }, [user, profile, loading, profileTimedOut, navigate]);
+  }, [user, profile, loading, navigate]);
 
   return (
     <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">
