@@ -204,9 +204,21 @@ export function RentTab() {
                       ) : inv.status === "submitted" ? (
                         <span className="text-xs text-muted-foreground">—</span>
                       ) : inv.type === "rent" ? (
-                        <Button size="sm" onClick={() => setActive(inv)}>
-                          {inv.latest_remarks ? "Re-upload" : t("tenant.payRent")}
-                        </Button>
+                        <div className="flex flex-col items-end gap-1">
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            disabled={bankBusy === inv.id || !inv.landlord_iban}
+                            onClick={() => startBankPayment(inv.id)}
+                            title={!inv.landlord_iban ? "Landlord IBAN missing" : undefined}
+                          >
+                            <Landmark className="mr-2 h-3 w-3" />
+                            {bankBusy === inv.id ? "Redirecting…" : "Pay with bank"}
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => setActive(inv)}>
+                            {inv.latest_remarks ? "Re-upload" : t("tenant.payRent")}
+                          </Button>
+                        </div>
                       ) : (
                         <Button size="sm" variant="secondary" onClick={() => toast.info(t("tenant.cardCheckoutSoon"))}>
                           <CreditCard className="mr-2 h-3 w-3" /> {t("tenant.payCard")}
