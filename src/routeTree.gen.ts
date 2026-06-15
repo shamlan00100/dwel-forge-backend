@@ -20,6 +20,7 @@ import { Route as AuthenticatedTenantRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedPmRouteImport } from './routes/_authenticated/pm'
 import { Route as AuthenticatedLandlordRouteImport } from './routes/_authenticated/landlord'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as IntegrationsTarabutCallbackRouteImport } from './routes/integrations.tarabut.callback'
 import { Route as ApiDevAutoAcceptInviteRouteImport } from './routes/api/dev/auto-accept-invite'
 
 const PostAuthRoute = PostAuthRouteImport.update({
@@ -76,6 +77,12 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const IntegrationsTarabutCallbackRoute =
+  IntegrationsTarabutCallbackRouteImport.update({
+    id: '/integrations/tarabut/callback',
+    path: '/integrations/tarabut/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiDevAutoAcceptInviteRoute = ApiDevAutoAcceptInviteRouteImport.update({
   id: '/api/dev/auto-accept-invite',
   path: '/api/dev/auto-accept-invite',
@@ -94,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/tenant': typeof AuthenticatedTenantRoute
   '/vendor': typeof AuthenticatedVendorRoute
   '/api/dev/auto-accept-invite': typeof ApiDevAutoAcceptInviteRoute
+  '/integrations/tarabut/callback': typeof IntegrationsTarabutCallbackRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -107,6 +115,7 @@ export interface FileRoutesByTo {
   '/tenant': typeof AuthenticatedTenantRoute
   '/vendor': typeof AuthenticatedVendorRoute
   '/api/dev/auto-accept-invite': typeof ApiDevAutoAcceptInviteRoute
+  '/integrations/tarabut/callback': typeof IntegrationsTarabutCallbackRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -122,6 +131,7 @@ export interface FileRoutesById {
   '/_authenticated/tenant': typeof AuthenticatedTenantRoute
   '/_authenticated/vendor': typeof AuthenticatedVendorRoute
   '/api/dev/auto-accept-invite': typeof ApiDevAutoAcceptInviteRoute
+  '/integrations/tarabut/callback': typeof IntegrationsTarabutCallbackRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -137,6 +147,7 @@ export interface FileRouteTypes {
     | '/tenant'
     | '/vendor'
     | '/api/dev/auto-accept-invite'
+    | '/integrations/tarabut/callback'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -150,6 +161,7 @@ export interface FileRouteTypes {
     | '/tenant'
     | '/vendor'
     | '/api/dev/auto-accept-invite'
+    | '/integrations/tarabut/callback'
   id:
     | '__root__'
     | '/'
@@ -164,6 +176,7 @@ export interface FileRouteTypes {
     | '/_authenticated/tenant'
     | '/_authenticated/vendor'
     | '/api/dev/auto-accept-invite'
+    | '/integrations/tarabut/callback'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -174,6 +187,7 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   PostAuthRoute: typeof PostAuthRoute
   ApiDevAutoAcceptInviteRoute: typeof ApiDevAutoAcceptInviteRoute
+  IntegrationsTarabutCallbackRoute: typeof IntegrationsTarabutCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -255,6 +269,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/integrations/tarabut/callback': {
+      id: '/integrations/tarabut/callback'
+      path: '/integrations/tarabut/callback'
+      fullPath: '/integrations/tarabut/callback'
+      preLoaderRoute: typeof IntegrationsTarabutCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/dev/auto-accept-invite': {
       id: '/api/dev/auto-accept-invite'
       path: '/api/dev/auto-accept-invite'
@@ -292,6 +313,7 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   PostAuthRoute: PostAuthRoute,
   ApiDevAutoAcceptInviteRoute: ApiDevAutoAcceptInviteRoute,
+  IntegrationsTarabutCallbackRoute: IntegrationsTarabutCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
