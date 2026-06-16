@@ -2056,11 +2056,11 @@ Audited receipt auto-archived
 </div>
 <div class="footer-bottom">
 <div class="footer-legal">© 2025 dwelbh · Bahrain · All rights reserved</div>
-<div class="footer-badges">
-<span class="f-badge">RERA Aligned</span>
-<span class="f-badge">CBB Framework</span>
-<span class="f-badge">MoF Compliant</span>
-</div>
+        <div class="footer-badges">
+          <span class="f-badge">Audit Ready</span>
+          <span class="f-badge">Direct Payments</span>
+          <span class="f-badge">Tax Records</span>
+        </div>
 </div>
 </footer>`;
 
