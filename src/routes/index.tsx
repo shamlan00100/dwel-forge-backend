@@ -1646,48 +1646,83 @@ One RERA-compliant platform for <strong>managers, owners, and tenants</strong> a
 </div>
 </section>
 
-<!-- ══════════ PROBLEM ══════════ -->
-<section class="section section-alt" id="problem">
-<div class="problem-grid">
-<div class="sr">
-<div class="sec-header">
-<div class="sec-eyebrow"><div class="ey-line"></div><span class="ey-text">The Problem</span></div>
-<h2 class="sec-h2">GCC property<br>management is <em>drowning<br>in manual overhead.</em></h2>
-<p class="sec-lead">Institutional operators across Bahrain's premium freehold zones spend the majority of their bandwidth on tasks that should be automated.</p>
+<!-- ══════════ AUDIENCE — editorial role panels ══════════ -->
+<section class="section section-alt" id="audience">
+<div class="sec-header centered sr">
+<div class="sec-eyebrow">
+<div class="ey-line"></div>
+<span class="ey-text">Who It's For</span>
+<div class="ey-line" style="transform:scaleX(-1)"></div>
 </div>
-<p class="problem-prose">Property managers overseeing hundreds of units in <strong>Seef, Juffair, and Reef Island</strong> manually reconcile rent receipts, chase RERA filings, coordinate AGM documentation, and compile audit reports every quarter.</p>
-<p class="problem-prose">Meanwhile, remote buy-to-let landlords have <strong>zero real-time visibility</strong> into their assets. A London-based investor cannot know if his Juffair studio collected rent this month without three follow-up emails.</p>
+<h2 class="sec-h2">One platform.<br>Four <em>stakeholders.</em></h2>
 </div>
-<div class="pain-list sr d2">
-<div class="pain-item">
-<div class="pain-n">01</div>
-<div class="pain-body">
-<div class="pain-title">Manual Rent Reconciliation</div>
-<div class="pain-desc">PMs reconcile hundreds of bank transfers monthly against PDFs with no audit trail. A single disputed payment takes days to resolve.</div>
+
+<div class="aud-stack">
+
+<!-- PROPERTY MANAGER -->
+<article class="role-panel role-panel--manager sr d1">
+<div class="rp-g1"></div><div class="rp-g2"></div><div class="rp-ring"></div>
+<div class="rp-body">
+<div class="rp-kicker">For PM Firms</div>
+<h3 class="rp-h">Operate <em>portfolios,</em><br>not spreadsheets.</h3>
+<p class="rp-sub">Replace the manual back-office with a RERA-compliant operating layer. Dispatch maintenance, run AGMs, and reconcile rent across every building from one console.</p>
+<a href="/auth?mode=signup" class="rp-cta">For Property Managers →</a>
 </div>
+<div class="rp-stat">
+<div class="rp-stat-row"><div class="rp-stat-num">1-click</div><div class="rp-stat-lbl">Reconciliation</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">Auto</div><div class="rp-stat-lbl">RERA Audit Trail</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">∞</div><div class="rp-stat-lbl">Buildings · Units</div></div>
 </div>
-<div class="pain-item">
-<div class="pain-n">02</div>
-<div class="pain-body">
-<div class="pain-title">RERA Compliance Burden</div>
-<div class="pain-desc">Strata registrations, CID clearances, service charge audits — each requires its own manual documentation cycle, every quarter.</div>
+</article>
+
+<!-- OWNER / CHAIRMAN -->
+<article class="role-panel role-panel--owner sr d2">
+<div class="rp-g1"></div><div class="rp-g2"></div><div class="rp-ring"></div>
+<div class="rp-body">
+<div class="rp-kicker">For Owners & Chairmen</div>
+<h3 class="rp-h">Run your asset.<br>Run your <em>board.</em></h3>
+<p class="rp-sub">Live yield, collection, and tax visibility for buy-to-let investors. OA chairmen run AGMs, proxy votes, and service-charge cycles under Resolution 1/2020 — without a single PDF.</p>
+<a href="/auth?mode=signup" class="rp-cta">For Owners →</a>
 </div>
+<div class="rp-stat">
+<div class="rp-stat-row"><div class="rp-stat-num">Real-time</div><div class="rp-stat-lbl">Yield Dashboard</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">Digital</div><div class="rp-stat-lbl">AGM & Proxy Vote</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">10%</div><div class="rp-stat-lbl">Municipal Tax Tracked</div></div>
 </div>
-<div class="pain-item">
-<div class="pain-n">03</div>
-<div class="pain-body">
-<div class="pain-title">Owner Blind Spots</div>
-<div class="pain-desc">Remote landlords have no real-time visibility into collection status, maintenance, or HOA liabilities. Trust erodes at every data gap.</div>
+</article>
+
+<!-- TENANT -->
+<article class="role-panel role-panel--tenant sr d3">
+<div class="rp-g1"></div><div class="rp-g2"></div><div class="rp-ring"></div>
+<div class="rp-body">
+<div class="rp-kicker">For Tenants</div>
+<h3 class="rp-h">Pay rent in <em>seconds.</em><br>No fees. No paper.</h3>
+<p class="rp-sub">Scan a locked EMVCo QR, settle through BenefitPay, and receive an audited receipt instantly. Track maintenance and book lifestyle services from one app.</p>
+<a href="/auth?mode=signup" class="rp-cta">For Tenants →</a>
 </div>
+<div class="rp-stat">
+<div class="rp-stat-row"><div class="rp-stat-num">0%</div><div class="rp-stat-lbl">Transaction Fee</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">QR</div><div class="rp-stat-lbl">EMVCo Locked</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">24/7</div><div class="rp-stat-lbl">Maintenance Tracking</div></div>
 </div>
-<div class="pain-item">
-<div class="pain-n">04</div>
-<div class="pain-body">
-<div class="pain-title">Municipal Tax Exposure</div>
-<div class="pain-desc">The 10% expat municipal tax is tracked manually — or not at all. Non-compliance carries compounding penalties with Bahrain MoF.</div>
+</article>
+
+<!-- DEVELOPER / INSTITUTIONAL -->
+<article class="role-panel role-panel--vendor sr d4">
+<div class="rp-g1"></div><div class="rp-g2"></div><div class="rp-ring"></div>
+<div class="rp-body">
+<div class="rp-kicker">For Developers & Vendors</div>
+<h3 class="rp-h">Hand over with<br><em>compliance</em> built-in.</h3>
+<p class="rp-sub">Master-developers and service vendors plug into a single regulated rail — CBB-aligned settlement, RERA strata registration, and MoF municipal filing handled per unit, per lease.</p>
+<a href="/auth?mode=signup" class="rp-cta">For Institutions →</a>
 </div>
+<div class="rp-stat">
+<div class="rp-stat-row"><div class="rp-stat-num">CBB</div><div class="rp-stat-lbl">Zero Liability Rail</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">RERA</div><div class="rp-stat-lbl">Strata Aligned</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">MoF</div><div class="rp-stat-lbl">Auto-Filed Tax</div></div>
 </div>
-</div>
+</article>
+
 </div>
 </section>
 
