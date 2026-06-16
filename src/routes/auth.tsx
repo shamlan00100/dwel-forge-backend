@@ -99,22 +99,10 @@ function AuthPage() {
                     required
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="role">{t("common.role")}</Label>
-                  <Select value={role} onValueChange={(v) => setRole(v as AppRole)}>
-                    <SelectTrigger id="role">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="tenant">{t("roles.tenant")}</SelectItem>
-                      <SelectItem value="landlord">{t("roles.landlord")}</SelectItem>
-                      <SelectItem value="building_manager">
-                        {t("roles.building_manager")}
-                      </SelectItem>
-                      <SelectItem value="vendor">{t("roles.vendor")}</SelectItem>
-                    </SelectContent>
-                  </Select>
+                <div className="rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
+                  {t("auth.managerOnly")}
                 </div>
+
               </>
             )}
             <div className="space-y-1.5">
