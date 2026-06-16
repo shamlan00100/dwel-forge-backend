@@ -1155,7 +1155,9 @@ padding: 16px 24px;
 font-size: 15px;
 width: 100%;
 }
-.eyebrow { margin-bottom: 24px; }
+.eyebrow { margin-bottom: 24px; flex-wrap: wrap; gap: 8px; max-width: 100%; }
+.eyebrow-pip { font-size: 9px; }
+.eyebrow-slash { display: none; }
 .hero-trust { margin-top: 36px; padding-top: 24px; }
 .trust-logos { flex-wrap: wrap; gap: 6px; }
 .trust-sep { display: none; }
@@ -1169,6 +1171,13 @@ width: 100%;
 .section { padding: 64px 20px; }
 .metrics-band { padding: 48px 20px; }
 .section-cta { padding: 80px 20px; }
+
+/* ── v3 bloom: shrink + soften on mobile ── */
+.bloom { filter: blur(32px); }
+.bloom-soft { filter: blur(44px); }
+.hero .bloom,
+.section .bloom,
+.section-cta .bloom { transform: scale(.65); transform-origin: center; }
 
 .sec-header { margin-bottom: 40px; }
 .sec-h2 { font-size: clamp(28px, 8vw, 42px); }
