@@ -1969,15 +1969,15 @@ Audited receipt auto-archived
 <div class="price-val"><sup>BHD</sup>149<sub>/mo</sub></div>
 <div class="price-unit">Up to 150 units</div>
 <div class="price-hr"></div>
-<ul class="pf-list">
-<li class="pf-item">Everything in Starter</li>
-<li class="pf-item">Full HOA billing automation</li>
-<li class="pf-item">AGM voting & governance portal</li>
-<li class="pf-item">RERA audit report generation</li>
-<li class="pf-item">Municipal tax tracking & filing</li>
-<li class="pf-item">Concierge marketplace access</li>
-<li class="pf-item">Priority support</li>
-</ul>
+          <ul class="pf-list">
+            <li class="pf-item">Everything in Starter</li>
+            <li class="pf-item">Full HOA billing automation</li>
+            <li class="pf-item">AGM voting & governance portal</li>
+            <li class="pf-item">Audit report generation</li>
+            <li class="pf-item">Municipal tax tracking</li>
+            <li class="pf-item">Concierge marketplace access</li>
+            <li class="pf-item">Priority support</li>
+          </ul>
 <a href="#" class="price-btn solid">Request Access</a>
 </div>
 <div class="price-card sr d3">
