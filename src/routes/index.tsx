@@ -734,6 +734,12 @@ position: relative; overflow: hidden;
 transition: transform .3s var(--ease), box-shadow .3s, border-color .3s;
 }
 .aud-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--gold-border); }
+.aud-card:nth-child(1) { border-top: 3px solid #7c3aed; background: linear-gradient(180deg, #EDE9FE 0%, var(--surface) 90px); }
+.aud-card:nth-child(2) { border-top: 3px solid var(--leaf-deep); background: linear-gradient(180deg, #FDFBF7 0%, var(--surface) 90px); }
+.aud-card:nth-child(3) { border-top: 3px solid #0ea5e9; background: linear-gradient(180deg, #E0F2FE 0%, var(--surface) 90px); }
+.aud-card:nth-child(1) .aud-role { color: #7c3aed; opacity: .9; }
+.aud-card:nth-child(2) .aud-role { color: var(--leaf-deep); opacity: .9; }
+.aud-card:nth-child(3) .aud-role { color: #0ea5e9; opacity: .9; }
 .aud-ghost {
 position: absolute; top: -10px; right: -8px;
 font-family: var(--mono); font-size: 80px;
