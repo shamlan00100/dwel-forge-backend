@@ -1712,7 +1712,7 @@ One platform for <strong>managers, owners, and tenants</strong> across the GCC.
 <div class="rp-g1"></div><div class="rp-g2"></div><div class="rp-ring"></div>
 <div class="rp-body">
 <div class="rp-kicker">For Developers & Vendors</div>
-<h3 class="rp-h">Hand over with<br><em>compliance</em> built-in.</h3>
+<h3 class="rp-h">Hand over with<br><em>records</em> built-in.</h3>
 <p class="rp-sub">Master-developers and service vendors plug into a single operating layer — payment tracking, strata records, and documentation handled per unit, per lease.</p>
 <a href="/auth?mode=signup" class="rp-cta">For Institutions →</a>
 </div>
