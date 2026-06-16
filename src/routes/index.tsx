@@ -2045,13 +2045,13 @@ Audited receipt auto-archived
 </ul>
 </div>
 <div>
-<div class="footer-col-title">Legal</div>
-<ul class="footer-links">
-<li><a href="#">Privacy Policy</a></li>
-<li><a href="#">Terms of Service</a></li>
-<li><a href="#">RERA Compliance</a></li>
-<li><a href="#">CBB Framework</a></li>
-</ul>
+          <div class="footer-col-title">Legal</div>
+          <ul class="footer-links">
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">Compliance Calendar</a></li>
+            <li><a href="#">Payment Rail</a></li>
+          </ul>
 </div>
 </div>
 <div class="footer-bottom">
