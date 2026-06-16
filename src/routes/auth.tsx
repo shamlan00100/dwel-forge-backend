@@ -10,16 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LangSwitcher } from "@/components/LangSwitcher";
 import { BloomBackground } from "@/components/BloomBackground";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import type { Database } from "@/integrations/supabase/types";
 
-type AppRole = Database["public"]["Enums"]["app_role"];
+
 
 const searchSchema = z.object({ mode: z.enum(["signin", "signup"]).optional() });
 
@@ -38,7 +30,7 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
-  const [role, setRole] = useState<AppRole>("tenant");
+  // Public signup is for building managers only. Owners, tenants, and vendors are onboarded via invite links from their manager/owner.
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -55,7 +47,7 @@ function AuthPage() {
           password,
           options: {
             emailRedirectTo: `${window.location.origin}/post-auth`,
-            data: { full_name: fullName, role },
+            data: { full_name: fullName, role: "building_manager" },
           },
         });
         if (error) throw error;
@@ -107,22 +99,10 @@ function AuthPage() {
                     required
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="role">{t("common.role")}</Label>
-                  <Select value={role} onValueChange={(v) => setRole(v as AppRole)}>
-                    <SelectTrigger id="role">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="tenant">{t("roles.tenant")}</SelectItem>
-                      <SelectItem value="landlord">{t("roles.landlord")}</SelectItem>
-                      <SelectItem value="building_manager">
-                        {t("roles.building_manager")}
-                      </SelectItem>
-                      <SelectItem value="vendor">{t("roles.vendor")}</SelectItem>
-                    </SelectContent>
-                  </Select>
+                <div className="rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
+                  {t("auth.managerOnly")}
                 </div>
+
               </>
             )}
             <div className="space-y-1.5">
