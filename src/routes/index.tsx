@@ -2155,7 +2155,7 @@ function Landing() {
       if (goSignup) {
         e.preventDefault();
         closeDrawer();
-        navigate({ to: "/auth", search: { mode: "signup" } });
+        navigate({ to: "/auth", search: { mode: "interest" } });
       } else if (goSignin) {
         e.preventDefault();
         closeDrawer();
