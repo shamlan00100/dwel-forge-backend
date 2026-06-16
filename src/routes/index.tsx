@@ -1890,53 +1890,53 @@ Audited receipt auto-archived
 </div>
 
 
-<!-- ══════════ COMPLIANCE ══════════ -->
-<section class="section section-alt" id="compliance">
-<div class="comp-layout">
-<div class="sr">
-<div class="sec-header">
-<div class="sec-eyebrow"><div class="ey-line"></div><span class="ey-text">Regulatory Alignment</span></div>
-<h2 class="sec-h2">Built <em>inside</em> Bahrain's<br>regulatory framework.</h2>
-<p class="sec-lead">Architected from day one around Bahrain's environment — not retrofitted to it. Zero Central Bank licensing liability. Full RERA, CBB, and MoF alignment.</p>
-</div>
-<p class="problem-prose">Our zero-liability architecture means dwelbh <strong>never touches the money</strong> — tenants pay landlords directly. dwelbh is the audit layer, not the payment processor.</p>
-</div>
-<div class="comp-badges sr d2">
-<div class="comp-badge">
-<div class="comp-badge-icon">
-<svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 3L24 8V20L14 25L4 20V8L14 3Z" stroke="var(--gold)" stroke-width="1.3" fill="none"/><path d="M10 14L13 17L18 11" stroke="var(--leaf)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-</div>
-<div class="cb-name">RERA Strata</div>
-<div class="cb-desc">Full alignment with Bahrain RERA Strata Regulations. Board registration, service charge audits, AGM governance.</div>
-<div class="cb-status">Active Compliance</div>
-</div>
-<div class="comp-badge">
-<div class="comp-badge-icon">
-<svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="5" y="8" width="18" height="14" rx="2" stroke="var(--gold)" stroke-width="1.3"/><path d="M9 8V6a5 5 0 0110 0v2" stroke="var(--gold)" stroke-width="1.3" stroke-linecap="round"/><circle cx="14" cy="15" r="2" fill="var(--gold)" opacity=".5"/></svg>
-</div>
-<div class="cb-name">CBB Framework</div>
-<div class="cb-desc">Zero payment processing liability. Decoupled architecture avoids Central Bank of Bahrain licensing requirements entirely.</div>
-<div class="cb-status">Zero Liability</div>
-</div>
-<div class="comp-badge">
-<div class="comp-badge-icon">
-<svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M7 20V10L14 5l7 5v10H7Z" stroke="var(--gold)" stroke-width="1.3" fill="none"/><path d="M11 20v-5h6v5" stroke="var(--gold)" stroke-width="1.3"/></svg>
-</div>
-<div class="cb-name">MoF Tax Filing</div>
-<div class="cb-desc">10% expat municipal tax tracking, calculation, and Bahrain Ministry of Finance documentation — automated per lease.</div>
-<div class="cb-status">Auto-Filed</div>
-</div>
-<div class="comp-badge">
-<div class="comp-badge-icon">
-<svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 4L17.5 11H25l-6 4.5 2.3 7L14 18.5 6.7 22.5 9 15.5 3 11h7.5L14 4Z" stroke="var(--gold)" stroke-width="1.3" fill="none"/></svg>
-</div>
-<div class="cb-name">Shariah Aligned</div>
-<div class="cb-desc">Payment architecture and fee structures designed with Islamic financial principles. No interest, no ambiguous fee structures.</div>
-<div class="cb-status">Fully Aligned</div>
-</div>
-</div>
-</div>
-</section>
+      <!-- ══════════ OPERATIONAL FOUNDATION ══════════ -->
+      <section class="section section-alt" id="compliance">
+        <div class="comp-layout">
+          <div class="sr">
+            <div class="sec-header">
+              <div class="sec-eyebrow"><div class="ey-line"></div><span class="ey-text">Operational Foundation</span></div>
+              <h2 class="sec-h2">Built for <em>modern</em><br>property operations.</h2>
+              <p class="sec-lead">Designed around how real estate teams actually work — clear records, direct payments, and automated workflows that keep everyone aligned.</p>
+            </div>
+            <p class="problem-prose">dwelbh <strong>never touches the money</strong> — tenants pay landlords directly. dwelbh is the invoice, receipt, and record layer, not the payment processor.</p>
+          </div>
+          <div class="comp-badges sr d2">
+            <div class="comp-badge">
+              <div class="comp-badge-icon">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 3L24 8V20L14 25L4 20V8L14 3Z" stroke="var(--gold)" stroke-width="1.3" fill="none"/><path d="M10 14L13 17L18 11" stroke="var(--leaf)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="cb-name">Community Governance</div>
+              <div class="cb-desc">Service charge notices, AGM agendas, proxy votes, and board resolutions organized in one shared workspace.</div>
+              <div class="cb-status">Active Records</div>
+            </div>
+            <div class="comp-badge">
+              <div class="comp-badge-icon">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="5" y="8" width="18" height="14" rx="2" stroke="var(--gold)" stroke-width="1.3"/><path d="M9 8V6a5 5 0 0110 0v2" stroke="var(--gold)" stroke-width="1.3" stroke-linecap="round"/><circle cx="14" cy="15" r="2" fill="var(--gold)" opacity=".5"/></svg>
+              </div>
+              <div class="cb-name">Direct Payments</div>
+              <div class="cb-desc">Tenants pay landlords directly. dwelbh provides the invoice, QR, and receipt — no held funds, no processor liability.</div>
+              <div class="cb-status">Zero Platform Fees</div>
+            </div>
+            <div class="comp-badge">
+              <div class="comp-badge-icon">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M7 20V10L14 5l7 5v10H7Z" stroke="var(--gold)" stroke-width="1.3" fill="none"/><path d="M11 20v-5h6v5" stroke="var(--gold)" stroke-width="1.3"/></svg>
+              </div>
+              <div class="cb-name">Tax Documentation</div>
+              <div class="cb-desc">Lease fees and municipal taxes tracked per unit with exportable records for your accountant.</div>
+              <div class="cb-status">Export Ready</div>
+            </div>
+            <div class="comp-badge">
+              <div class="comp-badge-icon">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 4L17.5 11H25l-6 4.5 2.3 7L14 18.5 6.7 22.5 9 15.5 3 11h7.5L14 4Z" stroke="var(--gold)" stroke-width="1.3" fill="none"/></svg>
+              </div>
+              <div class="cb-name">Transparent Pricing</div>
+              <div class="cb-desc">No percentage of rent. No hidden charges. One predictable platform fee, with every cost explained upfront.</div>
+              <div class="cb-status">Fully Disclosed</div>
+            </div>
+          </div>
+        </div>
+      </section>
 
 <!-- ══════════ PRICING ══════════ -->
 <section class="section" id="pricing">
