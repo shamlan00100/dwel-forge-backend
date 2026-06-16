@@ -47,7 +47,7 @@ function AuthPage() {
           password,
           options: {
             emailRedirectTo: `${window.location.origin}/post-auth`,
-            data: { full_name: fullName, role },
+            data: { full_name: fullName, role: "building_manager" },
           },
         });
         if (error) throw error;
