@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { BrandMark, type BrandRole } from "@/components/brand/BrandMark";
+import { InstallAppButton } from "@/components/InstallAppButton";
 import type { Database } from "@/integrations/supabase/types";
 
 const ROLE_TO_BRAND: Record<Database["public"]["Enums"]["app_role"], BrandRole> = {
@@ -35,7 +36,10 @@ export function DashboardShell({
             {subtitle && <p className="mt-0.5 truncate text-xs text-muted-foreground sm:text-sm">{subtitle}</p>}
           </div>
         </div>
-        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+        <div className="flex shrink-0 items-center gap-2">
+          <InstallAppButton />
+          {actions}
+        </div>
       </div>
       {children}
     </div>
