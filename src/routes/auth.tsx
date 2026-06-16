@@ -10,16 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LangSwitcher } from "@/components/LangSwitcher";
 import { BloomBackground } from "@/components/BloomBackground";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import type { Database } from "@/integrations/supabase/types";
 
-type AppRole = Database["public"]["Enums"]["app_role"];
+
 
 const searchSchema = z.object({ mode: z.enum(["signin", "signup"]).optional() });
 
