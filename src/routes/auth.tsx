@@ -79,9 +79,10 @@ function AuthPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-background p-4">
+    <div className="relative flex min-h-screen items-center justify-center p-4">
       <BloomBackground />
       <div className="relative z-10 w-full max-w-md">
+
         <div className="mb-4 flex items-center justify-between">
           <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">
             ← {t("brand")}
