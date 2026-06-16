@@ -1,6 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useAuth } from "@/lib/auth-context";
+import dwelMarkV3 from "@/assets/dwel-mark-v3.png.asset.json";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
