@@ -321,6 +321,30 @@ to { transform: rotate(360deg); }
 
 .hero::after { display: none; }
 
+/* ── v3 triad bloom background motif ── */
+.bloom {
+position: absolute;
+border-radius: 9999px;
+pointer-events: none;
+z-index: 0;
+filter: blur(40px);
+will-change: auto;
+}
+.bloom-fill { opacity: .10; }
+.bloom-soft { opacity: .06; filter: blur(60px); }
+.bloom-ring {
+background: none !important;
+border: 1.5px solid currentColor;
+opacity: .22;
+filter: none;
+}
+[data-theme="dark"] .bloom-fill { opacity: .18; }
+[data-theme="dark"] .bloom-soft { opacity: .10; }
+[data-theme="dark"] .bloom-ring { opacity: .28; }
+.hero > .hero-inner,
+.section > *:not(.bloom),
+.section-cta > *:not(.bloom) { position: relative; z-index: 1; }
+
 .hero-inner {
 position: relative; z-index: 2;
 max-width: 760px;
@@ -439,6 +463,7 @@ color: var(--text-muted);
 .section {
 padding: 120px 56px;
 position: relative;
+overflow: hidden;
 background: var(--bg);
 z-index: 2;
 }
@@ -1290,6 +1315,12 @@ const LANDING_HTML = `<!-- ══════════ NAV ══════
 <!-- ══════════ HERO ══════════ -->
 <section class="hero" id="top">
 
+<!-- v3 triad bloom -->
+<div aria-hidden="true" class="bloom bloom-fill" style="width:420px;height:420px;top:-140px;right:-100px;background:#10B981;"></div>
+<div aria-hidden="true" class="bloom bloom-fill" style="width:320px;height:320px;top:220px;left:-80px;background:#0EA5E9;"></div>
+<div aria-hidden="true" class="bloom bloom-fill" style="width:280px;height:280px;bottom:-120px;right:18%;background:#7C3AED;"></div>
+<div aria-hidden="true" class="bloom bloom-ring" style="width:180px;height:180px;top:60%;left:8%;color:#064E3B;"></div>
+
 <!-- ── Animated background ── -->
 <svg class="hero-bg-svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <!-- Concentric rings centred slightly above mid -->
@@ -1479,6 +1510,8 @@ dwelbh unites <strong>property managers, owners, and tenants</strong> under one 
 
 <!-- ══════════ FEATURES ══════════ -->
 <section class="section section-alt" id="features">
+<div aria-hidden="true" class="bloom bloom-soft" style="width:520px;height:520px;top:-160px;right:-180px;background:#D97706;"></div>
+<div aria-hidden="true" class="bloom bloom-soft" style="width:380px;height:380px;bottom:-140px;left:-120px;background:#064E3B;"></div>
 <div class="sec-header sr">
 <div class="sec-eyebrow"><div class="ey-line"></div><span class="ey-text">How It Works</span></div>
 <h2 class="sec-h2">Built for the <em>operator.</em><br>Designed for trust.</h2>
@@ -1576,6 +1609,9 @@ Audited receipt auto-archived
 
 <!-- ══════════ AUDIENCE ══════════ -->
 <section class="section" id="audience">
+<div aria-hidden="true" class="bloom bloom-soft" style="width:360px;height:360px;top:-120px;left:6%;background:#7C3AED;"></div>
+<div aria-hidden="true" class="bloom bloom-soft" style="width:360px;height:360px;top:-140px;left:42%;background:#10B981;"></div>
+<div aria-hidden="true" class="bloom bloom-soft" style="width:360px;height:360px;top:-120px;right:6%;background:#0EA5E9;"></div>
 <div class="sec-header centered sr">
 <div class="sec-eyebrow">
 <div class="ey-line"></div>
@@ -1733,6 +1769,9 @@ Audited receipt auto-archived
 
 <!-- ══════════ CTA ══════════ -->
 <div class="section-cta">
+<div aria-hidden="true" class="bloom bloom-fill" style="width:340px;height:340px;top:40px;left:calc(50% - 320px);background:#7C3AED;"></div>
+<div aria-hidden="true" class="bloom bloom-fill" style="width:340px;height:340px;top:180px;left:calc(50% - 130px);background:#0EA5E9;"></div>
+<div aria-hidden="true" class="bloom bloom-fill" style="width:340px;height:340px;top:60px;left:calc(50% + 60px);background:#10B981;"></div>
 <div class="sr">
 <div class="sec-eyebrow" style="justify-content:center;">
 <div class="ey-line"></div><span class="ey-text">Early Access</span>
