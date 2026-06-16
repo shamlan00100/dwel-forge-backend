@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LangSwitcher } from "@/components/LangSwitcher";
+import { BloomBackground } from "@/components/BloomBackground";
 import {
   Select,
   SelectContent,
@@ -78,15 +79,16 @@ function AuthPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-background to-muted/40 p-4">
-      <div className="w-full max-w-md">
+    <div className="relative flex min-h-screen items-center justify-center bg-background p-4">
+      <BloomBackground />
+      <div className="relative z-10 w-full max-w-md">
         <div className="mb-4 flex items-center justify-between">
           <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">
             ← {t("brand")}
           </Link>
           <LangSwitcher />
         </div>
-        <div className="rounded-2xl border border-border bg-card p-8 shadow-sm">
+        <div className="rounded-2xl border border-border bg-card/85 p-8 shadow-xl backdrop-blur-xl">
           <h1 className="text-2xl font-semibold">
             {isSignUp ? t("auth.signUpTitle") : t("auth.signInTitle")}
           </h1>
