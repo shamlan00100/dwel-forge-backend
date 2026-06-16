@@ -1944,6 +1944,7 @@ function Landing() {
     document.addEventListener("click", ctaClick);
 
     return () => {
+      cancelAnimationFrame(raf);
       tt?.removeEventListener("click", toggle);
       ttm?.removeEventListener("click", toggle);
       void hamburger;
