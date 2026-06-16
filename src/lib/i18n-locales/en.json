@@ -48,7 +48,9 @@
     "switchToSignIn": "Already have an account? Sign in",
     "checkInbox": "Check your inbox to confirm your email.",
     "welcome": "Welcome to dwelbh!",
-    "invalidCreds": "Invalid email or password."
+    "invalidCreds": "Invalid email or password.",
+    "managerOnly": "Sign-up is for building managers only. Owners, tenants, and vendors join through an invite link sent by their manager or owner."
+
   },
   "onboarding": {
     "title": "Welcome to dwelbh",
