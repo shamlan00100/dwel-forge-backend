@@ -2009,7 +2009,7 @@ Audited receipt auto-archived
 </div>
 </div>
 <h2 class="cta-h2 sr d1">Become a<br><em>Founding Partner.</em></h2>
-<p class="cta-sub sr d2">We're onboarding a select group of institutional property managers in Bahrain. Founding partners receive lifetime preferred pricing, direct product influence, and co-branded RERA compliance materials.</p>
+<p class="cta-sub sr d2">We're onboarding a select group of institutional property managers in Bahrain. Founding partners receive lifetime preferred pricing, direct product influence, and co-branded onboarding materials.</p>
 <div class="cta-actions sr d3">
 <a href="#" class="btn-primary">Apply for Founding Access →</a>
 <a href="#" class="btn-secondary">Schedule a Demo</a>
