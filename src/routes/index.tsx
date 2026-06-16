@@ -1541,13 +1541,13 @@ Now Onboarding · Bahrain
 </div>
 
 <h1 class="hero-h1">
-The Operating System<br>
-for <em>Institutional</em><br>
-<span class="soft">Real Estate.</span>
+The OS for<br>
+<em>institutional</em><br>
+<span class="soft">real estate.</span>
 </h1>
 
 <p class="hero-sub">
-dwelbh unites <strong>property managers, owners, and tenants</strong> under one RERA-compliant platform — automating rent collection, HOA billing, AGM voting, and municipal tax tracking across the GCC's premium freehold zones.
+One RERA-compliant platform for <strong>managers, owners, and tenants</strong> across the GCC.
 </p>
 
 <div class="hero-actions">
