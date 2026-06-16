@@ -1852,19 +1852,24 @@ function Landing() {
   }, [user, loading, navigate]);
 
   useEffect(() => {
-    // Theme
+    // Theme — default to dark when nothing saved.
     const html = document.documentElement;
-    const saved = localStorage.getItem("dwel-theme");
-    if (saved) html.setAttribute("data-theme", saved);
+    const saved = localStorage.getItem("dwel-theme") || "dark";
+    html.setAttribute("data-theme", saved);
     const setTheme = (next: string) => {
       html.setAttribute("data-theme", next);
       localStorage.setItem("dwel-theme", next);
     };
-    const tt = document.getElementById("themeToggle");
-    const ttm = document.getElementById("themeToggleMobile");
+    // Re-query inside RAF so nodes from dangerouslySetInnerHTML exist.
+    let tt: HTMLElement | null = null;
+    let ttm: HTMLElement | null = null;
     const toggle = () => setTheme(html.getAttribute("data-theme") === "dark" ? "light" : "dark");
-    tt?.addEventListener("click", toggle);
-    ttm?.addEventListener("click", toggle);
+    const raf = requestAnimationFrame(() => {
+      tt = document.getElementById("themeToggle");
+      ttm = document.getElementById("themeToggleMobile");
+      tt?.addEventListener("click", toggle);
+      ttm?.addEventListener("click", toggle);
+    });
 
     // Hamburger toggle is wired via inline onclick in markup so it works
     // even before React hydrates. We only need the close-on-link / close
