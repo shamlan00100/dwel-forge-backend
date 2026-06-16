@@ -1805,21 +1805,21 @@ One RERA-compliant platform for <strong>managers, owners, and tenants</strong> a
 <div class="feat-title">Locked QR Rent Collection</div>
 <div class="feat-desc">Auto-generated EMVCo QR codes for every unit. Tenants photograph their bank confirmation. One-click landlord approval creates a fully audited, immutable receipt — no manual reconciliation, no disputed payments.</div>
 </div>
-<div class="feat-item sr d2">
-<div class="feat-n">02</div>
-<div class="feat-title">Strata Board Portal</div>
-<div class="feat-desc">Complete digital governance for Owners Associations — service charge notices, AGM agendas, proxy votes, board resolutions, and RERA-compliant meeting minutes.</div>
-</div>
+          <div class="feat-item sr d2">
+            <div class="feat-n">02</div>
+            <div class="feat-title">Strata Board Portal</div>
+            <div class="feat-desc">Complete digital governance for Owners Associations — service charge notices, AGM agendas, proxy votes, board resolutions, and meeting minutes.</div>
+          </div>
 <div class="feat-item sr d3">
 <div class="feat-n">03</div>
 <div class="feat-title">Owner Transparency Layer</div>
 <div class="feat-desc">Buy-to-let investors access a private dashboard showing collection rate, lease expiry, service charge liability, maintenance history, and municipal tax position — in real-time, from any device.</div>
 </div>
-<div class="feat-item sr d4">
-<div class="feat-n">04</div>
-<div class="feat-title">Compliance Intelligence</div>
-<div class="feat-desc">AI-driven compliance calendar surfaces every RERA obligation before it's due. CID renewals, Strata license anniversaries, and MoF filing deadlines — automatically routed to the responsible party.</div>
-</div>
+          <div class="feat-item sr d4">
+            <div class="feat-n">04</div>
+            <div class="feat-title">Compliance Intelligence</div>
+            <div class="feat-desc">AI-driven calendar surfaces lease renewals, filing deadlines, and license anniversaries before they're due. Every obligation tracked and assigned to the responsible party.</div>
+          </div>
 </div>
 
 <div class="feat-visual sr d2">
