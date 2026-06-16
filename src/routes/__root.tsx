@@ -90,7 +90,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Bahrain-localized property management SaaS: direct Fawri+ rent settlement, RERA reporting, and Owners Association tooling.",
+          "Bahrain-localized property management SaaS: direct Fawri+ rent settlement, property reporting, and Owners Association tooling.",
       },
       { property: "og:title", content: "dwelbh — Bahrain PropTech" },
       {
