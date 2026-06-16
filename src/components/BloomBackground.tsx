@@ -30,9 +30,9 @@ const BLOOM_CSS = `
 }
 [data-theme="dark"] .dwel-bloom-stage,
 .dark .dwel-bloom-stage {
-  mix-blend-mode: screen;
-  opacity: .7;
+  opacity: .65;
 }
+
 .dwel-bloom-stage .dwel-orb {
   position: absolute;
   border-radius: 9999px;
