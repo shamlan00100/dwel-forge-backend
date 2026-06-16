@@ -1635,7 +1635,7 @@ The OS for<br>
 </h1>
 
 <p class="hero-sub">
-One RERA-compliant platform for <strong>managers, owners, and tenants</strong> across the GCC.
+One platform for <strong>managers, owners, and tenants</strong> across the GCC.
 </p>
 
 <div class="hero-actions">
