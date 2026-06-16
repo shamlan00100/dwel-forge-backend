@@ -776,6 +776,7 @@ font-size: 12px; color: var(--text-muted);
 }
 [data-theme="dark"] .pay-step { background: rgba(242,237,228,.025); border-color: rgba(242,237,228,.05); color: rgba(242,237,228,.5); }
 .step-n { font-family: var(--mono); font-size: 9px; color: var(--gold); min-width: 14px; }
+.pain-n, .sol-n, .feat-n, .step-n { display: none !important; }
 .step-check { margin-left: auto; font-size: 13px; color: var(--leaf); }
 .step-check.pending { color: var(--text-faint); }
 
