@@ -1733,51 +1733,51 @@ One RERA-compliant platform for <strong>managers, owners, and tenants</strong> a
 <h2 class="sec-h2">One <em>OS</em> for every stakeholder<br>in the property lifecycle.</h2>
 </div>
 <div class="sol-grid">
-<div class="sol-card sr d1">
-<div class="sol-n">01</div>
-<div class="sol-icon-wrap">
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2L12.4 7.6H18.4L13.7 11.2L15.6 17L10 13.4L4.4 17L6.3 11.2L1.6 7.6H7.6L10 2Z" stroke="var(--gold)" stroke-width="1.2" fill="none"/></svg>
-</div>
-<div class="sol-title">Zero-Fee Rent<br>Collection Rail</div>
-<div class="sol-desc">Tenants pay landlords directly via BenefitPay. Auto-generated, locked EMVCo QR codes create a fully audited trail — zero fees, zero Central Bank liability.</div>
-<span class="sol-tag">BenefitPay · EMVCo · Zero Fee</span>
-</div>
-<div class="sol-card sr d2">
-<div class="sol-n">02</div>
-<div class="sol-icon-wrap">
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="2" width="14" height="16" rx="2" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="7" x2="13" y2="7" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="10" x2="13" y2="10" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="13" x2="10" y2="13" stroke="var(--gold)" stroke-width="1.2"/></svg>
-</div>
-<div class="sol-title">Automated HOA<br>Billing & AGM</div>
-<div class="sol-desc">Quarterly service charges, AGM proxy voting, and OA board registration — fully automated under Bahrain Resolution 1/2020.</div>
-<span class="sol-tag">RERA Strata · OA Bylaws</span>
-</div>
-<div class="sol-card sr d3">
-<div class="sol-n">03</div>
-<div class="sol-icon-wrap">
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="var(--gold)" stroke-width="1.2"/><circle cx="10" cy="10" r="3" stroke="var(--gold)" stroke-width="1.2"/><line x1="10" y1="3" x2="10" y2="1" stroke="var(--gold)" stroke-width="1.2"/></svg>
-</div>
-<div class="sol-title">Real-Time Owner<br>Asset Intelligence</div>
-<div class="sol-desc">Remote landlords get a live dashboard of collection status, maintenance history, municipal tax filings, and portfolio performance. Full visibility, zero overhead.</div>
-<span class="sol-tag">Live Dashboard · BHD Reporting</span>
-</div>
-<div class="sol-card sr d1">
-<div class="sol-n">04</div>
-<div class="sol-icon-wrap">
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2L17 6V14L10 18L3 14V6L10 2Z" stroke="var(--gold)" stroke-width="1.2" fill="none"/><path d="M10 6L14 8.5V13.5L10 16L6 13.5V8.5L10 6Z" stroke="var(--gold)" stroke-width="1" stroke-dasharray="2 1" fill="none"/></svg>
-</div>
-<div class="sol-title">RERA Compliance<br>Automation</div>
-<div class="sol-desc">Auto-generated audit reports, CID clearance tracking, and Strata license renewals. Every compliance obligation surfaced, tracked, and filed before it becomes a penalty.</div>
-<span class="sol-tag">RERA · MoF · CBB Compliant</span>
-</div>
-<div class="sol-card sr d2">
-<div class="sol-n">05</div>
-<div class="sol-icon-wrap">
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 3V17M7 6H13M5 10H15M7 14H13" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round"/></svg>
-</div>
-<div class="sol-title">Municipal Tax<br>Tracking & Filing</div>
-<div class="sol-desc">The 10% expat municipal tax, calculated and tracked automatically against every lease. Filing documentation generated and archived with MoF reference numbers.</div>
-<span class="sol-tag">10% Tax · MoF Filing</span>
-</div>
+        <div class="sol-card sr d1">
+          <div class="sol-n">01</div>
+          <div class="sol-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2L12.4 7.6H18.4L13.7 11.2L15.6 17L10 13.4L4.4 17L6.3 11.2L1.6 7.6H7.6L10 2Z" stroke="var(--gold)" stroke-width="1.2" fill="none"/></svg>
+          </div>
+          <div class="sol-title">Direct Rent<br>Collection Rail</div>
+          <div class="sol-desc">Tenants pay landlords directly via BenefitPay. Auto-generated, locked EMVCo QR codes create a traceable receipt trail — zero platform fees on rent collected.</div>
+          <span class="sol-tag">BenefitPay · EMVCo · Zero Fee</span>
+        </div>
+        <div class="sol-card sr d2">
+          <div class="sol-n">02</div>
+          <div class="sol-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="2" width="14" height="16" rx="2" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="7" x2="13" y2="7" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="10" x2="13" y2="10" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="13" x2="10" y2="13" stroke="var(--gold)" stroke-width="1.2"/></svg>
+          </div>
+          <div class="sol-title">Automated HOA<br>Billing & AGM</div>
+          <div class="sol-desc">Quarterly service charges, AGM proxy voting, and OA board records — organized in one shared workspace.</div>
+          <span class="sol-tag">HOA Billing · AGM</span>
+        </div>
+        <div class="sol-card sr d3">
+          <div class="sol-n">03</div>
+          <div class="sol-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="var(--gold)" stroke-width="1.2"/><circle cx="10" cy="10" r="3" stroke="var(--gold)" stroke-width="1.2"/><line x1="10" y1="3" x2="10" y2="1" stroke="var(--gold)" stroke-width="1.2"/></svg>
+          </div>
+          <div class="sol-title">Real-Time Owner<br>Asset Intelligence</div>
+          <div class="sol-desc">Remote landlords get a live dashboard of collection status, maintenance history, tax records, and portfolio performance. Full visibility, zero overhead.</div>
+          <span class="sol-tag">Live Dashboard · BHD Reporting</span>
+        </div>
+        <div class="sol-card sr d1">
+          <div class="sol-n">04</div>
+          <div class="sol-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2L17 6V14L10 18L3 14V6L10 2Z" stroke="var(--gold)" stroke-width="1.2" fill="none"/><path d="M10 6L14 8.5V13.5L10 16L6 13.5V8.5L10 6Z" stroke="var(--gold)" stroke-width="1" stroke-dasharray="2 1" fill="none"/></svg>
+          </div>
+          <div class="sol-title">Compliance<br>Calendar</div>
+          <div class="sol-desc">A centralized calendar for leases, renewals, and filing deadlines. Every obligation surfaced, tracked, and assigned before it becomes a problem.</div>
+          <span class="sol-tag">Deadlines · Renewals · Records</span>
+        </div>
+        <div class="sol-card sr d2">
+          <div class="sol-n">05</div>
+          <div class="sol-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 3V17M7 6H13M5 10H15M7 14H13" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="sol-title">Municipal Tax<br>Tracking</div>
+          <div class="sol-desc">Lease fees and municipal taxes tracked per unit. Documentation generated and archived for your accountant.</div>
+          <span class="sol-tag">Tax Tracking · Reports</span>
+        </div>
 <div class="sol-card sr d3">
 <div class="sol-n">06</div>
 <div class="sol-icon-wrap">
