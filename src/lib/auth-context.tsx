@@ -36,6 +36,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let currentUserId: string | null = null;
     let bootstrapped = false;
 
+    const finishBootstrap = () => {
+      if (mounted && !bootstrapped) {
+        bootstrapped = true;
+        setLoading(false);
+      }
+    };
+
     const handleUser = (u: User | null) => {
       if (!mounted) return;
       const sameUser = (u?.id ?? null) === currentUserId;
@@ -45,16 +52,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Defer to avoid Supabase deadlock inside the auth callback.
         setTimeout(() => {
           if (!mounted) return;
-          void loadProfile(u).finally(() => {
-            if (mounted && !bootstrapped) {
-              bootstrapped = true;
-              setLoading(false);
-            }
-          });
+          void loadProfile(u).finally(finishBootstrap);
         }, 0);
-      } else if (!bootstrapped) {
-        bootstrapped = true;
-        setLoading(false);
+      } else {
+        // Same user (or still null) — bootstrap can finish immediately on
+        // the initial session check without a second paint.
+        finishBootstrap();
       }
     };
 
@@ -62,7 +65,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       handleUser(session?.user ?? null);
     });
     void supabase.auth.getSession().then(({ data }) => {
-      handleUser(data.session?.user ?? null);
+      const u = data.session?.user ?? null;
+      if (!u) {
+        // No session — settle loading without waiting for a profile fetch.
+        if (mounted) {
+          setUser(null);
+          finishBootstrap();
+        }
+        return;
+      }
+      handleUser(u);
     });
     return () => {
       mounted = false;
