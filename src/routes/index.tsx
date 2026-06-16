@@ -1155,7 +1155,9 @@ padding: 16px 24px;
 font-size: 15px;
 width: 100%;
 }
-.eyebrow { margin-bottom: 24px; }
+.eyebrow { margin-bottom: 24px; flex-wrap: wrap; gap: 8px; max-width: 100%; }
+.eyebrow-pip { font-size: 9px; }
+.eyebrow-slash { font-size: 9px; letter-spacing: .18em; }
 .hero-trust { margin-top: 36px; padding-top: 24px; }
 .trust-logos { flex-wrap: wrap; gap: 6px; }
 .trust-sep { display: none; }
