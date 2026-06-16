@@ -8,12 +8,11 @@ import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { LangSwitcher } from "@/components/LangSwitcher";
 import { BloomBackground } from "@/components/BloomBackground";
 
-
-
-const searchSchema = z.object({ mode: z.enum(["signin", "signup"]).optional() });
+const searchSchema = z.object({ mode: z.enum(["signin", "interest"]).optional() });
 
 export const Route = createFileRoute("/auth")({
   validateSearch: searchSchema,
@@ -24,47 +23,58 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const { t } = useTranslation();
   const { mode = "signin" } = Route.useSearch();
-  const isSignUp = mode === "signup";
+  const isInterest = mode === "interest";
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+
+  // Sign-in state
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [fullName, setFullName] = useState("");
-  // Public signup is for building managers only. Owners, tenants, and vendors are onboarded via invite links from their manager/owner.
   const [busy, setBusy] = useState(false);
+
+  // Waitlist / interest state
+  const [wlName, setWlName] = useState("");
+  const [wlEmail, setWlEmail] = useState("");
+  const [wlPhone, setWlPhone] = useState("");
+  const [wlCompany, setWlCompany] = useState("");
+  const [wlRole, setWlRole] = useState("");
+  const [wlMessage, setWlMessage] = useState("");
+  const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
     if (!loading && user) navigate({ to: "/post-auth" });
   }, [user, loading, navigate]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     try {
-      if (isSignUp) {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: `${window.location.origin}/post-auth`,
-            data: { full_name: fullName, role: "building_manager" },
-          },
-        });
-        if (error) throw error;
-        // Auto-confirm is enabled — session should be present. If not (provider returns no session),
-        // fall back to immediate password sign-in to skip the email-verification gate.
-        if (!data.session) {
-          const { error: signInErr } = await supabase.auth.signInWithPassword({ email, password });
-          if (signInErr) throw signInErr;
-        }
-        toast.success(t("auth.welcome"));
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-      }
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
     } catch (err) {
-      const msg = err instanceof Error ? err.message : t("auth.invalidCreds");
-      toast.error(msg);
+      toast.error(err instanceof Error ? err.message : t("auth.invalidCreds"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleInterest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const { error } = await supabase.from("waitlist_signups").insert({
+        full_name: wlName,
+        email: wlEmail,
+        phone: wlPhone || null,
+        company: wlCompany || null,
+        role_interest: wlRole || null,
+        message: wlMessage || null,
+      });
+      if (error) throw error;
+      setSubmitted(true);
+      toast.success(t("auth.interestThanksToast"));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t("auth.interestError"));
     } finally {
       setBusy(false);
     }
@@ -74,72 +84,119 @@ function AuthPage() {
     <div className="relative flex min-h-screen items-center justify-center p-4">
       <BloomBackground />
       <div className="relative z-10 w-full max-w-md">
-
         <div className="mb-4 flex items-center justify-between">
           <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">
             ← {t("brand")}
           </Link>
           <LangSwitcher />
         </div>
+
         <div className="rounded-2xl border border-border bg-card/85 p-8 shadow-xl backdrop-blur-xl">
           <h1 className="text-2xl font-semibold">
-            {isSignUp ? t("auth.signUpTitle") : t("auth.signInTitle")}
+            {isInterest ? t("auth.interestTitle") : t("auth.signInTitle")}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">{t("tagline")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {isInterest ? t("auth.interestSubtitle") : t("tagline")}
+          </p>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            {isSignUp && (
-              <>
+          {isInterest ? (
+            submitted ? (
+              <div className="mt-6 space-y-4 text-center">
+                <div className="rounded-lg border border-border bg-muted/40 p-6 text-sm text-muted-foreground">
+                  {t("auth.interestThanks")}
+                </div>
+                <Link to="/" className="inline-block text-sm text-muted-foreground hover:text-foreground">
+                  ← {t("auth.backHome")}
+                </Link>
+              </div>
+            ) : (
+              <form onSubmit={handleInterest} className="mt-6 space-y-4">
+                <div className="rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
+                  {t("auth.interestNote")}
+                </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="fullName">{t("common.fullName")}</Label>
+                  <Label htmlFor="wlName">{t("common.fullName")}</Label>
+                  <Input id="wlName" value={wlName} onChange={(e) => setWlName(e.target.value)} required />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="wlEmail">{t("common.email")}</Label>
+                  <Input id="wlEmail" type="email" value={wlEmail} onChange={(e) => setWlEmail(e.target.value)} required />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="wlPhone">{t("common.phone")}</Label>
+                    <Input id="wlPhone" value={wlPhone} onChange={(e) => setWlPhone(e.target.value)} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="wlCompany">{t("auth.company")}</Label>
+                    <Input id="wlCompany" value={wlCompany} onChange={(e) => setWlCompany(e.target.value)} />
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="wlRole">{t("auth.roleInterest")}</Label>
                   <Input
-                    id="fullName"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    required
+                    id="wlRole"
+                    value={wlRole}
+                    onChange={(e) => setWlRole(e.target.value)}
+                    placeholder={t("auth.roleInterestPlaceholder")}
                   />
                 </div>
-                <div className="rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
-                  {t("auth.managerOnly")}
+                <div className="space-y-1.5">
+                  <Label htmlFor="wlMessage">{t("auth.message")}</Label>
+                  <Textarea
+                    id="wlMessage"
+                    value={wlMessage}
+                    onChange={(e) => setWlMessage(e.target.value)}
+                    rows={3}
+                    placeholder={t("auth.messagePlaceholder")}
+                  />
                 </div>
-
-              </>
-            )}
-            <div className="space-y-1.5">
-              <Label htmlFor="email">{t("common.email")}</Label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                autoComplete="email"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="password">{t("common.password")}</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={6}
-                autoComplete={isSignUp ? "new-password" : "current-password"}
-              />
-            </div>
-            <Button type="submit" disabled={busy} className="w-full">
-              {busy ? t("common.loading") : isSignUp ? t("common.signUp") : t("common.signIn")}
-            </Button>
-          </form>
+                <Button type="submit" disabled={busy} className="w-full">
+                  {busy ? t("common.loading") : t("auth.submitInterest")}
+                </Button>
+              </form>
+            )
+          ) : (
+            <form onSubmit={handleSignIn} className="mt-6 space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="email">{t("common.email")}</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  autoComplete="email"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="password">{t("common.password")}</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  minLength={6}
+                  autoComplete="current-password"
+                />
+              </div>
+              <Button type="submit" disabled={busy} className="w-full">
+                {busy ? t("common.loading") : t("common.signIn")}
+              </Button>
+              <p className="text-center text-xs text-muted-foreground">
+                {t("auth.inviteOnly")}
+              </p>
+            </form>
+          )}
 
           <div className="mt-4 text-center text-sm">
             <Link
               to="/auth"
-              search={{ mode: isSignUp ? "signin" : "signup" }}
+              search={{ mode: isInterest ? "signin" : "interest" }}
               className="text-muted-foreground hover:text-foreground"
             >
-              {isSignUp ? t("auth.switchToSignIn") : t("auth.switchToSignUp")}
+              {isInterest ? t("auth.switchToSignIn") : t("auth.switchToInterest")}
             </Link>
           </div>
         </div>
