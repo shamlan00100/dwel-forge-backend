@@ -1510,12 +1510,21 @@ color: rgba(255,255,255,.42);
 .rp-stat-num { font-size: 32px; }
 }
 `;
-const LANDING_HTML = `<!-- ══════════ NAV ══════════ -->
+const LANDING_HTML = `<!-- ══════════ GLOBAL BLOOM STAGE ══════════ -->
+<div class="bloom-stage" aria-hidden="true">
+<div class="orb orb-a"></div>
+<div class="orb orb-b"></div>
+<div class="orb orb-c"></div>
+<div class="orb orb-d"></div>
+</div>
+
+<!-- ══════════ NAV ══════════ -->
 <nav class="nav" id="nav">
 <button class="nav-hamburger" id="hamburger" aria-label="Open menu" type="button" onclick="(function(b){var d=document.getElementById('navDrawer');if(!d)return;var o=d.classList.toggle('open');b.classList.toggle('open',o);document.body.style.overflow=o?'hidden':'';})(this)">
 <span></span><span></span><span></span>
 </button>
-<a href="/" class="nav-logo" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;"><svg width=\"28\" height=\"28\" viewBox=\"0 0 100 100\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" style=\"flex-shrink:0\"><rect width=\"100\" height=\"100\" rx=\"22\" fill=\"#F2F5F3\" stroke=\"#d1fae5\" stroke-width=\"2\"/><rect x=\"19\" y=\"14\" width=\"13\" height=\"72\" rx=\"4\" fill=\"#a7f3d0\"/><path d=\"M 32 20 L 32 80 A 28 28 0 1 0 32 20 Z\" fill=\"#064e3b\"/><rect x=\"19\" y=\"14\" width=\"13\" height=\"72\" rx=\"4\" fill=\"#a7f3d0\"/></svg><span style="display:inline-flex;align-items:baseline;"><span style=\"font-family:\'Outfit\',sans-serif;font-weight:700;letter-spacing:-0.03em;color:var(--text);font-size:22px;line-height:1;\">dwel</span><span style=\"font-family:\'Outfit\',sans-serif;font-weight:200;letter-spacing:0.04em;color:#94a3b8;margin-left:2px;font-size:22px;line-height:1;\">bh</span><span style=\"font-family:\'Outfit\',sans-serif;font-weight:500;letter-spacing:0.01em;color:#10b981;margin-left:1px;font-size:22px;line-height:1;\">.io</span></span></a>
+<a href="/" class="nav-logo" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;"><span class="nav-logo-light"><svg width=\"28\" height=\"28\" viewBox=\"0 0 100 100\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" style=\"flex-shrink:0\"><rect width=\"100\" height=\"100\" rx=\"22\" fill=\"#F2F5F3\" stroke=\"#d1fae5\" stroke-width=\"2\"/><rect x=\"19\" y=\"14\" width=\"13\" height=\"72\" rx=\"4\" fill=\"#a7f3d0\"/><path d=\"M 32 20 L 32 80 A 28 28 0 1 0 32 20 Z\" fill=\"#064e3b\"/><rect x=\"19\" y=\"14\" width=\"13\" height=\"72\" rx=\"4\" fill=\"#a7f3d0\"/></svg><span style="display:inline-flex;align-items:baseline;"><span style=\"font-family:'Outfit',sans-serif;font-weight:700;letter-spacing:-0.03em;color:var(--text);font-size:22px;line-height:1;\">dwel</span><span style=\"font-family:'Outfit',sans-serif;font-weight:200;letter-spacing:0.04em;color:#94a3b8;margin-left:2px;font-size:22px;line-height:1;\">bh</span><span style=\"font-family:'Outfit',sans-serif;font-weight:500;letter-spacing:0.01em;color:#10b981;margin-left:1px;font-size:22px;line-height:1;\">.io</span></span></span><img class="nav-logo-dark" src="${dwelMarkV3.url}" alt="dwelbh" /></a>
+
 <ul class="nav-links">
 <li><a href="#solution">Platform</a></li>
 <li><a href="#features">Features</a></li>
