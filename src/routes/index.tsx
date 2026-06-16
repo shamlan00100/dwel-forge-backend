@@ -1283,6 +1283,156 @@ gap: 16px;
 .comp-badges { grid-template-columns: 1fr; }
 .footer-top { grid-template-columns: 1fr; }
 }
+
+/* ╔══════════════════════════════════════════════════╗
+║ MOBILE PERF — kill heavy SVG hero on small screens ║
+╚══════════════════════════════════════════════════╝ */
+@media (max-width: 767px) {
+.hero-bg-svg { display: none; }
+.hero .bloom:nth-of-type(n+3) { display: none; }
+.section .bloom-soft:nth-of-type(n+2) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+.h-ring, .h-arc { animation: none !important; }
+.sr { opacity: 1 !important; transform: none !important; }
+}
+
+/* ╔══════════════════════════════════════════════════╗
+║ AUDIENCE — Instagram-post editorial role panels ║
+╚══════════════════════════════════════════════════╝ */
+.aud-stack { display: flex; flex-direction: column; gap: 16px; }
+.role-panel {
+position: relative;
+overflow: hidden;
+border-radius: 24px;
+padding: 88px 72px 72px;
+min-height: 480px;
+isolation: isolate;
+display: grid;
+grid-template-columns: 1.4fr 1fr;
+gap: 56px;
+align-items: center;
+color: #fff;
+}
+.role-panel--manager { background: #090718; }
+.role-panel--owner   { background: #031210; }
+.role-panel--tenant  { background: #040E18; }
+.role-panel--vendor  { background: #120C00; }
+
+.role-panel .rp-g1, .role-panel .rp-g2 {
+position: absolute; border-radius: 50%; pointer-events: none; z-index: 0;
+}
+.role-panel .rp-g1 { top: -180px; right: -180px; width: 720px; height: 720px; }
+.role-panel .rp-g2 { bottom: -200px; left: -200px; width: 580px; height: 580px; }
+.role-panel .rp-ring {
+position: absolute; top: -110px; right: -110px;
+width: 640px; height: 640px; border-radius: 50%;
+pointer-events: none; z-index: 0;
+}
+
+.role-panel--manager .rp-g1 { background: radial-gradient(circle, rgba(124,58,237,.28), transparent 68%); }
+.role-panel--manager .rp-g2 { background: radial-gradient(circle, rgba(124,58,237,.10), transparent 70%); }
+.role-panel--manager .rp-ring { border: 1.5px solid rgba(124,58,237,.13); }
+
+.role-panel--owner .rp-g1 { background: radial-gradient(circle, rgba(16,185,129,.22), transparent 68%); }
+.role-panel--owner .rp-g2 { background: radial-gradient(circle, rgba(6,78,59,.45), transparent 70%); }
+.role-panel--owner .rp-ring { border: 1.5px solid rgba(16,185,129,.13); }
+
+.role-panel--tenant .rp-g1 { background: radial-gradient(circle, rgba(14,165,233,.24), transparent 68%); }
+.role-panel--tenant .rp-g2 { background: radial-gradient(circle, rgba(14,165,233,.09), transparent 70%); }
+.role-panel--tenant .rp-ring { border: 1.5px solid rgba(56,189,248,.13); }
+
+.role-panel--vendor .rp-g1 { background: radial-gradient(circle, rgba(217,119,6,.22), transparent 68%); }
+.role-panel--vendor .rp-g2 { background: radial-gradient(circle, rgba(217,119,6,.09), transparent 70%); }
+.role-panel--vendor .rp-ring { border: 1.5px solid rgba(217,119,6,.14); }
+
+.role-panel > * { position: relative; z-index: 1; }
+.rp-body { max-width: 540px; }
+.rp-kicker {
+font-family: var(--mono);
+font-size: 12px;
+letter-spacing: .28em;
+text-transform: uppercase;
+display: inline-flex; align-items: center; gap: 12px;
+margin-bottom: 26px;
+}
+.rp-kicker::before { content: ''; width: 24px; height: 1.5px; background: currentColor; opacity: .5; }
+.role-panel--manager .rp-kicker { color: #A78BFA; }
+.role-panel--owner   .rp-kicker { color: #10B981; }
+.role-panel--tenant  .rp-kicker { color: #38BDF8; }
+.role-panel--vendor  .rp-kicker { color: #F59E0B; }
+
+.rp-h {
+font-family: var(--serif);
+font-weight: 400;
+font-size: clamp(40px, 5vw, 72px);
+line-height: 1.0;
+letter-spacing: -.025em;
+color: #fff;
+margin-bottom: 26px;
+}
+.role-panel--manager .rp-h em { font-style: italic; color: #A78BFA; }
+.role-panel--owner   .rp-h em { font-style: italic; color: #6EE7B7; }
+.role-panel--tenant  .rp-h em { font-style: italic; color: #7DD3FC; }
+.role-panel--vendor  .rp-h em { font-style: italic; color: #FCD34D; }
+
+.rp-sub {
+font-family: var(--ui);
+font-size: 17px;
+font-weight: 300;
+line-height: 1.7;
+color: rgba(255,255,255,.5);
+margin-bottom: 30px;
+max-width: 460px;
+}
+.rp-cta {
+display: inline-flex; align-items: center; gap: 10px;
+font-family: var(--ui); font-size: 13px; font-weight: 600;
+letter-spacing: .04em; text-transform: uppercase;
+padding: 13px 22px; border-radius: 4px;
+text-decoration: none; transition: transform .2s var(--ease), opacity .2s;
+}
+.rp-cta:hover { transform: translateY(-2px); opacity: .92; }
+.role-panel--manager .rp-cta { background: #7C3AED; color: #fff; }
+.role-panel--owner   .rp-cta { background: #10B981; color: #031210; }
+.role-panel--tenant  .rp-cta { background: #0EA5E9; color: #040E18; }
+.role-panel--vendor  .rp-cta { background: #F59E0B; color: #120C00; }
+
+.rp-stat {
+border-left: 1px solid rgba(255,255,255,.08);
+padding: 12px 0 12px 32px;
+display: flex; flex-direction: column; gap: 18px;
+}
+.rp-stat-row { display: flex; flex-direction: column; gap: 4px; }
+.rp-stat-num {
+font-family: var(--serif);
+font-size: 40px;
+font-weight: 400;
+line-height: 1;
+color: #fff;
+letter-spacing: -.02em;
+}
+.role-panel--manager .rp-stat-num { color: #A78BFA; }
+.role-panel--owner   .rp-stat-num { color: #6EE7B7; }
+.role-panel--tenant  .rp-stat-num { color: #7DD3FC; }
+.role-panel--vendor  .rp-stat-num { color: #FCD34D; }
+.rp-stat-lbl {
+font-family: var(--mono); font-size: 10px;
+letter-spacing: .18em; text-transform: uppercase;
+color: rgba(255,255,255,.42);
+}
+
+@media (max-width: 900px) {
+.role-panel { grid-template-columns: 1fr; padding: 64px 32px 56px; gap: 36px; min-height: 0; }
+.rp-stat { border-left: none; border-top: 1px solid rgba(255,255,255,.08); padding: 28px 0 0; }
+.role-panel .rp-g1 { width: 460px; height: 460px; top: -140px; right: -160px; }
+.role-panel .rp-g2 { width: 360px; height: 360px; bottom: -140px; left: -140px; }
+.role-panel .rp-ring { width: 360px; height: 360px; top: -80px; right: -80px; }
+}
+@media (max-width: 480px) {
+.role-panel { padding: 48px 24px 40px; border-radius: 18px; }
+.rp-stat-num { font-size: 32px; }
+}
 `;
 const LANDING_HTML = `<!-- ══════════ NAV ══════════ -->
 <nav class="nav" id="nav">
