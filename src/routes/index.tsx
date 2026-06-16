@@ -1884,7 +1884,7 @@ Audited receipt auto-archived
 </div>
 <div class="metric-item sr d3">
 <div class="metric-num">GCC</div>
-<div class="metric-lbl">Built for Bahrain's regulatory<br>framework. Ready to expand</div>
+<div class="metric-lbl">Built for Bahrain's property<br>market. Ready to expand</div>
 </div>
 </div>
 </div>
