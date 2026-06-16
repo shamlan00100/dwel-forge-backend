@@ -272,9 +272,9 @@
   "pm": {
     "directoryTitle": "Multi-Property Unit Directory",
     "amenityToggleWarn": "Toggling an amenity offline requires a comment that residents will see immediately.",
-    "votingCap": "Bahrain Resolution 1/2020 (as amended by 2/2022 and 1/2026) governance enforced.",
+    "votingCap": "Voting caps and quorum rules configurable per building.",
     "workspaceTitle": "Property Manager Workspace",
-    "workspaceSubtitle": "Buildings, amenities, maintenance, HOA, security & RERA reports.",
+    "workspaceSubtitle": "Buildings, amenities, maintenance, HOA, security & reports.",
     "tabDirectory": "Directory",
     "tabAmenities": "Amenities",
     "tabMaintenance": "Maintenance",
