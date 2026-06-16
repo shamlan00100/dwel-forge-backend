@@ -21,23 +21,27 @@ const LANDING_STYLE = `
 :root {
 --bg: #F2F5F3;
 --bg-2: #E9EEEB;
---bg-3: #f1f5f9;
---surface: #ffffff;
---surface-2: #f8f9fb;
---border: rgba(15,23,42,.08);
---border-2: rgba(15,23,42,.05);
+--bg-3: #DDE4DF;
+--surface: #F2F5F3;
+--surface-2: #E9EEEB;
+--border: rgba(15,36,25,.10);
+--border-2: rgba(15,36,25,.06);
 
---text: #0f172a;
---text-2: #334155;
---text-muted: #64748b;
---text-faint: rgba(15,23,42,.35);
+--text: #0F2419;
+--text-2: #2A3D33;
+--text-muted: #5A6B62;
+--text-faint: rgba(15,36,25,.38);
 
 --emerald: #064e3b;
 --emerald-2: #065f46;
 --emerald-3: #047857;
 --leaf: #10b981;
+--leaf-deep: #064e3b;
 --leaf-bg: rgba(16,185,129,.08);
---leaf-border: rgba(16,185,129,.2);
+--leaf-border: rgba(16,185,129,.22);
+
+--charcoal: #0F2419;
+--vendor: #D97706;
 
 --gold: #10b981;
 --gold-2: #10b981;
@@ -45,7 +49,7 @@ const LANDING_STYLE = `
 --gold-bg: rgba(16,185,129,.07);
 --gold-border: rgba(16,185,129,.22);
 
---inv-bg: #0f172a;
+--inv-bg: #0F2419;
 --inv-text: #f1f5f9;
 
 --serif: 'DM Serif Display', Georgia, serif;
@@ -146,7 +150,7 @@ transition: background .35s, border-color .35s, backdrop-filter .35s;
 border-bottom: 1px solid transparent;
 }
 .nav.stuck {
-background: rgba(247,243,236,.92);
+background: rgba(242,245,243,.92);
 border-color: var(--border);
 backdrop-filter: blur(20px);
 }
@@ -730,6 +734,12 @@ position: relative; overflow: hidden;
 transition: transform .3s var(--ease), box-shadow .3s, border-color .3s;
 }
 .aud-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--gold-border); }
+.aud-card:nth-child(1) { border-top: 3px solid #7c3aed; background: linear-gradient(180deg, #EDE9FE 0%, var(--surface) 90px); }
+.aud-card:nth-child(2) { border-top: 3px solid var(--leaf-deep); background: linear-gradient(180deg, #FDFBF7 0%, var(--surface) 90px); }
+.aud-card:nth-child(3) { border-top: 3px solid #0ea5e9; background: linear-gradient(180deg, #E0F2FE 0%, var(--surface) 90px); }
+.aud-card:nth-child(1) .aud-role { color: #7c3aed; opacity: .9; }
+.aud-card:nth-child(2) .aud-role { color: var(--leaf-deep); opacity: .9; }
+.aud-card:nth-child(3) .aud-role { color: #0ea5e9; opacity: .9; }
 .aud-ghost {
 position: absolute; top: -10px; right: -8px;
 font-family: var(--mono); font-size: 80px;
