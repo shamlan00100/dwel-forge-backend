@@ -106,6 +106,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
+        rel: "preload",
+        as: "style",
+        href: "https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=Outfit:wght@200;300;400;600;700&family=Geist+Mono:wght@300;400;500&family=Cairo:wght@300;400;600&display=swap",
+      },
+      {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=Outfit:wght@200;300;400;600;700&family=Geist+Mono:wght@300;400;500&family=Cairo:wght@300;400;600&display=swap",
       },
@@ -138,12 +143,13 @@ function RootComponent() {
   useEffect(() => {
     applyDocumentDirection(i18n.language || "en");
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
-      // Only react to identity transitions. Ignore INITIAL_SESSION and
-      // TOKEN_REFRESHED (fires hourly + on tab focus) which would otherwise
-      // thrash the router and cache, causing the authed pages to flicker.
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      // Only react to true identity transitions. Ignore INITIAL_SESSION,
+      // TOKEN_REFRESHED (hourly + on tab focus), and USER_UPDATED (fires on
+      // profile metadata changes) — all of which would otherwise thrash the
+      // router and cache and cause the authed pages to flicker/reload.
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT") return;
       router.invalidate();
-      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+      if (event === "SIGNED_IN") queryClient.invalidateQueries();
     });
     return () => sub.subscription.unsubscribe();
   }, [router, queryClient]);
