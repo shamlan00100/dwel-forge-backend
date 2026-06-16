@@ -1766,56 +1766,83 @@ Audited receipt auto-archived
 </div>
 </div>
 
-<!-- ══════════ AUDIENCE ══════════ -->
-<section class="section" id="audience">
-<div aria-hidden="true" class="bloom bloom-soft" style="width:360px;height:360px;top:-120px;left:6%;background:#7C3AED;"></div>
-<div aria-hidden="true" class="bloom bloom-soft" style="width:360px;height:360px;top:-140px;left:42%;background:#10B981;"></div>
-<div aria-hidden="true" class="bloom bloom-soft" style="width:360px;height:360px;top:-120px;right:6%;background:#0EA5E9;"></div>
+<!-- ══════════ AUDIENCE — editorial role panels ══════════ -->
+<section class="section section-alt" id="audience">
 <div class="sec-header centered sr">
 <div class="sec-eyebrow">
 <div class="ey-line"></div>
 <span class="ey-text">Who It's For</span>
 <div class="ey-line" style="transform:scaleX(-1)"></div>
 </div>
-<h2 class="sec-h2">One platform.<br>Three <em>stakeholders</em> served simultaneously.</h2>
+<h2 class="sec-h2">One platform.<br>Four <em>stakeholders.</em></h2>
 </div>
-<div class="aud-grid">
-<div class="aud-card sr d1">
-<div class="aud-ghost">PM</div>
-<div class="aud-role">Property Manager</div>
-<div class="aud-title">The Institutional<br><em>Operator</em></div>
-<div class="aud-desc">Institutional and boutique property management firms operating in Bahrain's premium freehold developments. dwelbh replaces the manual back-office with a compliant, automated operating layer — from day one.</div>
-<ul class="aud-feats">
-<li class="aud-feat">Automated rent reconciliation across all units</li>
-<li class="aud-feat">RERA audit report generation on demand</li>
-<li class="aud-feat">HOA billing and AGM management</li>
-<li class="aud-feat">Concierge marketplace revenue share</li>
-</ul>
+
+<div class="aud-stack">
+
+<!-- PROPERTY MANAGER -->
+<article class="role-panel role-panel--manager sr d1">
+<div class="rp-g1"></div><div class="rp-g2"></div><div class="rp-ring"></div>
+<div class="rp-body">
+<div class="rp-kicker">For PM Firms</div>
+<h3 class="rp-h">Operate <em>portfolios,</em><br>not spreadsheets.</h3>
+<p class="rp-sub">Replace the manual back-office with a RERA-compliant operating layer. Dispatch maintenance, run AGMs, and reconcile rent across every building from one console.</p>
+<a href="/auth?mode=signup" class="rp-cta">For Property Managers →</a>
 </div>
-<div class="aud-card sr d2">
-<div class="aud-ghost">OW</div>
-<div class="aud-role">Unit Owner</div>
-<div class="aud-title">The Remote<br><em>Investor</em></div>
-<div class="aud-desc">Buy-to-let landlords — in Bahrain, London, or Dubai — who demand transparent, real-time visibility into their assets without the operational burden of direct management.</div>
-<ul class="aud-feats">
-<li class="aud-feat">Live collection status and yield dashboard</li>
-<li class="aud-feat">Municipal tax position and filing records</li>
-<li class="aud-feat">Service charge liability and HOA votes</li>
-<li class="aud-feat">Maintenance history and lease timeline</li>
-</ul>
+<div class="rp-stat">
+<div class="rp-stat-row"><div class="rp-stat-num">1-click</div><div class="rp-stat-lbl">Reconciliation</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">Auto</div><div class="rp-stat-lbl">RERA Audit Trail</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">∞</div><div class="rp-stat-lbl">Buildings · Units</div></div>
 </div>
-<div class="aud-card sr d3">
-<div class="aud-ghost">TN</div>
-<div class="aud-role">Tenant</div>
-<div class="aud-title">The Premium<br><em>Resident</em></div>
-<div class="aud-desc">Expats and GCC nationals in managed freehold communities who want seamless, fee-free rent payment, maintenance tracking, and direct access to lifestyle concierge services.</div>
-<ul class="aud-feats">
-<li class="aud-feat">Zero-fee BenefitPay rent payment</li>
-<li class="aud-feat">QR receipt confirmation in seconds</li>
-<li class="aud-feat">Maintenance requests with status tracking</li>
-<li class="aud-feat">On-demand concierge booking</li>
-</ul>
+</article>
+
+<!-- OWNER / CHAIRMAN -->
+<article class="role-panel role-panel--owner sr d2">
+<div class="rp-g1"></div><div class="rp-g2"></div><div class="rp-ring"></div>
+<div class="rp-body">
+<div class="rp-kicker">For Owners & Chairmen</div>
+<h3 class="rp-h">Run your asset.<br>Run your <em>board.</em></h3>
+<p class="rp-sub">Live yield, collection, and tax visibility for buy-to-let investors. OA chairmen run AGMs, proxy votes, and service-charge cycles under Resolution 1/2020 — without a single PDF.</p>
+<a href="/auth?mode=signup" class="rp-cta">For Owners →</a>
 </div>
+<div class="rp-stat">
+<div class="rp-stat-row"><div class="rp-stat-num">Real-time</div><div class="rp-stat-lbl">Yield Dashboard</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">Digital</div><div class="rp-stat-lbl">AGM & Proxy Vote</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">10%</div><div class="rp-stat-lbl">Municipal Tax Tracked</div></div>
+</div>
+</article>
+
+<!-- TENANT -->
+<article class="role-panel role-panel--tenant sr d3">
+<div class="rp-g1"></div><div class="rp-g2"></div><div class="rp-ring"></div>
+<div class="rp-body">
+<div class="rp-kicker">For Tenants</div>
+<h3 class="rp-h">Pay rent in <em>seconds.</em><br>No fees. No paper.</h3>
+<p class="rp-sub">Scan a locked EMVCo QR, settle through BenefitPay, and receive an audited receipt instantly. Track maintenance and book lifestyle services from one app.</p>
+<a href="/auth?mode=signup" class="rp-cta">For Tenants →</a>
+</div>
+<div class="rp-stat">
+<div class="rp-stat-row"><div class="rp-stat-num">0%</div><div class="rp-stat-lbl">Transaction Fee</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">QR</div><div class="rp-stat-lbl">EMVCo Locked</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">24/7</div><div class="rp-stat-lbl">Maintenance Tracking</div></div>
+</div>
+</article>
+
+<!-- DEVELOPER / INSTITUTIONAL -->
+<article class="role-panel role-panel--vendor sr d4">
+<div class="rp-g1"></div><div class="rp-g2"></div><div class="rp-ring"></div>
+<div class="rp-body">
+<div class="rp-kicker">For Developers & Vendors</div>
+<h3 class="rp-h">Hand over with<br><em>compliance</em> built-in.</h3>
+<p class="rp-sub">Master-developers and service vendors plug into a single regulated rail — CBB-aligned settlement, RERA strata registration, and MoF municipal filing handled per unit, per lease.</p>
+<a href="/auth?mode=signup" class="rp-cta">For Institutions →</a>
+</div>
+<div class="rp-stat">
+<div class="rp-stat-row"><div class="rp-stat-num">CBB</div><div class="rp-stat-lbl">Zero Liability Rail</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">RERA</div><div class="rp-stat-lbl">Strata Aligned</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">MoF</div><div class="rp-stat-lbl">Auto-Filed Tax</div></div>
+</div>
+</article>
+
 </div>
 </section>
 
