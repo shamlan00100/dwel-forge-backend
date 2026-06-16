@@ -1665,7 +1665,7 @@ One platform for <strong>managers, owners, and tenants</strong> across the GCC.
 <div class="rp-body">
 <div class="rp-kicker">For PM Firms</div>
 <h3 class="rp-h">Operate <em>portfolios,</em><br>not spreadsheets.</h3>
-<p class="rp-sub">Replace the manual back-office with a RERA-compliant operating layer. Dispatch maintenance, run AGMs, and reconcile rent across every building from one console.</p>
+<p class="rp-sub">Replace the manual back-office with a unified operating layer. Dispatch maintenance, run AGMs, and reconcile rent across every building from one console.</p>
 <a href="/auth?mode=signup" class="rp-cta">For Property Managers →</a>
 </div>
 <div class="rp-stat">
