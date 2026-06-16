@@ -1670,7 +1670,7 @@ One platform for <strong>managers, owners, and tenants</strong> across the GCC.
 </div>
 <div class="rp-stat">
 <div class="rp-stat-row"><div class="rp-stat-num">1-click</div><div class="rp-stat-lbl">Reconciliation</div></div>
-<div class="rp-stat-row"><div class="rp-stat-num">Auto</div><div class="rp-stat-lbl">RERA Audit Trail</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">Auto</div><div class="rp-stat-lbl">Complete Audit Trail</div></div>
 <div class="rp-stat-row"><div class="rp-stat-num">∞</div><div class="rp-stat-lbl">Buildings · Units</div></div>
 </div>
 </article>
