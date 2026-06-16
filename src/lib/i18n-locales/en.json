@@ -43,15 +43,26 @@
   },
   "auth": {
     "signInTitle": "Welcome back",
-    "signUpTitle": "Create your account",
-    "switchToSignUp": "Need an account? Sign up",
     "switchToSignIn": "Already have an account? Sign in",
-    "checkInbox": "Check your inbox to confirm your email.",
+    "switchToInterest": "New here? Request access",
     "welcome": "Welcome to dwelbh!",
     "invalidCreds": "Invalid email or password.",
-    "managerOnly": "Sign-up is for building managers only. Owners, tenants, and vendors join through an invite link sent by their manager or owner."
-
+    "inviteOnly": "Accounts are invite-only. Your building manager or owner sends a secure magic link.",
+    "interestTitle": "Request access",
+    "interestSubtitle": "Tell us about you and we'll be in touch with next steps.",
+    "interestNote": "We're onboarding buildings in waves. Submit your interest and we'll send you a magic link when your account is ready.",
+    "company": "Company / Building",
+    "roleInterest": "Your role",
+    "roleInterestPlaceholder": "e.g. Building manager, owner, tenant",
+    "message": "Anything we should know?",
+    "messagePlaceholder": "Number of units, timelines, questions…",
+    "submitInterest": "Submit interest",
+    "interestThanks": "Thanks — we received your interest and will reach out shortly with a magic link to get you set up.",
+    "interestThanksToast": "Interest submitted — we'll be in touch.",
+    "interestError": "Couldn't submit. Please try again.",
+    "backHome": "Back to home"
   },
+
   "onboarding": {
     "title": "Welcome to dwelbh",
     "subtitle": "A couple of quick questions to tailor your dashboard.",
