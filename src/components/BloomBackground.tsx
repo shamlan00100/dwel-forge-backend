@@ -26,25 +26,24 @@ const BLOOM_CSS = `
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
-  mix-blend-mode: multiply;
-  opacity: .28;
+  opacity: .55;
 }
 [data-theme="dark"] .dwel-bloom-stage,
 .dark .dwel-bloom-stage {
-  mix-blend-mode: screen;
-  opacity: .38;
+  opacity: .65;
 }
+
 .dwel-bloom-stage .dwel-orb {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(70px);
+  filter: blur(80px);
   will-change: transform, opacity;
-  opacity: .8;
+  opacity: .9;
 }
-.dwel-orb-a { width: 480px; height: 480px; background: #7C3AED; top: -10%; left: -8%;  animation: dwel-drift-a 46s ease-in-out infinite alternate, dwel-breathe 9s  ease-in-out infinite; }
-.dwel-orb-b { width: 420px; height: 420px; background: #0EA5E9; top:  55%; left: -6%;  animation: dwel-drift-b 52s ease-in-out infinite alternate, dwel-breathe 11s ease-in-out infinite -2s; }
-.dwel-orb-c { width: 460px; height: 460px; background: #10B981; top:  -8%; right: -10%; animation: dwel-drift-c 49s ease-in-out infinite alternate, dwel-breathe 10s ease-in-out infinite -4s; }
-.dwel-orb-d { width: 380px; height: 380px; background: #D97706; bottom: -12%; right: -4%; animation: dwel-drift-d 55s ease-in-out infinite alternate, dwel-breathe 12s ease-in-out infinite -6s; }
+.dwel-orb-a { width: 520px; height: 520px; background: #7C3AED; top: -10%; left: -8%;  animation: dwel-drift-a 46s ease-in-out infinite alternate, dwel-breathe 9s  ease-in-out infinite; }
+.dwel-orb-b { width: 460px; height: 460px; background: #0EA5E9; top:  55%; left: -6%;  animation: dwel-drift-b 52s ease-in-out infinite alternate, dwel-breathe 11s ease-in-out infinite -2s; }
+.dwel-orb-c { width: 500px; height: 500px; background: #10B981; top:  -8%; right: -10%; animation: dwel-drift-c 49s ease-in-out infinite alternate, dwel-breathe 10s ease-in-out infinite -4s; }
+.dwel-orb-d { width: 420px; height: 420px; background: #D97706; bottom: -12%; right: -4%; animation: dwel-drift-d 55s ease-in-out infinite alternate, dwel-breathe 12s ease-in-out infinite -6s; }
 @keyframes dwel-drift-a {
   0%   { transform: translate(0,0) scale(1); }
   35%  { transform: translate(32vw, 28vh) scale(1.05); }
@@ -72,20 +71,21 @@ const BLOOM_CSS = `
   100% { transform: translate(-48vw, -70vh) scale(1); }
 }
 @keyframes dwel-breathe {
-  0%,100% { opacity: .65; }
-  50%     { opacity: .85; }
+  0%,100% { opacity: .75; }
+  50%     { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dwel-bloom-stage .dwel-orb { animation: none !important; }
 }
 @media (max-width: 768px) {
-  .dwel-bloom-stage .dwel-orb { filter: blur(48px); }
-  .dwel-orb-a { width: 280px; height: 280px; }
-  .dwel-orb-b { width: 260px; height: 260px; }
-  .dwel-orb-c { width: 280px; height: 280px; }
-  .dwel-orb-d { width: 240px; height: 240px; }
-  .dwel-bloom-stage { opacity: .24; }
+  .dwel-bloom-stage .dwel-orb { filter: blur(56px); }
+  .dwel-orb-a { width: 320px; height: 320px; }
+  .dwel-orb-b { width: 300px; height: 300px; }
+  .dwel-orb-c { width: 320px; height: 320px; }
+  .dwel-orb-d { width: 280px; height: 280px; }
+  .dwel-bloom-stage { opacity: .5; }
   [data-theme="dark"] .dwel-bloom-stage,
-  .dark .dwel-bloom-stage { opacity: .32; }
+  .dark .dwel-bloom-stage { opacity: .65; }
 }
 `;
+
