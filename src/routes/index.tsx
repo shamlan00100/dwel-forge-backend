@@ -1401,8 +1401,8 @@ dwelbh unites <strong>property managers, owners, and tenants</strong> under one 
 </p>
 
 <div class="hero-actions">
-<a href="#" class="btn-primary">Request Founding Access →</a>
-<a href="#platform" class="btn-secondary">See the Platform</a>
+<a href="/auth?mode=signup" class="btn-primary">Request Founding Access →</a>
+<a href="#solution" class="btn-secondary">See the Platform</a>
 </div>
 
 </div>
