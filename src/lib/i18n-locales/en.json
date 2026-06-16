@@ -24,15 +24,15 @@
   },
   "landing": {
     "headline": "Property management built for Bahrain.",
-    "subhead": "Direct rent settlement, RERA-ready reporting, Owners Association tooling — zero financial liability.",
+    "subhead": "Direct rent settlement, transparent records, and Owners Association tooling — without hidden charges.",
     "ctaPrimary": "Get started",
     "ctaSecondary": "I have an account",
     "pillar1Title": "0% rent fees",
     "pillar1Body": "Tenants pay landlords directly via Fawri+ with QR-locked details and screenshot reconciliation.",
-    "pillar2Title": "RERA compliant",
-    "pillar2Body": "Periodic transaction reports, Strata license fields, and advertising QR codes built-in.",
+    "pillar2Title": "Audit-ready records",
+    "pillar2Body": "Periodic transaction reports, license fields, and advertising QR codes built-in.",
     "pillar3Title": "Owners Association",
-    "pillar3Body": "AGM proxies, board governance under Resolution 1/2020 (as amended by 2/2022 and 1/2026), and capital project tracking."
+    "pillar3Body": "AGM proxies, board governance, and capital project tracking."
   },
   "roles": {
     "tenant": "Tenant",
@@ -272,9 +272,9 @@
   "pm": {
     "directoryTitle": "Multi-Property Unit Directory",
     "amenityToggleWarn": "Toggling an amenity offline requires a comment that residents will see immediately.",
-    "votingCap": "Bahrain Resolution 1/2020 (as amended by 2/2022 and 1/2026) governance enforced.",
+    "votingCap": "Voting caps and quorum rules configurable per building.",
     "workspaceTitle": "Property Manager Workspace",
-    "workspaceSubtitle": "Buildings, amenities, maintenance, HOA, security & RERA reports.",
+    "workspaceSubtitle": "Buildings, amenities, maintenance, HOA, security & reports.",
     "tabDirectory": "Directory",
     "tabAmenities": "Amenities",
     "tabMaintenance": "Maintenance",

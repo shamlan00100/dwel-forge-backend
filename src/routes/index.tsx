@@ -8,7 +8,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "dwelbh — Property OS for the GCC" },
-      { name: "description", content: "RERA-compliant Property OS for institutional real estate in Bahrain and the GCC — zero-fee rent collection, HOA & AGM, owner transparency." },
+      { name: "description", content: "Property OS for institutional real estate in Bahrain and the GCC — transparent rent collection, HOA & AGM, owner visibility." },
       { property: "og:title", content: "dwelbh — Property OS for the GCC" },
       { property: "og:description", content: "Property management built for Bahrain." },
     ],
@@ -1635,7 +1635,7 @@ The OS for<br>
 </h1>
 
 <p class="hero-sub">
-One RERA-compliant platform for <strong>managers, owners, and tenants</strong> across the GCC.
+One platform for <strong>managers, owners, and tenants</strong> across the GCC.
 </p>
 
 <div class="hero-actions">
@@ -1665,12 +1665,12 @@ One RERA-compliant platform for <strong>managers, owners, and tenants</strong> a
 <div class="rp-body">
 <div class="rp-kicker">For PM Firms</div>
 <h3 class="rp-h">Operate <em>portfolios,</em><br>not spreadsheets.</h3>
-<p class="rp-sub">Replace the manual back-office with a RERA-compliant operating layer. Dispatch maintenance, run AGMs, and reconcile rent across every building from one console.</p>
+<p class="rp-sub">Replace the manual back-office with a unified operating layer. Dispatch maintenance, run AGMs, and reconcile rent across every building from one console.</p>
 <a href="/auth?mode=signup" class="rp-cta">For Property Managers →</a>
 </div>
 <div class="rp-stat">
 <div class="rp-stat-row"><div class="rp-stat-num">1-click</div><div class="rp-stat-lbl">Reconciliation</div></div>
-<div class="rp-stat-row"><div class="rp-stat-num">Auto</div><div class="rp-stat-lbl">RERA Audit Trail</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">Auto</div><div class="rp-stat-lbl">Complete Audit Trail</div></div>
 <div class="rp-stat-row"><div class="rp-stat-num">∞</div><div class="rp-stat-lbl">Buildings · Units</div></div>
 </div>
 </article>
@@ -1712,14 +1712,14 @@ One RERA-compliant platform for <strong>managers, owners, and tenants</strong> a
 <div class="rp-g1"></div><div class="rp-g2"></div><div class="rp-ring"></div>
 <div class="rp-body">
 <div class="rp-kicker">For Developers & Vendors</div>
-<h3 class="rp-h">Hand over with<br><em>compliance</em> built-in.</h3>
-<p class="rp-sub">Master-developers and service vendors plug into a single regulated rail — CBB-aligned settlement, RERA strata registration, and MoF municipal filing handled per unit, per lease.</p>
+<h3 class="rp-h">Hand over with<br><em>records</em> built-in.</h3>
+<p class="rp-sub">Master-developers and service vendors plug into a single operating layer — payment tracking, strata records, and documentation handled per unit, per lease.</p>
 <a href="/auth?mode=signup" class="rp-cta">For Institutions →</a>
 </div>
 <div class="rp-stat">
-<div class="rp-stat-row"><div class="rp-stat-num">CBB</div><div class="rp-stat-lbl">Zero Liability Rail</div></div>
-<div class="rp-stat-row"><div class="rp-stat-num">RERA</div><div class="rp-stat-lbl">Strata Aligned</div></div>
-<div class="rp-stat-row"><div class="rp-stat-num">MoF</div><div class="rp-stat-lbl">Auto-Filed Tax</div></div>
+        <div class="rp-stat-row"><div class="rp-stat-num">Direct</div><div class="rp-stat-lbl">Payment Rail</div></div>
+        <div class="rp-stat-row"><div class="rp-stat-num">Strata</div><div class="rp-stat-lbl">Records</div></div>
+        <div class="rp-stat-row"><div class="rp-stat-num">Tax</div><div class="rp-stat-lbl">Documentation</div></div>
 </div>
 </article>
 
@@ -1733,51 +1733,51 @@ One RERA-compliant platform for <strong>managers, owners, and tenants</strong> a
 <h2 class="sec-h2">One <em>OS</em> for every stakeholder<br>in the property lifecycle.</h2>
 </div>
 <div class="sol-grid">
-<div class="sol-card sr d1">
-<div class="sol-n">01</div>
-<div class="sol-icon-wrap">
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2L12.4 7.6H18.4L13.7 11.2L15.6 17L10 13.4L4.4 17L6.3 11.2L1.6 7.6H7.6L10 2Z" stroke="var(--gold)" stroke-width="1.2" fill="none"/></svg>
-</div>
-<div class="sol-title">Zero-Fee Rent<br>Collection Rail</div>
-<div class="sol-desc">Tenants pay landlords directly via BenefitPay. Auto-generated, locked EMVCo QR codes create a fully audited trail — zero fees, zero Central Bank liability.</div>
-<span class="sol-tag">BenefitPay · EMVCo · Zero Fee</span>
-</div>
-<div class="sol-card sr d2">
-<div class="sol-n">02</div>
-<div class="sol-icon-wrap">
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="2" width="14" height="16" rx="2" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="7" x2="13" y2="7" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="10" x2="13" y2="10" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="13" x2="10" y2="13" stroke="var(--gold)" stroke-width="1.2"/></svg>
-</div>
-<div class="sol-title">Automated HOA<br>Billing & AGM</div>
-<div class="sol-desc">Quarterly service charges, AGM proxy voting, and OA board registration — fully automated under Bahrain Resolution 1/2020.</div>
-<span class="sol-tag">RERA Strata · OA Bylaws</span>
-</div>
-<div class="sol-card sr d3">
-<div class="sol-n">03</div>
-<div class="sol-icon-wrap">
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="var(--gold)" stroke-width="1.2"/><circle cx="10" cy="10" r="3" stroke="var(--gold)" stroke-width="1.2"/><line x1="10" y1="3" x2="10" y2="1" stroke="var(--gold)" stroke-width="1.2"/></svg>
-</div>
-<div class="sol-title">Real-Time Owner<br>Asset Intelligence</div>
-<div class="sol-desc">Remote landlords get a live dashboard of collection status, maintenance history, municipal tax filings, and portfolio performance. Full visibility, zero overhead.</div>
-<span class="sol-tag">Live Dashboard · BHD Reporting</span>
-</div>
-<div class="sol-card sr d1">
-<div class="sol-n">04</div>
-<div class="sol-icon-wrap">
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2L17 6V14L10 18L3 14V6L10 2Z" stroke="var(--gold)" stroke-width="1.2" fill="none"/><path d="M10 6L14 8.5V13.5L10 16L6 13.5V8.5L10 6Z" stroke="var(--gold)" stroke-width="1" stroke-dasharray="2 1" fill="none"/></svg>
-</div>
-<div class="sol-title">RERA Compliance<br>Automation</div>
-<div class="sol-desc">Auto-generated audit reports, CID clearance tracking, and Strata license renewals. Every compliance obligation surfaced, tracked, and filed before it becomes a penalty.</div>
-<span class="sol-tag">RERA · MoF · CBB Compliant</span>
-</div>
-<div class="sol-card sr d2">
-<div class="sol-n">05</div>
-<div class="sol-icon-wrap">
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 3V17M7 6H13M5 10H15M7 14H13" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round"/></svg>
-</div>
-<div class="sol-title">Municipal Tax<br>Tracking & Filing</div>
-<div class="sol-desc">The 10% expat municipal tax, calculated and tracked automatically against every lease. Filing documentation generated and archived with MoF reference numbers.</div>
-<span class="sol-tag">10% Tax · MoF Filing</span>
-</div>
+        <div class="sol-card sr d1">
+          <div class="sol-n">01</div>
+          <div class="sol-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2L12.4 7.6H18.4L13.7 11.2L15.6 17L10 13.4L4.4 17L6.3 11.2L1.6 7.6H7.6L10 2Z" stroke="var(--gold)" stroke-width="1.2" fill="none"/></svg>
+          </div>
+          <div class="sol-title">Direct Rent<br>Collection Rail</div>
+          <div class="sol-desc">Tenants pay landlords directly via BenefitPay. Auto-generated, locked EMVCo QR codes create a traceable receipt trail — zero platform fees on rent collected.</div>
+          <span class="sol-tag">BenefitPay · EMVCo · Zero Fee</span>
+        </div>
+        <div class="sol-card sr d2">
+          <div class="sol-n">02</div>
+          <div class="sol-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="2" width="14" height="16" rx="2" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="7" x2="13" y2="7" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="10" x2="13" y2="10" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="13" x2="10" y2="13" stroke="var(--gold)" stroke-width="1.2"/></svg>
+          </div>
+          <div class="sol-title">Automated HOA<br>Billing & AGM</div>
+          <div class="sol-desc">Quarterly service charges, AGM proxy voting, and OA board records — organized in one shared workspace.</div>
+          <span class="sol-tag">HOA Billing · AGM</span>
+        </div>
+        <div class="sol-card sr d3">
+          <div class="sol-n">03</div>
+          <div class="sol-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="var(--gold)" stroke-width="1.2"/><circle cx="10" cy="10" r="3" stroke="var(--gold)" stroke-width="1.2"/><line x1="10" y1="3" x2="10" y2="1" stroke="var(--gold)" stroke-width="1.2"/></svg>
+          </div>
+          <div class="sol-title">Real-Time Owner<br>Asset Intelligence</div>
+          <div class="sol-desc">Remote landlords get a live dashboard of collection status, maintenance history, tax records, and portfolio performance. Full visibility, zero overhead.</div>
+          <span class="sol-tag">Live Dashboard · BHD Reporting</span>
+        </div>
+        <div class="sol-card sr d1">
+          <div class="sol-n">04</div>
+          <div class="sol-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2L17 6V14L10 18L3 14V6L10 2Z" stroke="var(--gold)" stroke-width="1.2" fill="none"/><path d="M10 6L14 8.5V13.5L10 16L6 13.5V8.5L10 6Z" stroke="var(--gold)" stroke-width="1" stroke-dasharray="2 1" fill="none"/></svg>
+          </div>
+          <div class="sol-title">Compliance<br>Calendar</div>
+          <div class="sol-desc">A centralized calendar for leases, renewals, and filing deadlines. Every obligation surfaced, tracked, and assigned before it becomes a problem.</div>
+          <span class="sol-tag">Deadlines · Renewals · Records</span>
+        </div>
+        <div class="sol-card sr d2">
+          <div class="sol-n">05</div>
+          <div class="sol-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 3V17M7 6H13M5 10H15M7 14H13" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="sol-title">Municipal Tax<br>Tracking</div>
+          <div class="sol-desc">Lease fees and municipal taxes tracked per unit. Documentation generated and archived for your accountant.</div>
+          <span class="sol-tag">Tax Tracking · Reports</span>
+        </div>
 <div class="sol-card sr d3">
 <div class="sol-n">06</div>
 <div class="sol-icon-wrap">
@@ -1805,21 +1805,21 @@ One RERA-compliant platform for <strong>managers, owners, and tenants</strong> a
 <div class="feat-title">Locked QR Rent Collection</div>
 <div class="feat-desc">Auto-generated EMVCo QR codes for every unit. Tenants photograph their bank confirmation. One-click landlord approval creates a fully audited, immutable receipt — no manual reconciliation, no disputed payments.</div>
 </div>
-<div class="feat-item sr d2">
-<div class="feat-n">02</div>
-<div class="feat-title">Strata Board Portal</div>
-<div class="feat-desc">Complete digital governance for Owners Associations — service charge notices, AGM agendas, proxy votes, board resolutions, and RERA-compliant meeting minutes.</div>
-</div>
+          <div class="feat-item sr d2">
+            <div class="feat-n">02</div>
+            <div class="feat-title">Strata Board Portal</div>
+            <div class="feat-desc">Complete digital governance for Owners Associations — service charge notices, AGM agendas, proxy votes, board resolutions, and meeting minutes.</div>
+          </div>
 <div class="feat-item sr d3">
 <div class="feat-n">03</div>
 <div class="feat-title">Owner Transparency Layer</div>
 <div class="feat-desc">Buy-to-let investors access a private dashboard showing collection rate, lease expiry, service charge liability, maintenance history, and municipal tax position — in real-time, from any device.</div>
 </div>
-<div class="feat-item sr d4">
-<div class="feat-n">04</div>
-<div class="feat-title">Compliance Intelligence</div>
-<div class="feat-desc">AI-driven compliance calendar surfaces every RERA obligation before it's due. CID renewals, Strata license anniversaries, and MoF filing deadlines — automatically routed to the responsible party.</div>
-</div>
+          <div class="feat-item sr d4">
+            <div class="feat-n">04</div>
+            <div class="feat-title">Compliance Intelligence</div>
+            <div class="feat-desc">AI-driven calendar surfaces lease renewals, filing deadlines, and license anniversaries before they're due. Every obligation tracked and assigned to the responsible party.</div>
+          </div>
 </div>
 
 <div class="feat-visual sr d2">
@@ -1884,59 +1884,59 @@ Audited receipt auto-archived
 </div>
 <div class="metric-item sr d3">
 <div class="metric-num">GCC</div>
-<div class="metric-lbl">Built for Bahrain's regulatory<br>framework. Ready to expand</div>
+<div class="metric-lbl">Built for Bahrain's property<br>market. Ready to expand</div>
 </div>
 </div>
 </div>
 
 
-<!-- ══════════ COMPLIANCE ══════════ -->
-<section class="section section-alt" id="compliance">
-<div class="comp-layout">
-<div class="sr">
-<div class="sec-header">
-<div class="sec-eyebrow"><div class="ey-line"></div><span class="ey-text">Regulatory Alignment</span></div>
-<h2 class="sec-h2">Built <em>inside</em> Bahrain's<br>regulatory framework.</h2>
-<p class="sec-lead">Architected from day one around Bahrain's environment — not retrofitted to it. Zero Central Bank licensing liability. Full RERA, CBB, and MoF alignment.</p>
-</div>
-<p class="problem-prose">Our zero-liability architecture means dwelbh <strong>never touches the money</strong> — tenants pay landlords directly. dwelbh is the audit layer, not the payment processor.</p>
-</div>
-<div class="comp-badges sr d2">
-<div class="comp-badge">
-<div class="comp-badge-icon">
-<svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 3L24 8V20L14 25L4 20V8L14 3Z" stroke="var(--gold)" stroke-width="1.3" fill="none"/><path d="M10 14L13 17L18 11" stroke="var(--leaf)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-</div>
-<div class="cb-name">RERA Strata</div>
-<div class="cb-desc">Full alignment with Bahrain RERA Strata Regulations. Board registration, service charge audits, AGM governance.</div>
-<div class="cb-status">Active Compliance</div>
-</div>
-<div class="comp-badge">
-<div class="comp-badge-icon">
-<svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="5" y="8" width="18" height="14" rx="2" stroke="var(--gold)" stroke-width="1.3"/><path d="M9 8V6a5 5 0 0110 0v2" stroke="var(--gold)" stroke-width="1.3" stroke-linecap="round"/><circle cx="14" cy="15" r="2" fill="var(--gold)" opacity=".5"/></svg>
-</div>
-<div class="cb-name">CBB Framework</div>
-<div class="cb-desc">Zero payment processing liability. Decoupled architecture avoids Central Bank of Bahrain licensing requirements entirely.</div>
-<div class="cb-status">Zero Liability</div>
-</div>
-<div class="comp-badge">
-<div class="comp-badge-icon">
-<svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M7 20V10L14 5l7 5v10H7Z" stroke="var(--gold)" stroke-width="1.3" fill="none"/><path d="M11 20v-5h6v5" stroke="var(--gold)" stroke-width="1.3"/></svg>
-</div>
-<div class="cb-name">MoF Tax Filing</div>
-<div class="cb-desc">10% expat municipal tax tracking, calculation, and Bahrain Ministry of Finance documentation — automated per lease.</div>
-<div class="cb-status">Auto-Filed</div>
-</div>
-<div class="comp-badge">
-<div class="comp-badge-icon">
-<svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 4L17.5 11H25l-6 4.5 2.3 7L14 18.5 6.7 22.5 9 15.5 3 11h7.5L14 4Z" stroke="var(--gold)" stroke-width="1.3" fill="none"/></svg>
-</div>
-<div class="cb-name">Shariah Aligned</div>
-<div class="cb-desc">Payment architecture and fee structures designed with Islamic financial principles. No interest, no ambiguous fee structures.</div>
-<div class="cb-status">Fully Aligned</div>
-</div>
-</div>
-</div>
-</section>
+      <!-- ══════════ OPERATIONAL FOUNDATION ══════════ -->
+      <section class="section section-alt" id="compliance">
+        <div class="comp-layout">
+          <div class="sr">
+            <div class="sec-header">
+              <div class="sec-eyebrow"><div class="ey-line"></div><span class="ey-text">Operational Foundation</span></div>
+              <h2 class="sec-h2">Built for <em>modern</em><br>property operations.</h2>
+              <p class="sec-lead">Designed around how real estate teams actually work — clear records, direct payments, and automated workflows that keep everyone aligned.</p>
+            </div>
+            <p class="problem-prose">dwelbh <strong>never touches the money</strong> — tenants pay landlords directly. dwelbh is the invoice, receipt, and record layer, not the payment processor.</p>
+          </div>
+          <div class="comp-badges sr d2">
+            <div class="comp-badge">
+              <div class="comp-badge-icon">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 3L24 8V20L14 25L4 20V8L14 3Z" stroke="var(--gold)" stroke-width="1.3" fill="none"/><path d="M10 14L13 17L18 11" stroke="var(--leaf)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="cb-name">Community Governance</div>
+              <div class="cb-desc">Service charge notices, AGM agendas, proxy votes, and board resolutions organized in one shared workspace.</div>
+              <div class="cb-status">Active Records</div>
+            </div>
+            <div class="comp-badge">
+              <div class="comp-badge-icon">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="5" y="8" width="18" height="14" rx="2" stroke="var(--gold)" stroke-width="1.3"/><path d="M9 8V6a5 5 0 0110 0v2" stroke="var(--gold)" stroke-width="1.3" stroke-linecap="round"/><circle cx="14" cy="15" r="2" fill="var(--gold)" opacity=".5"/></svg>
+              </div>
+              <div class="cb-name">Direct Payments</div>
+              <div class="cb-desc">Tenants pay landlords directly. dwelbh provides the invoice, QR, and receipt — no held funds, no processor liability.</div>
+              <div class="cb-status">Zero Platform Fees</div>
+            </div>
+            <div class="comp-badge">
+              <div class="comp-badge-icon">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M7 20V10L14 5l7 5v10H7Z" stroke="var(--gold)" stroke-width="1.3" fill="none"/><path d="M11 20v-5h6v5" stroke="var(--gold)" stroke-width="1.3"/></svg>
+              </div>
+              <div class="cb-name">Tax Documentation</div>
+              <div class="cb-desc">Lease fees and municipal taxes tracked per unit with exportable records for your accountant.</div>
+              <div class="cb-status">Export Ready</div>
+            </div>
+            <div class="comp-badge">
+              <div class="comp-badge-icon">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 4L17.5 11H25l-6 4.5 2.3 7L14 18.5 6.7 22.5 9 15.5 3 11h7.5L14 4Z" stroke="var(--gold)" stroke-width="1.3" fill="none"/></svg>
+              </div>
+              <div class="cb-name">Transparent Pricing</div>
+              <div class="cb-desc">No percentage of rent. No hidden charges. One predictable platform fee, with every cost explained upfront.</div>
+              <div class="cb-status">Fully Disclosed</div>
+            </div>
+          </div>
+        </div>
+      </section>
 
 <!-- ══════════ PRICING ══════════ -->
 <section class="section" id="pricing">
@@ -1969,15 +1969,15 @@ Audited receipt auto-archived
 <div class="price-val"><sup>BHD</sup>149<sub>/mo</sub></div>
 <div class="price-unit">Up to 150 units</div>
 <div class="price-hr"></div>
-<ul class="pf-list">
-<li class="pf-item">Everything in Starter</li>
-<li class="pf-item">Full HOA billing automation</li>
-<li class="pf-item">AGM voting & governance portal</li>
-<li class="pf-item">RERA audit report generation</li>
-<li class="pf-item">Municipal tax tracking & filing</li>
-<li class="pf-item">Concierge marketplace access</li>
-<li class="pf-item">Priority support</li>
-</ul>
+          <ul class="pf-list">
+            <li class="pf-item">Everything in Starter</li>
+            <li class="pf-item">Full HOA billing automation</li>
+            <li class="pf-item">AGM voting & governance portal</li>
+            <li class="pf-item">Audit report generation</li>
+            <li class="pf-item">Municipal tax tracking</li>
+            <li class="pf-item">Concierge marketplace access</li>
+            <li class="pf-item">Priority support</li>
+          </ul>
 <a href="#" class="price-btn solid">Request Access</a>
 </div>
 <div class="price-card sr d3">
@@ -2009,7 +2009,7 @@ Audited receipt auto-archived
 </div>
 </div>
 <h2 class="cta-h2 sr d1">Become a<br><em>Founding Partner.</em></h2>
-<p class="cta-sub sr d2">We're onboarding a select group of institutional property managers in Bahrain. Founding partners receive lifetime preferred pricing, direct product influence, and co-branded RERA compliance materials.</p>
+<p class="cta-sub sr d2">We're onboarding a select group of institutional property managers in Bahrain. Founding partners receive lifetime preferred pricing, direct product influence, and co-branded onboarding materials.</p>
 <div class="cta-actions sr d3">
 <a href="#" class="btn-primary">Apply for Founding Access →</a>
 <a href="#" class="btn-secondary">Schedule a Demo</a>
@@ -2022,7 +2022,7 @@ Audited receipt auto-archived
 <div class="footer-top">
 <div>
 <div class="footer-logo-mark" style="display:inline-flex;align-items:center;gap:12px;"><svg width=\"28\" height=\"28\" viewBox=\"0 0 100 100\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" style=\"flex-shrink:0\"><rect width=\"100\" height=\"100\" rx=\"22\" fill=\"#031210\" stroke=\"rgba(16,185,129,.35)\" stroke-width=\"2\"/><rect x=\"19\" y=\"14\" width=\"13\" height=\"72\" rx=\"4\" fill=\"#a7f3d0\"/><path d=\"M 32 20 L 32 80 A 28 28 0 1 0 32 20 Z\" fill=\"#064e3b\"/><rect x=\"19\" y=\"14\" width=\"13\" height=\"72\" rx=\"4\" fill=\"#a7f3d0\"/></svg><span style="display:inline-flex;align-items:baseline;"><span style=\"font-family:\'Outfit\',sans-serif;font-weight:700;letter-spacing:-0.03em;color:#ffffff;font-size:24px;line-height:1;\">dwel</span><span style=\"font-family:\'Outfit\',sans-serif;font-weight:200;letter-spacing:0.04em;color:rgba(255,255,255,.4);margin-left:2px;font-size:24px;line-height:1;\">bh</span><span style=\"font-family:\'Outfit\',sans-serif;font-weight:500;letter-spacing:0.01em;color:#10b981;margin-left:1px;font-size:24px;line-height:1;\">.io</span></span></div>
-<p class="footer-brand-desc">The Property OS for the GCC's institutional real estate market. RERA-compliant, CBB-aligned, zero-fee.</p>
+<p class="footer-brand-desc">The Property OS for the GCC's institutional real estate market. Transparent pricing, owner-first.</p>
 </div>
 <div>
 <div class="footer-col-title">Platform</div>
@@ -2045,22 +2045,22 @@ Audited receipt auto-archived
 </ul>
 </div>
 <div>
-<div class="footer-col-title">Legal</div>
-<ul class="footer-links">
-<li><a href="#">Privacy Policy</a></li>
-<li><a href="#">Terms of Service</a></li>
-<li><a href="#">RERA Compliance</a></li>
-<li><a href="#">CBB Framework</a></li>
-</ul>
+          <div class="footer-col-title">Legal</div>
+          <ul class="footer-links">
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">Compliance Calendar</a></li>
+            <li><a href="#">Payment Rail</a></li>
+          </ul>
 </div>
 </div>
 <div class="footer-bottom">
 <div class="footer-legal">© 2025 dwelbh · Bahrain · All rights reserved</div>
-<div class="footer-badges">
-<span class="f-badge">RERA Aligned</span>
-<span class="f-badge">CBB Framework</span>
-<span class="f-badge">MoF Compliant</span>
-</div>
+        <div class="footer-badges">
+          <span class="f-badge">Audit Ready</span>
+          <span class="f-badge">Direct Payments</span>
+          <span class="f-badge">Tax Records</span>
+        </div>
 </div>
 </footer>`;
 
