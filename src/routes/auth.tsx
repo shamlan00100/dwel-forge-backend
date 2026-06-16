@@ -30,7 +30,7 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
-  const [busy2, setBusy2] = useState(false); void busy2;
+  // Public signup is for building managers only. Owners, tenants, and vendors are onboarded via invite links from their manager/owner.
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
