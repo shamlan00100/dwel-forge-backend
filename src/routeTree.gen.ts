@@ -23,6 +23,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as IntegrationsTarabutCallbackRouteImport } from './routes/integrations.tarabut.callback'
 import { Route as ApiPublicTarabutWebhookRouteImport } from './routes/api/public/tarabut-webhook'
 import { Route as ApiDevAutoAcceptInviteRouteImport } from './routes/api/dev/auto-accept-invite'
+import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 
 const PostAuthRoute = PostAuthRouteImport.update({
   id: '/post-auth',
@@ -94,6 +95,12 @@ const ApiDevAutoAcceptInviteRoute = ApiDevAutoAcceptInviteRouteImport.update({
   path: '/api/dev/auto-accept-invite',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LovableEmailQueueProcessRoute =
+  LovableEmailQueueProcessRouteImport.update({
+    id: '/lovable/email/queue/process',
+    path: '/lovable/email/queue/process',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -109,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/api/dev/auto-accept-invite': typeof ApiDevAutoAcceptInviteRoute
   '/api/public/tarabut-webhook': typeof ApiPublicTarabutWebhookRoute
   '/integrations/tarabut/callback': typeof IntegrationsTarabutCallbackRoute
+  '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -124,6 +132,7 @@ export interface FileRoutesByTo {
   '/api/dev/auto-accept-invite': typeof ApiDevAutoAcceptInviteRoute
   '/api/public/tarabut-webhook': typeof ApiPublicTarabutWebhookRoute
   '/integrations/tarabut/callback': typeof IntegrationsTarabutCallbackRoute
+  '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -141,6 +150,7 @@ export interface FileRoutesById {
   '/api/dev/auto-accept-invite': typeof ApiDevAutoAcceptInviteRoute
   '/api/public/tarabut-webhook': typeof ApiPublicTarabutWebhookRoute
   '/integrations/tarabut/callback': typeof IntegrationsTarabutCallbackRoute
+  '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -158,6 +168,7 @@ export interface FileRouteTypes {
     | '/api/dev/auto-accept-invite'
     | '/api/public/tarabut-webhook'
     | '/integrations/tarabut/callback'
+    | '/lovable/email/queue/process'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -173,6 +184,7 @@ export interface FileRouteTypes {
     | '/api/dev/auto-accept-invite'
     | '/api/public/tarabut-webhook'
     | '/integrations/tarabut/callback'
+    | '/lovable/email/queue/process'
   id:
     | '__root__'
     | '/'
@@ -189,6 +201,7 @@ export interface FileRouteTypes {
     | '/api/dev/auto-accept-invite'
     | '/api/public/tarabut-webhook'
     | '/integrations/tarabut/callback'
+    | '/lovable/email/queue/process'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -201,6 +214,7 @@ export interface RootRouteChildren {
   ApiDevAutoAcceptInviteRoute: typeof ApiDevAutoAcceptInviteRoute
   ApiPublicTarabutWebhookRoute: typeof ApiPublicTarabutWebhookRoute
   IntegrationsTarabutCallbackRoute: typeof IntegrationsTarabutCallbackRoute
+  LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -303,6 +317,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDevAutoAcceptInviteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lovable/email/queue/process': {
+      id: '/lovable/email/queue/process'
+      path: '/lovable/email/queue/process'
+      fullPath: '/lovable/email/queue/process'
+      preLoaderRoute: typeof LovableEmailQueueProcessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -335,6 +356,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDevAutoAcceptInviteRoute: ApiDevAutoAcceptInviteRoute,
   ApiPublicTarabutWebhookRoute: ApiPublicTarabutWebhookRoute,
   IntegrationsTarabutCallbackRoute: IntegrationsTarabutCallbackRoute,
+  LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
