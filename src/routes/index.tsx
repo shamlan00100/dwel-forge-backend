@@ -1625,7 +1625,7 @@ One RERA-compliant platform for <strong>managers, owners, and tenants</strong> a
 <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="2" width="14" height="16" rx="2" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="7" x2="13" y2="7" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="10" x2="13" y2="10" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="13" x2="10" y2="13" stroke="var(--gold)" stroke-width="1.2"/></svg>
 </div>
 <div class="sol-title">Automated HOA<br>Billing & AGM</div>
-<div class="sol-desc">Quarterly service charges, AGM proxy voting and OA board registration — automated under Bahrain Resolution 1/2020 (as amended by 2/2022 and 1/2026): 50% quorum with 7-day postponement, arrears restrictions on ordinary votes, 60/60 special resolutions, 10% proxy-holder cap, and the 50% Art 59 bis cap on any single owner or developer's effective vote.</div>
+<div class="sol-desc">Quarterly service charges, AGM proxy voting, and OA board registration — fully automated under Bahrain Resolution 1/2020.</div>
 <span class="sol-tag">RERA Strata · OA Bylaws</span>
 </div>
 <div class="sol-card sr d3">
