@@ -1713,13 +1713,13 @@ One platform for <strong>managers, owners, and tenants</strong> across the GCC.
 <div class="rp-body">
 <div class="rp-kicker">For Developers & Vendors</div>
 <h3 class="rp-h">Hand over with<br><em>compliance</em> built-in.</h3>
-<p class="rp-sub">Master-developers and service vendors plug into a single regulated rail — CBB-aligned settlement, RERA strata registration, and MoF municipal filing handled per unit, per lease.</p>
+<p class="rp-sub">Master-developers and service vendors plug into a single operating layer — payment tracking, strata records, and documentation handled per unit, per lease.</p>
 <a href="/auth?mode=signup" class="rp-cta">For Institutions →</a>
 </div>
 <div class="rp-stat">
-<div class="rp-stat-row"><div class="rp-stat-num">CBB</div><div class="rp-stat-lbl">Zero Liability Rail</div></div>
-<div class="rp-stat-row"><div class="rp-stat-num">RERA</div><div class="rp-stat-lbl">Strata Aligned</div></div>
-<div class="rp-stat-row"><div class="rp-stat-num">MoF</div><div class="rp-stat-lbl">Auto-Filed Tax</div></div>
+        <div class="rp-stat-row"><div class="rp-stat-num">Direct</div><div class="rp-stat-lbl">Payment Rail</div></div>
+        <div class="rp-stat-row"><div class="rp-stat-num">Strata</div><div class="rp-stat-lbl">Records</div></div>
+        <div class="rp-stat-row"><div class="rp-stat-num">Tax</div><div class="rp-stat-lbl">Documentation</div></div>
 </div>
 </article>
 
