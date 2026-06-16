@@ -1283,6 +1283,156 @@ gap: 16px;
 .comp-badges { grid-template-columns: 1fr; }
 .footer-top { grid-template-columns: 1fr; }
 }
+
+/* ╔══════════════════════════════════════════════════╗
+║ MOBILE PERF — kill heavy SVG hero on small screens ║
+╚══════════════════════════════════════════════════╝ */
+@media (max-width: 767px) {
+.hero-bg-svg { display: none; }
+.hero .bloom:nth-of-type(n+3) { display: none; }
+.section .bloom-soft:nth-of-type(n+2) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+.h-ring, .h-arc { animation: none !important; }
+.sr { opacity: 1 !important; transform: none !important; }
+}
+
+/* ╔══════════════════════════════════════════════════╗
+║ AUDIENCE — Instagram-post editorial role panels ║
+╚══════════════════════════════════════════════════╝ */
+.aud-stack { display: flex; flex-direction: column; gap: 16px; }
+.role-panel {
+position: relative;
+overflow: hidden;
+border-radius: 24px;
+padding: 88px 72px 72px;
+min-height: 480px;
+isolation: isolate;
+display: grid;
+grid-template-columns: 1.4fr 1fr;
+gap: 56px;
+align-items: center;
+color: #fff;
+}
+.role-panel--manager { background: #090718; }
+.role-panel--owner   { background: #031210; }
+.role-panel--tenant  { background: #040E18; }
+.role-panel--vendor  { background: #120C00; }
+
+.role-panel .rp-g1, .role-panel .rp-g2 {
+position: absolute; border-radius: 50%; pointer-events: none; z-index: 0;
+}
+.role-panel .rp-g1 { top: -180px; right: -180px; width: 720px; height: 720px; }
+.role-panel .rp-g2 { bottom: -200px; left: -200px; width: 580px; height: 580px; }
+.role-panel .rp-ring {
+position: absolute; top: -110px; right: -110px;
+width: 640px; height: 640px; border-radius: 50%;
+pointer-events: none; z-index: 0;
+}
+
+.role-panel--manager .rp-g1 { background: radial-gradient(circle, rgba(124,58,237,.28), transparent 68%); }
+.role-panel--manager .rp-g2 { background: radial-gradient(circle, rgba(124,58,237,.10), transparent 70%); }
+.role-panel--manager .rp-ring { border: 1.5px solid rgba(124,58,237,.13); }
+
+.role-panel--owner .rp-g1 { background: radial-gradient(circle, rgba(16,185,129,.22), transparent 68%); }
+.role-panel--owner .rp-g2 { background: radial-gradient(circle, rgba(6,78,59,.45), transparent 70%); }
+.role-panel--owner .rp-ring { border: 1.5px solid rgba(16,185,129,.13); }
+
+.role-panel--tenant .rp-g1 { background: radial-gradient(circle, rgba(14,165,233,.24), transparent 68%); }
+.role-panel--tenant .rp-g2 { background: radial-gradient(circle, rgba(14,165,233,.09), transparent 70%); }
+.role-panel--tenant .rp-ring { border: 1.5px solid rgba(56,189,248,.13); }
+
+.role-panel--vendor .rp-g1 { background: radial-gradient(circle, rgba(217,119,6,.22), transparent 68%); }
+.role-panel--vendor .rp-g2 { background: radial-gradient(circle, rgba(217,119,6,.09), transparent 70%); }
+.role-panel--vendor .rp-ring { border: 1.5px solid rgba(217,119,6,.14); }
+
+.role-panel > * { position: relative; z-index: 1; }
+.rp-body { max-width: 540px; }
+.rp-kicker {
+font-family: var(--mono);
+font-size: 12px;
+letter-spacing: .28em;
+text-transform: uppercase;
+display: inline-flex; align-items: center; gap: 12px;
+margin-bottom: 26px;
+}
+.rp-kicker::before { content: ''; width: 24px; height: 1.5px; background: currentColor; opacity: .5; }
+.role-panel--manager .rp-kicker { color: #A78BFA; }
+.role-panel--owner   .rp-kicker { color: #10B981; }
+.role-panel--tenant  .rp-kicker { color: #38BDF8; }
+.role-panel--vendor  .rp-kicker { color: #F59E0B; }
+
+.rp-h {
+font-family: var(--serif);
+font-weight: 400;
+font-size: clamp(40px, 5vw, 72px);
+line-height: 1.0;
+letter-spacing: -.025em;
+color: #fff;
+margin-bottom: 26px;
+}
+.role-panel--manager .rp-h em { font-style: italic; color: #A78BFA; }
+.role-panel--owner   .rp-h em { font-style: italic; color: #6EE7B7; }
+.role-panel--tenant  .rp-h em { font-style: italic; color: #7DD3FC; }
+.role-panel--vendor  .rp-h em { font-style: italic; color: #FCD34D; }
+
+.rp-sub {
+font-family: var(--ui);
+font-size: 17px;
+font-weight: 300;
+line-height: 1.7;
+color: rgba(255,255,255,.5);
+margin-bottom: 30px;
+max-width: 460px;
+}
+.rp-cta {
+display: inline-flex; align-items: center; gap: 10px;
+font-family: var(--ui); font-size: 13px; font-weight: 600;
+letter-spacing: .04em; text-transform: uppercase;
+padding: 13px 22px; border-radius: 4px;
+text-decoration: none; transition: transform .2s var(--ease), opacity .2s;
+}
+.rp-cta:hover { transform: translateY(-2px); opacity: .92; }
+.role-panel--manager .rp-cta { background: #7C3AED; color: #fff; }
+.role-panel--owner   .rp-cta { background: #10B981; color: #031210; }
+.role-panel--tenant  .rp-cta { background: #0EA5E9; color: #040E18; }
+.role-panel--vendor  .rp-cta { background: #F59E0B; color: #120C00; }
+
+.rp-stat {
+border-left: 1px solid rgba(255,255,255,.08);
+padding: 12px 0 12px 32px;
+display: flex; flex-direction: column; gap: 18px;
+}
+.rp-stat-row { display: flex; flex-direction: column; gap: 4px; }
+.rp-stat-num {
+font-family: var(--serif);
+font-size: 40px;
+font-weight: 400;
+line-height: 1;
+color: #fff;
+letter-spacing: -.02em;
+}
+.role-panel--manager .rp-stat-num { color: #A78BFA; }
+.role-panel--owner   .rp-stat-num { color: #6EE7B7; }
+.role-panel--tenant  .rp-stat-num { color: #7DD3FC; }
+.role-panel--vendor  .rp-stat-num { color: #FCD34D; }
+.rp-stat-lbl {
+font-family: var(--mono); font-size: 10px;
+letter-spacing: .18em; text-transform: uppercase;
+color: rgba(255,255,255,.42);
+}
+
+@media (max-width: 900px) {
+.role-panel { grid-template-columns: 1fr; padding: 64px 32px 56px; gap: 36px; min-height: 0; }
+.rp-stat { border-left: none; border-top: 1px solid rgba(255,255,255,.08); padding: 28px 0 0; }
+.role-panel .rp-g1 { width: 460px; height: 460px; top: -140px; right: -160px; }
+.role-panel .rp-g2 { width: 360px; height: 360px; bottom: -140px; left: -140px; }
+.role-panel .rp-ring { width: 360px; height: 360px; top: -80px; right: -80px; }
+}
+@media (max-width: 480px) {
+.role-panel { padding: 48px 24px 40px; border-radius: 18px; }
+.rp-stat-num { font-size: 32px; }
+}
 `;
 const LANDING_HTML = `<!-- ══════════ NAV ══════════ -->
 <nav class="nav" id="nav">
@@ -1391,18 +1541,18 @@ Now Onboarding · Bahrain
 </div>
 
 <h1 class="hero-h1">
-The Operating System<br>
-for <em>Institutional</em><br>
-<span class="soft">Real Estate.</span>
+The OS for<br>
+<em>institutional</em><br>
+<span class="soft">real estate.</span>
 </h1>
 
 <p class="hero-sub">
-dwelbh unites <strong>property managers, owners, and tenants</strong> under one RERA-compliant platform — automating rent collection, HOA billing, AGM voting, and municipal tax tracking across the GCC's premium freehold zones.
+One RERA-compliant platform for <strong>managers, owners, and tenants</strong> across the GCC.
 </p>
 
 <div class="hero-actions">
-<a href="#" class="btn-primary">Request Founding Access →</a>
-<a href="#platform" class="btn-secondary">See the Platform</a>
+<a href="/auth?mode=signup" class="btn-primary">Request Founding Access →</a>
+<a href="#solution" class="btn-secondary">See the Platform</a>
 </div>
 
 </div>
@@ -1475,7 +1625,7 @@ dwelbh unites <strong>property managers, owners, and tenants</strong> under one 
 <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="2" width="14" height="16" rx="2" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="7" x2="13" y2="7" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="10" x2="13" y2="10" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="13" x2="10" y2="13" stroke="var(--gold)" stroke-width="1.2"/></svg>
 </div>
 <div class="sol-title">Automated HOA<br>Billing & AGM</div>
-<div class="sol-desc">Quarterly service charges, AGM proxy voting and OA board registration — automated under Bahrain Resolution 1/2020 (as amended by 2/2022 and 1/2026): 50% quorum with 7-day postponement, arrears restrictions on ordinary votes, 60/60 special resolutions, 10% proxy-holder cap, and the 50% Art 59 bis cap on any single owner or developer's effective vote.</div>
+<div class="sol-desc">Quarterly service charges, AGM proxy voting, and OA board registration — fully automated under Bahrain Resolution 1/2020.</div>
 <span class="sol-tag">RERA Strata · OA Bylaws</span>
 </div>
 <div class="sol-card sr d3">
@@ -1616,56 +1766,83 @@ Audited receipt auto-archived
 </div>
 </div>
 
-<!-- ══════════ AUDIENCE ══════════ -->
-<section class="section" id="audience">
-<div aria-hidden="true" class="bloom bloom-soft" style="width:360px;height:360px;top:-120px;left:6%;background:#7C3AED;"></div>
-<div aria-hidden="true" class="bloom bloom-soft" style="width:360px;height:360px;top:-140px;left:42%;background:#10B981;"></div>
-<div aria-hidden="true" class="bloom bloom-soft" style="width:360px;height:360px;top:-120px;right:6%;background:#0EA5E9;"></div>
+<!-- ══════════ AUDIENCE — editorial role panels ══════════ -->
+<section class="section section-alt" id="audience">
 <div class="sec-header centered sr">
 <div class="sec-eyebrow">
 <div class="ey-line"></div>
 <span class="ey-text">Who It's For</span>
 <div class="ey-line" style="transform:scaleX(-1)"></div>
 </div>
-<h2 class="sec-h2">One platform.<br>Three <em>stakeholders</em> served simultaneously.</h2>
+<h2 class="sec-h2">One platform.<br>Four <em>stakeholders.</em></h2>
 </div>
-<div class="aud-grid">
-<div class="aud-card sr d1">
-<div class="aud-ghost">PM</div>
-<div class="aud-role">Property Manager</div>
-<div class="aud-title">The Institutional<br><em>Operator</em></div>
-<div class="aud-desc">Institutional and boutique property management firms operating in Bahrain's premium freehold developments. dwelbh replaces the manual back-office with a compliant, automated operating layer — from day one.</div>
-<ul class="aud-feats">
-<li class="aud-feat">Automated rent reconciliation across all units</li>
-<li class="aud-feat">RERA audit report generation on demand</li>
-<li class="aud-feat">HOA billing and AGM management</li>
-<li class="aud-feat">Concierge marketplace revenue share</li>
-</ul>
+
+<div class="aud-stack">
+
+<!-- PROPERTY MANAGER -->
+<article class="role-panel role-panel--manager sr d1">
+<div class="rp-g1"></div><div class="rp-g2"></div><div class="rp-ring"></div>
+<div class="rp-body">
+<div class="rp-kicker">For PM Firms</div>
+<h3 class="rp-h">Operate <em>portfolios,</em><br>not spreadsheets.</h3>
+<p class="rp-sub">Replace the manual back-office with a RERA-compliant operating layer. Dispatch maintenance, run AGMs, and reconcile rent across every building from one console.</p>
+<a href="/auth?mode=signup" class="rp-cta">For Property Managers →</a>
 </div>
-<div class="aud-card sr d2">
-<div class="aud-ghost">OW</div>
-<div class="aud-role">Unit Owner</div>
-<div class="aud-title">The Remote<br><em>Investor</em></div>
-<div class="aud-desc">Buy-to-let landlords — in Bahrain, London, or Dubai — who demand transparent, real-time visibility into their assets without the operational burden of direct management.</div>
-<ul class="aud-feats">
-<li class="aud-feat">Live collection status and yield dashboard</li>
-<li class="aud-feat">Municipal tax position and filing records</li>
-<li class="aud-feat">Service charge liability and HOA votes</li>
-<li class="aud-feat">Maintenance history and lease timeline</li>
-</ul>
+<div class="rp-stat">
+<div class="rp-stat-row"><div class="rp-stat-num">1-click</div><div class="rp-stat-lbl">Reconciliation</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">Auto</div><div class="rp-stat-lbl">RERA Audit Trail</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">∞</div><div class="rp-stat-lbl">Buildings · Units</div></div>
 </div>
-<div class="aud-card sr d3">
-<div class="aud-ghost">TN</div>
-<div class="aud-role">Tenant</div>
-<div class="aud-title">The Premium<br><em>Resident</em></div>
-<div class="aud-desc">Expats and GCC nationals in managed freehold communities who want seamless, fee-free rent payment, maintenance tracking, and direct access to lifestyle concierge services.</div>
-<ul class="aud-feats">
-<li class="aud-feat">Zero-fee BenefitPay rent payment</li>
-<li class="aud-feat">QR receipt confirmation in seconds</li>
-<li class="aud-feat">Maintenance requests with status tracking</li>
-<li class="aud-feat">On-demand concierge booking</li>
-</ul>
+</article>
+
+<!-- OWNER / CHAIRMAN -->
+<article class="role-panel role-panel--owner sr d2">
+<div class="rp-g1"></div><div class="rp-g2"></div><div class="rp-ring"></div>
+<div class="rp-body">
+<div class="rp-kicker">For Owners & Chairmen</div>
+<h3 class="rp-h">Run your asset.<br>Run your <em>board.</em></h3>
+<p class="rp-sub">Live yield, collection, and tax visibility for buy-to-let investors. OA chairmen run AGMs, proxy votes, and service-charge cycles under Resolution 1/2020 — without a single PDF.</p>
+<a href="/auth?mode=signup" class="rp-cta">For Owners →</a>
 </div>
+<div class="rp-stat">
+<div class="rp-stat-row"><div class="rp-stat-num">Real-time</div><div class="rp-stat-lbl">Yield Dashboard</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">Digital</div><div class="rp-stat-lbl">AGM & Proxy Vote</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">10%</div><div class="rp-stat-lbl">Municipal Tax Tracked</div></div>
+</div>
+</article>
+
+<!-- TENANT -->
+<article class="role-panel role-panel--tenant sr d3">
+<div class="rp-g1"></div><div class="rp-g2"></div><div class="rp-ring"></div>
+<div class="rp-body">
+<div class="rp-kicker">For Tenants</div>
+<h3 class="rp-h">Pay rent in <em>seconds.</em><br>No fees. No paper.</h3>
+<p class="rp-sub">Scan a locked EMVCo QR, settle through BenefitPay, and receive an audited receipt instantly. Track maintenance and book lifestyle services from one app.</p>
+<a href="/auth?mode=signup" class="rp-cta">For Tenants →</a>
+</div>
+<div class="rp-stat">
+<div class="rp-stat-row"><div class="rp-stat-num">0%</div><div class="rp-stat-lbl">Transaction Fee</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">QR</div><div class="rp-stat-lbl">EMVCo Locked</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">24/7</div><div class="rp-stat-lbl">Maintenance Tracking</div></div>
+</div>
+</article>
+
+<!-- DEVELOPER / INSTITUTIONAL -->
+<article class="role-panel role-panel--vendor sr d4">
+<div class="rp-g1"></div><div class="rp-g2"></div><div class="rp-ring"></div>
+<div class="rp-body">
+<div class="rp-kicker">For Developers & Vendors</div>
+<h3 class="rp-h">Hand over with<br><em>compliance</em> built-in.</h3>
+<p class="rp-sub">Master-developers and service vendors plug into a single regulated rail — CBB-aligned settlement, RERA strata registration, and MoF municipal filing handled per unit, per lease.</p>
+<a href="/auth?mode=signup" class="rp-cta">For Institutions →</a>
+</div>
+<div class="rp-stat">
+<div class="rp-stat-row"><div class="rp-stat-num">CBB</div><div class="rp-stat-lbl">Zero Liability Rail</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">RERA</div><div class="rp-stat-lbl">Strata Aligned</div></div>
+<div class="rp-stat-row"><div class="rp-stat-num">MoF</div><div class="rp-stat-lbl">Auto-Filed Tax</div></div>
+</div>
+</article>
+
 </div>
 </section>
 
@@ -1852,19 +2029,24 @@ function Landing() {
   }, [user, loading, navigate]);
 
   useEffect(() => {
-    // Theme
+    // Theme — default to dark when nothing saved.
     const html = document.documentElement;
-    const saved = localStorage.getItem("dwel-theme");
-    if (saved) html.setAttribute("data-theme", saved);
+    const saved = localStorage.getItem("dwel-theme") || "dark";
+    html.setAttribute("data-theme", saved);
     const setTheme = (next: string) => {
       html.setAttribute("data-theme", next);
       localStorage.setItem("dwel-theme", next);
     };
-    const tt = document.getElementById("themeToggle");
-    const ttm = document.getElementById("themeToggleMobile");
+    // Re-query inside RAF so nodes from dangerouslySetInnerHTML exist.
+    let tt: HTMLElement | null = null;
+    let ttm: HTMLElement | null = null;
     const toggle = () => setTheme(html.getAttribute("data-theme") === "dark" ? "light" : "dark");
-    tt?.addEventListener("click", toggle);
-    ttm?.addEventListener("click", toggle);
+    const raf = requestAnimationFrame(() => {
+      tt = document.getElementById("themeToggle");
+      ttm = document.getElementById("themeToggleMobile");
+      tt?.addEventListener("click", toggle);
+      ttm?.addEventListener("click", toggle);
+    });
 
     // Hamburger toggle is wired via inline onclick in markup so it works
     // even before React hydrates. We only need the close-on-link / close
@@ -1939,6 +2121,7 @@ function Landing() {
     document.addEventListener("click", ctaClick);
 
     return () => {
+      cancelAnimationFrame(raf);
       tt?.removeEventListener("click", toggle);
       ttm?.removeEventListener("click", toggle);
       void hamburger;

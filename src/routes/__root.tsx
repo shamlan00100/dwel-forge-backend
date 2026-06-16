@@ -132,10 +132,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  // Inline pre-hydration: set data-theme before CSS paints to avoid FOUC and
+  // a visually "stuck off" toggle. Defaults to dark when no preference saved.
+  const themeBoot = `(function(){try{var s=localStorage.getItem('dwel-theme');document.documentElement.setAttribute('data-theme',s||'dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`;
   return (
-    <html lang="en">
+    <html lang="en" data-theme="dark">
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
       </head>
       <body>
         {children}

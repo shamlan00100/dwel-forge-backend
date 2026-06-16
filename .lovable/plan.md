@@ -1,75 +1,40 @@
-# Add v3 "triad bloom" background motif to the landing (resumed)
+# Landing page modernization + bug fixes
 
-Previous turn was interrupted right after I located the insertion points — **no files were modified**. Re-issuing the same plan unchanged.
+All work stays in `src/routes/index.tsx` (the landing is a self-contained `LANDING_STYLE` + `LANDING_HTML` + `Landing()` effect). App functionality (auth CTAs, drawer, sticky nav, scroll reveal, PWA, routing) is preserved.
 
-The v3 brand guidelines (`dwel_brand_v3.html`) introduce a signature background effect we haven't shipped yet: the **triad bloom motif** — large, soft, role-colored circles positioned absolutely behind content, plus thin ring outlines, that give every section atmospheric depth without competing with the copy.
+## 1. Dark mode = default, light toggle kept
 
-The current landing only has emerald radial gradients in the hero. Audience, features, pricing, and the closing CTA sit on flat `--bg` and feel dry compared to the brand doc.
+- In `Landing()` effect, set `data-theme` to `localStorage.getItem("dwel-theme") ?? "dark"` on first paint instead of leaving it unset.
+- Add a tiny pre-hydration inline script in `__root.tsx` `<head>` that reads the same key and sets `data-theme="dark"` (or saved value) before CSS paints, so there's no light-mode flash and the toggle isn't visually "stuck off".
+- Toggle wiring (`#themeToggle`, `#themeToggleMobile`) already exists — verify both fire after the markup is injected (re-attach inside a `requestAnimationFrame` to guarantee the nodes exist post-`dangerouslySetInnerHTML`).
+- Update the toggle pill so the "on" state reflects dark (currently the knob slides on dark — keep, but flip the default visual).
 
-## What the brand v3 doc actually specifies
+## 2. Fix "click sidebar link → empty section / page stalls"
 
-```css
-.bloom       { position: absolute; border-radius: 50%; pointer-events: none; z-index: 0; }
-.bloom.fill  { opacity: .08; }
-.bloom.ring  { background: none; border: 1.5px solid currentColor; opacity: .22; }
-.closing-bloom { position: absolute; border-radius: 50%; opacity: .13; z-index: 1; }
-```
+- The mobile drawer links (`#solution`, `#features`, `#audience`, `#pricing`) all resolve to real sections, but on mobile the hero's heavy SVG + 4 blooms + scroll-reveal cause jank and the target lands behind the sticky nav.
+- Add `scroll-margin-top: 72px` to `.section, .hero` so anchors land below the sticky nav.
+- Add `closeDrawer()` to drawer-link click before the browser scrolls (currently only attached to `.drawer-link`, confirm class is present on every `<li><a>` inside `#navDrawer` — three of four are missing the class).
+- Reduce hero SVG cost on mobile (`@media (max-width: 768px)`): hide `.hero-bg-svg`, keep only one bloom, drop `.h-dot` animations.
+- Replace the 400ms reveal fallback with `IntersectionObserver` + immediate `.in` for any element already above the fold, so sections aren't blank when jumped to.
 
-Colors come from the four role tokens (no gold):
-Tenant `#0EA5E9` · Manager `#7C3AED` · Owner `#10B981` · Vendor `#D97706` · plus Deep Emerald `#064E3B` for grounding.
+## 3. Editorial redesign (Instagram-post inspiration)
 
-## Scope
+Adopt the v3 visual language from the attached IG posts and brand v3:
 
-Landing page only (`src/routes/index.tsx`). No global token or `styles.css` changes, no authed dashboards.
+- **Type**: load `DM Serif Display` (already in use) + `Geist Mono` for kickers. Headlines use serif with italic role-colored accent (`<em>` in --tenant/--owner/--manager/--vendor).
+- **Per-role section backgrounds**: switch `#audience` from one block into 4 stacked role panels using the IG post recipe — dark role bg (`--tenant-bg`/`--owner-bg`/`--manager-bg`/`--vendor-bg`), two radial bloom gradients (`g1`/`g2`), one faint ring, a mono kicker with leading dash, a 56–72px serif headline with one italic role-colored word, a single sub-line, and one role-colored CTA. Cuts the current dense card grid down to four hero statements.
+- **Hero**: trim copy to one headline + one sub + two CTAs. Replace the multi-paragraph value props with a single 3-line manifesto.
+- **Solution / Features**: collapse from long bulleted lists into a "split editorial" pattern — left: serif headline + 1 sentence; right: a compact panel (the current feature viewer is OK, just shorten labels + remove duplicate descriptions).
+- **Closing CTA**: keep the triad bloom cluster, swap copy to a single serif line + one button.
+- Net effect: page goes from ~text-dense to ~40–50% less body copy, with the bold serif/italic editorial voice matching the IG posts.
 
-## Insertion points (verified from grep)
+## 4. Out of scope
 
-- `LANDING_STYLE` literal at line 17 → bloom CSS.
-- Hero `<section class="hero" id="top">` at line 1291 → 3 fill blooms + 1 ring.
-- Features section at line 1481 → 1 amber vendor bloom.
-- Audience section at line 1578 → 3 role-tinted blooms behind the card row.
-- Final `.section-cta` at line 1735 → 3-bloom closing cluster.
-
-## Changes
-
-### 1. Bloom utility classes (in `LANDING_STYLE`)
-```css
-.bloom { position: absolute; border-radius: 9999px; pointer-events: none; z-index: 0; filter: blur(40px); }
-.bloom-fill { opacity: .10; }
-.bloom-ring { background: none !important; border: 1.5px solid currentColor; opacity: .22; filter: none; }
-.bloom-soft { opacity: .06; filter: blur(60px); }
-.section { position: relative; overflow: hidden; }
-.hero-inner, .section > .container { position: relative; z-index: 1; }
-```
-
-`blur(40px)` turns "circles on a page" into "atmospheric glow". The brand doc skips blur because it renders print-style — on a live site we need it.
-
-### 2. Hero — true role triad
-Replace the emerald-only `.hero::before` gradient stack with real bloom nodes:
-- owner emerald, 420px, top:-140px right:-100px
-- tenant sky, 320px, top:220px left:-80px
-- manager violet, 280px, bottom:-120px right:18%
-- leaf ring outline, 180px, top:60% left:8%
-
-### 3. Audience — bloom per role card
-Three soft blooms bleeding off the section's top edge, color-matched to the cards (manager / owner / tenant).
-
-### 4. Features — vendor amber moment
-One amber `bloom-soft` so all four roles appear at least once.
-
-### 5. Closing CTA — bloom cluster
-Mirror the brand doc closing page: 3 overlapping blooms (manager / tenant / owner) behind the final CTA.
-
-### 6. Perf + a11y
-- All bloom divs `aria-hidden="true"`.
-- `filter: blur()` not `backdrop-filter` (no per-frame re-sampling).
-- Max 4 blurred layers per section.
-
-## Out of scope
-- Global tokens / `styles.css`.
-- Authed pages, auth screen, onboarding.
-- Animating the blooms.
-- BrandMark / logo SVG changes.
+- `src/styles.css`, authenticated routes/sidebar, business logic, i18n, backend.
+- Pitch-deck content (referenced only for tone).
+- No new dependencies; fonts already loaded via Google Fonts link in `__root.tsx`.
 
 ## Files touched
-- `src/routes/index.tsx` only.
+
+- `src/routes/index.tsx` — `LANDING_STYLE` (dark default vars, mobile perf media query, per-role panel styles, scroll-margin), `LANDING_HTML` (trimmed hero, rewritten audience as 4 role panels, shorter features/solution, drawer-link class on all items), `Landing()` effect (default-dark, RAF re-attach, reveal fix).
+- `src/routes/__root.tsx` — one inline pre-hydration theme script in `<head>`.
