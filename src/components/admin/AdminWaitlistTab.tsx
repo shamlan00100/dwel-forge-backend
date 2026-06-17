@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Copy, RefreshCw, Mail, ShieldCheck } from "lucide-react";
+import { Copy, RefreshCw, ShieldCheck } from "lucide-react";
 import { inviteWaitlistUser } from "@/lib/admin-invite.functions";
 
 type WaitlistRow = {
@@ -23,20 +23,41 @@ type WaitlistRow = {
   company: string | null;
   role_interest: string | null;
   message: string | null;
+  status: "new" | "sent" | "completed";
+  invited_role: InviteRole | null;
+  link_sent_at: string | null;
   created_at: string;
 };
 
-type InviteRole = "building_manager" | "landlord";
+type InviteRole = "building_manager" | "landlord" | "vendor" | "tenant";
+type WaitlistStatus = "new" | "sent" | "completed";
 
 const ROLE_LABEL: Record<InviteRole, string> = {
   building_manager: "Property manager",
   landlord: "Owner / OA board",
+  vendor: "Vendor",
+  tenant: "Tenant",
 };
+
+const STATUS_LABEL: Record<WaitlistStatus, string> = {
+  new: "Active",
+  sent: "Sent",
+  completed: "Completed",
+};
+
+function guessRole(roleInterest: string | null): InviteRole {
+  const value = roleInterest?.toLowerCase() ?? "";
+  if (value.includes("vendor") || value.includes("contractor") || value.includes("maintenance")) return "vendor";
+  if (value.includes("tenant") || value.includes("resident")) return "tenant";
+  if (value.includes("owner") || value.includes("landlord") || value.includes("board") || value.includes("hoa") || value.includes("oa")) return "landlord";
+  return "building_manager";
+}
 
 export function AdminWaitlistTab() {
   const [rows, setRows] = useState<WaitlistRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [roleSel, setRoleSel] = useState<Record<string, InviteRole>>({});
+  const [statusFilter, setStatusFilter] = useState<WaitlistStatus>("new");
   const [busyId, setBusyId] = useState<string | null>(null);
   const invite = useServerFn(inviteWaitlistUser);
 
@@ -45,18 +66,19 @@ export function AdminWaitlistTab() {
     const { data, error } = await supabase
       .from("waitlist_signups")
       .select("*")
+      .eq("status", statusFilter)
       .order("created_at", { ascending: false });
     if (error) toast.error(error.message);
     setRows((data ?? []) as WaitlistRow[]);
     setLoading(false);
-  }, []);
+  }, [statusFilter]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
   const approveAndSend = async (row: WaitlistRow) => {
-    const role = roleSel[row.id] ?? "building_manager";
+    const role = roleSel[row.id] ?? row.invited_role ?? guessRole(row.role_interest);
     setBusyId(row.id);
     try {
       const res = await invite({
@@ -78,6 +100,20 @@ export function AdminWaitlistTab() {
         toast.error(`Account created, but magic-link send failed: ${error.message}`);
         return;
       }
+      const { error: updateError } = await supabase
+        .from("waitlist_signups")
+        .update({
+          status: "sent",
+          invited_role: role,
+          invited_user_id: res.userId,
+          link_sent_at: new Date().toISOString(),
+        })
+        .eq("id", row.id);
+      if (updateError) {
+        toast.error(`Magic link sent, but this item could not be moved: ${updateError.message}`);
+        return;
+      }
+      setRows((current) => current.filter((item) => item.id !== row.id));
       toast.success(`Magic link sent to ${row.email} as ${ROLE_LABEL[role]}`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Invite failed");
