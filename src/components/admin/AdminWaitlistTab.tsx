@@ -131,17 +131,29 @@ export function AdminWaitlistTab() {
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-2">
         <CardTitle>Waitlist / interest submissions</CardTitle>
-        <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
-          <RefreshCw className="h-4 w-4 me-2" /> Refresh
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as WaitlistStatus)}>
+            <SelectTrigger className="h-9 w-[140px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="new">Active</SelectItem>
+              <SelectItem value="sent">Sent</SelectItem>
+              <SelectItem value="completed">Completed</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
+            <RefreshCw className="h-4 w-4 me-2" /> Refresh
+          </Button>
+        </div>
       </CardHeader>
       <CardContent className="space-y-3">
         {loading && <p className="text-sm text-muted-foreground">Loading…</p>}
         {!loading && rows.length === 0 && (
-          <p className="text-sm text-muted-foreground">No submissions yet.</p>
+          <p className="text-sm text-muted-foreground">No {STATUS_LABEL[statusFilter].toLowerCase()} submissions.</p>
         )}
         {rows.map((r) => {
-          const role = roleSel[r.id] ?? "building_manager";
+          const role = roleSel[r.id] ?? r.invited_role ?? guessRole(r.role_interest);
           return (
             <div key={r.id} className="rounded-lg border p-3 space-y-2">
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -151,6 +163,9 @@ export function AdminWaitlistTab() {
                   {r.phone && <div className="text-xs text-muted-foreground">{r.phone}</div>}
                 </div>
                 <div className="flex flex-col items-end gap-1">
+                  <Badge variant={r.status === "new" ? "secondary" : "outline"} className="text-xs">
+                    {STATUS_LABEL[r.status]}
+                  </Badge>
                   {r.role_interest && (
                     <Badge variant="secondary" className="text-xs">
                       Said: {r.role_interest}
@@ -180,16 +195,20 @@ export function AdminWaitlistTab() {
                   <SelectContent>
                     <SelectItem value="building_manager">Property manager</SelectItem>
                     <SelectItem value="landlord">Owner / OA board</SelectItem>
+                    <SelectItem value="vendor">Vendor</SelectItem>
+                    <SelectItem value="tenant">Tenant</SelectItem>
                   </SelectContent>
                 </Select>
-                <Button
-                  size="sm"
-                  onClick={() => void approveAndSend(r)}
-                  disabled={busyId === r.id}
-                >
-                  <ShieldCheck className="h-4 w-4 me-2" />
-                  {busyId === r.id ? "Sending…" : "Approve & send magic link"}
-                </Button>
+                {r.status === "new" && (
+                  <Button
+                    size="sm"
+                    onClick={() => void approveAndSend(r)}
+                    disabled={busyId === r.id}
+                  >
+                    <ShieldCheck className="h-4 w-4 me-2" />
+                    {busyId === r.id ? "Sending…" : "Approve & send magic link"}
+                  </Button>
+                )}
                 <Button size="sm" variant="outline" onClick={() => void copy(r.email)}>
                   <Copy className="h-4 w-4 me-2" /> Copy email
                 </Button>
