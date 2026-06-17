@@ -40,12 +40,12 @@ type EmailTemplateComponent = React.ComponentType<Record<string, unknown>>;
 
 // Template mapping
 const EMAIL_TEMPLATES: Record<string, EmailTemplateComponent> = {
-  signup: SignupEmail,
-  invite: InviteEmail,
-  magiclink: MagicLinkEmail,
-  recovery: RecoveryEmail,
-  email_change: EmailChangeEmail,
-  reauthentication: ReauthenticationEmail,
+  signup: SignupEmail as unknown as EmailTemplateComponent,
+  invite: InviteEmail as unknown as EmailTemplateComponent,
+  magiclink: MagicLinkEmail as unknown as EmailTemplateComponent,
+  recovery: RecoveryEmail as unknown as EmailTemplateComponent,
+  email_change: EmailChangeEmail as unknown as EmailTemplateComponent,
+  reauthentication: ReauthenticationEmail as unknown as EmailTemplateComponent,
 };
 
 // Configuration
