@@ -1,30 +1,21 @@
 import * as React from 'react'
-import { Text } from '@react-email/components'
+import { Button, Text } from '@react-email/components'
 import { EmailShell, button, text, type RoleKey } from './_brand'
 
 interface MagicLinkEmailProps {
   siteName: string
   confirmationUrl: string
-  userRole?: RoleKey
+  role?: RoleKey
 }
 
-export const MagicLinkEmail = ({ confirmationUrl, userRole }: MagicLinkEmailProps) => (
-  <EmailShell
-    preview="Your one-time sign-in link for Dwel"
-    heading="Your one-time sign-in link"
-    role={userRole}
-  >
+export const MagicLinkEmail = ({ confirmationUrl, role }: MagicLinkEmailProps) => (
+  <EmailShell preview="Your sign-in link for Dwel" heading="Sign in to Dwel" role={role}>
     <Text style={text}>
-      Tap the button below to sign in securely. The link is single-use and expires in 60 minutes.
+      Click below to sign in. This single-use link expires in 1 hour.
     </Text>
-    <a href={confirmationUrl} style={button}>Sign in to Dwel</a>
-    <Text style={{ ...text, fontSize: '13px', marginTop: '24px' }}>
-      If the button doesn't work, copy and paste this URL into your browser:
-      <br />
-      <span style={{ wordBreak: 'break-all', color: '#0f172a' }}>{confirmationUrl}</span>
-    </Text>
-    <Text style={{ ...text, fontSize: '12px', color: '#64748b', marginTop: '20px', marginBottom: 0 }}>
-      Didn't request this? You can safely ignore the email — your account stays secure.
+    <Button href={confirmationUrl} style={button}>Sign in</Button>
+    <Text style={{ ...text, marginTop: '20px', fontSize: '13px' }}>
+      Didn't request this? Ignore this email — no account changes will be made.
     </Text>
   </EmailShell>
 )

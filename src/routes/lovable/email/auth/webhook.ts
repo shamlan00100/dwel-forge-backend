@@ -131,45 +131,11 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
           )
         }
 
-        // Look up the user's role to make the email role-aware.
-        const supabaseUrlEarly = import.meta.env.VITE_SUPABASE_URL
-        const supabaseServiceKeyEarly = process.env.SUPABASE_SERVICE_ROLE_KEY
-        let userRole: string | undefined
-        if (supabaseUrlEarly && supabaseServiceKeyEarly && payload.data.email) {
-          try {
-            const lookup = createClient(supabaseUrlEarly, supabaseServiceKeyEarly)
-            const { data: userByEmail } = await lookup
-              .schema('auth' as never)
-              .from('users' as never)
-              .select('id')
-              .eq('email', payload.data.email)
-              .maybeSingle()
-            const uid = (userByEmail as { id?: string } | null)?.id
-            if (uid) {
-              const { data: roleRow } = await lookup
-                .from('user_roles')
-                .select('role')
-                .eq('user_id', uid)
-                .order('role', { ascending: true })
-                .limit(1)
-                .maybeSingle()
-              userRole = (roleRow as { role?: string } | null)?.role
-              // Treat landlords who are board members as OA board
-              if (userRole === 'landlord') {
-                const { data: board } = await lookup
-                  .from('oa_board_members')
-                  .select('id')
-                  .eq('user_id', uid)
-                  .limit(1)
-                if (board && board.length > 0) userRole = 'oa_board'
-              }
-            }
-          } catch (e) {
-            console.warn('role lookup failed', { error: (e as Error).message })
-          }
-        }
-
         // Build template props from payload.data (HookData structure)
+        const role = (payload.data as any)?.user?.user_metadata?.role
+          ?? (payload.data as any)?.user_metadata?.role
+          ?? (payload.data as any)?.metadata?.role
+          ?? null
         const templateProps = {
           siteName: SITE_NAME,
           siteUrl: `https://${ROOT_DOMAIN}`,
@@ -179,7 +145,7 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
           email: payload.data.email,
           oldEmail: payload.data.old_email,
           newEmail: payload.data.new_email,
-          userRole,
+          role,
         }
 
         // Render React Email to HTML and plain text

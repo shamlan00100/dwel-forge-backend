@@ -1,27 +1,25 @@
 import * as React from 'react'
-import { Text } from '@react-email/components'
+import { Button, Text } from '@react-email/components'
 import { EmailShell, button, text, type RoleKey } from './_brand'
 
-interface EmailChangeEmailProps {
+interface EmailChangeProps {
   siteName: string
-  confirmationUrl: string
   oldEmail?: string
   newEmail?: string
-  userRole?: RoleKey
+  email?: string
+  confirmationUrl: string
+  role?: RoleKey
 }
 
-export const EmailChangeEmail = ({ confirmationUrl, oldEmail, newEmail, userRole }: EmailChangeEmailProps) => (
-  <EmailShell
-    preview="Confirm your new Dwel email"
-    heading="Confirm your new email"
-    role={userRole}
-  >
+export const EmailChangeEmail = ({ oldEmail, newEmail, confirmationUrl, role }: EmailChangeProps) => (
+  <EmailShell preview="Confirm your new email" heading="Confirm your new email" role={role}>
     <Text style={text}>
-      You're changing the email on your Dwel account
-      {oldEmail ? <> from <strong style={{ color: '#0f172a' }}>{oldEmail}</strong></> : null}
-      {newEmail ? <> to <strong style={{ color: '#0f172a' }}>{newEmail}</strong></> : null}.
+      Confirm the change from <strong>{oldEmail || 'your previous email'}</strong> to <strong>{newEmail || 'your new email'}</strong>.
     </Text>
-    <a href={confirmationUrl} style={button}>Confirm change</a>
+    <Button href={confirmationUrl} style={button}>Confirm new email</Button>
+    <Text style={{ ...text, marginTop: '20px', fontSize: '13px' }}>
+      If you didn't request this, please contact support immediately.
+    </Text>
   </EmailShell>
 )
 
