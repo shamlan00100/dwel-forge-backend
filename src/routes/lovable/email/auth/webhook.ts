@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { render } from '@react-email/components'
+import { renderAsync } from '@react-email/components'
 import { parseEmailWebhookPayload } from '@lovable.dev/email-js'
 import { WebhookError, verifyWebhookRequest } from '@lovable.dev/webhooks-js'
 import { createClient } from '@supabase/supabase-js'
@@ -131,44 +131,6 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
           )
         }
 
-        // Look up the user's role to make the email role-aware.
-        const supabaseUrlEarly = import.meta.env.VITE_SUPABASE_URL
-        const supabaseServiceKeyEarly = process.env.SUPABASE_SERVICE_ROLE_KEY
-        let userRole: string | undefined
-        if (supabaseUrlEarly && supabaseServiceKeyEarly && payload.data.email) {
-          try {
-            const lookup = createClient(supabaseUrlEarly, supabaseServiceKeyEarly)
-            const { data: userByEmail } = await lookup
-              .schema('auth' as never)
-              .from('users' as never)
-              .select('id')
-              .eq('email', payload.data.email)
-              .maybeSingle()
-            const uid = (userByEmail as { id?: string } | null)?.id
-            if (uid) {
-              const { data: roleRow } = await lookup
-                .from('user_roles')
-                .select('role')
-                .eq('user_id', uid)
-                .order('role', { ascending: true })
-                .limit(1)
-                .maybeSingle()
-              userRole = (roleRow as { role?: string } | null)?.role
-              // Treat landlords who are board members as OA board
-              if (userRole === 'landlord') {
-                const { data: board } = await lookup
-                  .from('oa_board_members')
-                  .select('id')
-                  .eq('user_id', uid)
-                  .limit(1)
-                if (board && board.length > 0) userRole = 'oa_board'
-              }
-            }
-          } catch (e) {
-            console.warn('role lookup failed', { error: (e as Error).message })
-          }
-        }
-
         // Build template props from payload.data (HookData structure)
         const templateProps = {
           siteName: SITE_NAME,
@@ -179,13 +141,12 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
           email: payload.data.email,
           oldEmail: payload.data.old_email,
           newEmail: payload.data.new_email,
-          userRole,
         }
 
         // Render React Email to HTML and plain text
         const element = React.createElement(EmailTemplate, templateProps)
-        const html = await render(element)
-        const text = await render(element, { plainText: true })
+        const html = await renderAsync(element)
+        const text = await renderAsync(element, { plainText: true })
 
         // Enqueue email for async processing by the dispatcher (process-email-queue).
         const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
