@@ -1,10 +1,19 @@
 import { useEffect, useState, useCallback } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { toast } from "sonner";
-import { Copy, RefreshCw, Mail } from "lucide-react";
+import { Copy, RefreshCw, Mail, ShieldCheck } from "lucide-react";
+import { inviteWaitlistUser } from "@/lib/admin-invite.functions";
 
 type WaitlistRow = {
   id: string;
@@ -17,9 +26,19 @@ type WaitlistRow = {
   created_at: string;
 };
 
+type InviteRole = "building_manager" | "landlord";
+
+const ROLE_LABEL: Record<InviteRole, string> = {
+  building_manager: "Property manager",
+  landlord: "Owner / OA board",
+};
+
 export function AdminWaitlistTab() {
   const [rows, setRows] = useState<WaitlistRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [roleSel, setRoleSel] = useState<Record<string, InviteRole>>({});
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const invite = useServerFn(inviteWaitlistUser);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -32,15 +51,39 @@ export function AdminWaitlistTab() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
-  const sendMagicLink = async (email: string) => {
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: { emailRedirectTo: `${window.location.origin}/post-auth` },
-    });
-    if (error) return toast.error(error.message);
-    toast.success(`Magic link sent to ${email}`);
+  const approveAndSend = async (row: WaitlistRow) => {
+    const role = roleSel[row.id] ?? "building_manager";
+    setBusyId(row.id);
+    try {
+      const res = await invite({
+        data: { email: row.email, fullName: row.full_name ?? undefined, role },
+      });
+      if (!res.ok) {
+        toast.error(res.message ?? "Could not invite this email.");
+        return;
+      }
+      // Trigger the magic link email via the public OTP flow (uses our role-aware template)
+      const { error } = await supabase.auth.signInWithOtp({
+        email: row.email,
+        options: {
+          shouldCreateUser: false,
+          emailRedirectTo: `${window.location.origin}/post-auth`,
+        },
+      });
+      if (error) {
+        toast.error(`Account created, but magic-link send failed: ${error.message}`);
+        return;
+      }
+      toast.success(`Magic link sent to ${row.email} as ${ROLE_LABEL[role]}`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Invite failed");
+    } finally {
+      setBusyId(null);
+    }
   };
 
   const copy = async (text: string) => {
@@ -61,33 +104,63 @@ export function AdminWaitlistTab() {
         {!loading && rows.length === 0 && (
           <p className="text-sm text-muted-foreground">No submissions yet.</p>
         )}
-        {rows.map((r) => (
-          <div key={r.id} className="rounded-lg border p-3 space-y-2">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <div className="font-medium">{r.full_name ?? "—"}</div>
-                <div className="text-sm text-muted-foreground">{r.email}</div>
-                {r.phone && <div className="text-xs text-muted-foreground">{r.phone}</div>}
+        {rows.map((r) => {
+          const role = roleSel[r.id] ?? "building_manager";
+          return (
+            <div key={r.id} className="rounded-lg border p-3 space-y-2">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div className="font-medium">{r.full_name ?? "—"}</div>
+                  <div className="text-sm text-muted-foreground">{r.email}</div>
+                  {r.phone && <div className="text-xs text-muted-foreground">{r.phone}</div>}
+                </div>
+                <div className="flex flex-col items-end gap-1">
+                  {r.role_interest && (
+                    <Badge variant="secondary" className="text-xs">
+                      Said: {r.role_interest}
+                    </Badge>
+                  )}
+                  <span className="text-xs text-muted-foreground">
+                    {new Date(r.created_at).toLocaleString()}
+                  </span>
+                </div>
               </div>
-              <div className="flex flex-col items-end gap-1">
-                {r.role_interest && <Badge variant="secondary">{r.role_interest}</Badge>}
-                <span className="text-xs text-muted-foreground">
-                  {new Date(r.created_at).toLocaleString()}
-                </span>
+              {r.company && (
+                <div className="text-sm">
+                  <span className="text-muted-foreground">Company:</span> {r.company}
+                </div>
+              )}
+              {r.message && <div className="text-sm whitespace-pre-wrap">{r.message}</div>}
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <Select
+                  value={role}
+                  onValueChange={(v) =>
+                    setRoleSel((prev) => ({ ...prev, [r.id]: v as InviteRole }))
+                  }
+                >
+                  <SelectTrigger className="h-9 w-[200px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="building_manager">Property manager</SelectItem>
+                    <SelectItem value="landlord">Owner / OA board</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Button
+                  size="sm"
+                  onClick={() => void approveAndSend(r)}
+                  disabled={busyId === r.id}
+                >
+                  <ShieldCheck className="h-4 w-4 me-2" />
+                  {busyId === r.id ? "Sending…" : "Approve & send magic link"}
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => void copy(r.email)}>
+                  <Copy className="h-4 w-4 me-2" /> Copy email
+                </Button>
               </div>
             </div>
-            {r.company && <div className="text-sm"><span className="text-muted-foreground">Company:</span> {r.company}</div>}
-            {r.message && <div className="text-sm whitespace-pre-wrap">{r.message}</div>}
-            <div className="flex flex-wrap gap-2 pt-1">
-              <Button size="sm" onClick={() => void sendMagicLink(r.email)}>
-                <Mail className="h-4 w-4 me-2" /> Send magic link
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => void copy(r.email)}>
-                <Copy className="h-4 w-4 me-2" /> Copy email
-              </Button>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </CardContent>
     </Card>
   );
