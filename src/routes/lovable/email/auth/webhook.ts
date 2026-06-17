@@ -20,8 +20,26 @@ const EMAIL_SUBJECTS: Record<string, string> = {
   reauthentication: "Your verification code",
 };
 
+type AuthEmailPayload = {
+  version: string;
+  run_id: string;
+  data: {
+    action_type: string;
+    email?: string;
+    url?: string;
+    token?: string;
+    old_email?: string;
+    new_email?: string;
+    user?: { user_metadata?: { role?: string | null } | null } | null;
+    user_metadata?: { role?: string | null } | null;
+    metadata?: { role?: string | null } | null;
+  };
+};
+
+type EmailTemplateComponent = React.ComponentType<Record<string, unknown>>;
+
 // Template mapping
-const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
+const EMAIL_TEMPLATES: Record<string, EmailTemplateComponent> = {
   signup: SignupEmail,
   invite: InviteEmail,
   magiclink: MagicLinkEmail,
@@ -55,7 +73,7 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
         }
 
         // Verify signature + timestamp, then parse payload.
-        let payload: any;
+        let payload: AuthEmailPayload;
         let run_id = "";
         try {
           const verified = await verifyWebhookRequest({
@@ -63,7 +81,7 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
             secret: apiKey,
             parser: parseEmailWebhookPayload,
           });
-          payload = verified.payload;
+          payload = verified.payload as AuthEmailPayload;
           run_id = payload.run_id;
         } catch (error) {
           if (error instanceof WebhookError) {
@@ -115,9 +133,9 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
 
         // Build template props from payload.data (HookData structure)
         const role =
-          (payload.data as any)?.user?.user_metadata?.role ??
-          (payload.data as any)?.user_metadata?.role ??
-          (payload.data as any)?.metadata?.role ??
+          payload.data.user?.user_metadata?.role ??
+          payload.data.user_metadata?.role ??
+          payload.data.metadata?.role ??
           null;
         const templateProps = {
           siteName: SITE_NAME,
