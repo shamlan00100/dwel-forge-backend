@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
 
-const INVITE_ROLES = ['building_manager', 'landlord'] as const
+const INVITE_ROLES = ['building_manager', 'landlord', 'vendor', 'tenant'] as const
 
 export const inviteWaitlistUser = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
@@ -58,15 +58,15 @@ export const inviteWaitlistUser = createServerFn({ method: 'POST' })
       const { data: created, error: createErr } = await supabaseAdmin.auth.admin.createUser({
         email: emailLower,
         email_confirm: true,
-        user_metadata: { full_name: data.fullName ?? null, invited_role: data.role },
+        user_metadata: { full_name: data.fullName ?? null, role: data.role, invited_role: data.role },
       })
       if (createErr || !created.user) throw new Error(createErr?.message ?? 'Failed to create user')
       userId = created.user.id
 
-      // 3) Assign role
+      // 3) Assign role (the new-user trigger normally handles this; this is a safety net)
       const { error: roleInsertErr } = await supabaseAdmin
         .from('user_roles')
-        .insert({ user_id: userId, role: data.role as never })
+        .upsert({ user_id: userId, role: data.role as never }, { onConflict: 'user_id,role' })
       if (roleInsertErr) throw new Error(roleInsertErr.message)
     }
 
