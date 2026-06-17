@@ -47,9 +47,17 @@ const STATUS_LABEL: Record<WaitlistStatus, string> = {
 
 function guessRole(roleInterest: string | null): InviteRole {
   const value = roleInterest?.toLowerCase() ?? "";
-  if (value.includes("vendor") || value.includes("contractor") || value.includes("maintenance")) return "vendor";
+  if (value.includes("vendor") || value.includes("contractor") || value.includes("maintenance"))
+    return "vendor";
   if (value.includes("tenant") || value.includes("resident")) return "tenant";
-  if (value.includes("owner") || value.includes("landlord") || value.includes("board") || value.includes("hoa") || value.includes("oa")) return "landlord";
+  if (
+    value.includes("owner") ||
+    value.includes("landlord") ||
+    value.includes("board") ||
+    value.includes("hoa") ||
+    value.includes("oa")
+  )
+    return "landlord";
   return "building_manager";
 }
 
@@ -150,7 +158,9 @@ export function AdminWaitlistTab() {
       <CardContent className="space-y-3">
         {loading && <p className="text-sm text-muted-foreground">Loading…</p>}
         {!loading && rows.length === 0 && (
-          <p className="text-sm text-muted-foreground">No {STATUS_LABEL[statusFilter].toLowerCase()} submissions.</p>
+          <p className="text-sm text-muted-foreground">
+            No {STATUS_LABEL[statusFilter].toLowerCase()} submissions.
+          </p>
         )}
         {rows.map((r) => {
           const role = roleSel[r.id] ?? r.invited_role ?? guessRole(r.role_interest);
