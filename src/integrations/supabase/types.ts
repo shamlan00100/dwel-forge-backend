@@ -2131,33 +2131,48 @@ export type Database = {
       waitlist_signups: {
         Row: {
           company: string | null
+          completed_at: string | null
           created_at: string
           email: string
           full_name: string
           id: string
+          invited_role: Database["public"]["Enums"]["app_role"] | null
+          invited_user_id: string | null
+          link_sent_at: string | null
           message: string | null
           phone: string | null
           role_interest: string | null
+          status: string
         }
         Insert: {
           company?: string | null
+          completed_at?: string | null
           created_at?: string
           email: string
           full_name: string
           id?: string
+          invited_role?: Database["public"]["Enums"]["app_role"] | null
+          invited_user_id?: string | null
+          link_sent_at?: string | null
           message?: string | null
           phone?: string | null
           role_interest?: string | null
+          status?: string
         }
         Update: {
           company?: string | null
+          completed_at?: string | null
           created_at?: string
           email?: string
           full_name?: string
           id?: string
+          invited_role?: Database["public"]["Enums"]["app_role"] | null
+          invited_user_id?: string | null
+          link_sent_at?: string | null
           message?: string | null
           phone?: string | null
           role_interest?: string | null
+          status?: string
         }
         Relationships: []
       }
