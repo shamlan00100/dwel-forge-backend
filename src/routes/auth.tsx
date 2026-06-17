@@ -133,15 +133,6 @@ function AuthPage() {
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="wlRole">{t("auth.roleInterest")}</Label>
-                  <Input
-                    id="wlRole"
-                    value={wlRole}
-                    onChange={(e) => setWlRole(e.target.value)}
-                    placeholder={t("auth.roleInterestPlaceholder")}
-                  />
-                </div>
-                <div className="space-y-1.5">
                   <Label htmlFor="wlMessage">{t("auth.message")}</Label>
                   <Textarea
                     id="wlMessage"
