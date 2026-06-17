@@ -1,25 +1,40 @@
-import * as React from 'react'
-import { Button, Text } from '@react-email/components'
-import { EmailShell, button, text, type RoleKey } from './_brand'
+import * as React from "react";
+
+import { Button, Link, Text } from "@react-email/components";
+import { EmailShell, button, text, type RoleKey } from "./_brand";
 
 interface SignupEmailProps {
-  siteName: string
-  siteUrl: string
-  recipient: string
-  confirmationUrl: string
-  role?: RoleKey
+  siteName: string;
+  siteUrl: string;
+  recipient: string;
+  confirmationUrl: string;
+  role?: RoleKey;
 }
 
-export const SignupEmail = ({ confirmationUrl, role }: SignupEmailProps) => (
-  <EmailShell preview="Confirm your email for Dwel" heading="Confirm your email" role={role}>
+export const SignupEmail = ({
+  siteName,
+  siteUrl,
+  recipient,
+  confirmationUrl,
+  role,
+}: SignupEmailProps) => (
+  <EmailShell
+    preview={`Confirm your email for ${siteName}`}
+    heading="Confirm your email"
+    role={role}
+  >
     <Text style={text}>
-      Tap the button below to confirm your email and activate your Dwel account. This link expires in 24 hours.
+      Thanks for signing up for{" "}
+      <Link href={siteUrl} style={{ color: "inherit", textDecoration: "underline" }}>
+        <strong>{siteName}</strong>
+      </Link>
+      .
     </Text>
-    <Button href={confirmationUrl} style={button}>Confirm email</Button>
-    <Text style={{ ...text, marginTop: '20px', fontSize: '13px' }}>
-      If you didn't request this, you can safely ignore this email.
-    </Text>
+    <Text style={text}>Confirm {recipient} to activate your workspace access.</Text>
+    <Button style={button} href={confirmationUrl}>
+      Verify email
+    </Button>
   </EmailShell>
-)
+);
 
-export default SignupEmail
+export default SignupEmail;
