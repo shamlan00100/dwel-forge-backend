@@ -37,7 +37,7 @@ function AuthPage() {
   const [wlEmail, setWlEmail] = useState("");
   const [wlPhone, setWlPhone] = useState("");
   const [wlCompany, setWlCompany] = useState("");
-  const [wlRole, setWlRole] = useState("");
+  const wlRole = "";
   const [wlMessage, setWlMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
@@ -131,15 +131,6 @@ function AuthPage() {
                     <Label htmlFor="wlCompany">{t("auth.company")}</Label>
                     <Input id="wlCompany" value={wlCompany} onChange={(e) => setWlCompany(e.target.value)} />
                   </div>
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="wlRole">{t("auth.roleInterest")}</Label>
-                  <Input
-                    id="wlRole"
-                    value={wlRole}
-                    onChange={(e) => setWlRole(e.target.value)}
-                    placeholder={t("auth.roleInterestPlaceholder")}
-                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="wlMessage">{t("auth.message")}</Label>
