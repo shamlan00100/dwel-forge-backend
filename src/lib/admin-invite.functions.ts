@@ -70,18 +70,9 @@ export const inviteWaitlistUser = createServerFn({ method: 'POST' })
       if (roleInsertErr) throw new Error(roleInsertErr.message)
     }
 
-    // 4) Generate magic link
-    const { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
-      type: 'magiclink',
-      email: emailLower,
-      options: { redirectTo: `${process.env.SITE_URL ?? 'https://dwelbh.com'}/post-auth` },
-    })
-    if (linkErr) throw new Error(linkErr.message)
-
     return {
       ok: true as const,
       conflict: false as const,
       userId,
-      actionLink: linkData.properties?.action_link ?? null,
     }
   })
