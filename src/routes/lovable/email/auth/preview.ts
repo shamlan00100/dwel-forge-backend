@@ -8,13 +8,15 @@ import { RecoveryEmail } from "@/lib/email-templates/recovery";
 import { EmailChangeEmail } from "@/lib/email-templates/email-change";
 import { ReauthenticationEmail } from "@/lib/email-templates/reauthentication";
 
-const EMAIL_TEMPLATES: Record<string, React.ComponentType<Record<string, never>>> = {
-  signup: SignupEmail,
-  invite: InviteEmail,
-  magiclink: MagicLinkEmail,
-  recovery: RecoveryEmail,
-  email_change: EmailChangeEmail,
-  reauthentication: ReauthenticationEmail,
+type EmailTemplateComponent = React.ComponentType<Record<string, unknown>>;
+
+const EMAIL_TEMPLATES: Record<string, EmailTemplateComponent> = {
+  signup: SignupEmail as unknown as EmailTemplateComponent,
+  invite: InviteEmail as unknown as EmailTemplateComponent,
+  magiclink: MagicLinkEmail as unknown as EmailTemplateComponent,
+  recovery: RecoveryEmail as unknown as EmailTemplateComponent,
+  email_change: EmailChangeEmail as unknown as EmailTemplateComponent,
+  reauthentication: ReauthenticationEmail as unknown as EmailTemplateComponent,
 };
 
 // Configuration
@@ -92,7 +94,7 @@ export const Route = createFileRoute("/lovable/email/auth/preview")({
           return Response.json({ error: `Unknown email type: ${type}` }, { status: 400 });
         }
 
-        const sampleData = SAMPLE_DATA[type] || {};
+        const sampleData = (SAMPLE_DATA[type] || {}) as Record<string, unknown>;
         const html = await render(React.createElement(EmailTemplate, sampleData));
 
         return new Response(html, {
