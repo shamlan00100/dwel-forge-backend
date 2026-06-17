@@ -37,7 +37,7 @@ function AuthPage() {
   const [wlEmail, setWlEmail] = useState("");
   const [wlPhone, setWlPhone] = useState("");
   const [wlCompany, setWlCompany] = useState("");
-  const [wlRole, setWlRole] = useState("");
+  const wlRole = "";
   const [wlMessage, setWlMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
