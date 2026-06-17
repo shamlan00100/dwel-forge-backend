@@ -1,68 +1,32 @@
 import * as React from 'react'
-
-import {
-  Body,
-  Button,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Preview,
-  Text,
-} from '@react-email/components'
+import { Text } from '@react-email/components'
+import { EmailShell, button, text, type RoleKey } from './_brand'
 
 interface MagicLinkEmailProps {
   siteName: string
   confirmationUrl: string
+  userRole?: RoleKey
 }
 
-export const MagicLinkEmail = ({
-  siteName,
-  confirmationUrl,
-}: MagicLinkEmailProps) => (
-  <Html lang="en" dir="ltr">
-    <Head />
-    <Preview>Your login link for {siteName}</Preview>
-    <Body style={main}>
-      <Container style={container}>
-        <Heading style={h1}>Your login link</Heading>
-        <Text style={text}>
-          Click the button below to log in to {siteName}. This link will expire
-          shortly.
-        </Text>
-        <Button style={button} href={confirmationUrl}>
-          Log In
-        </Button>
-        <Text style={footer}>
-          If you didn't request this link, you can safely ignore this email.
-        </Text>
-      </Container>
-    </Body>
-  </Html>
+export const MagicLinkEmail = ({ confirmationUrl, userRole }: MagicLinkEmailProps) => (
+  <EmailShell
+    preview="Your one-time sign-in link for Dwel"
+    heading="Your one-time sign-in link"
+    role={userRole}
+  >
+    <Text style={text}>
+      Tap the button below to sign in securely. The link is single-use and expires in 60 minutes.
+    </Text>
+    <a href={confirmationUrl} style={button}>Sign in to Dwel</a>
+    <Text style={{ ...text, fontSize: '13px', marginTop: '24px' }}>
+      If the button doesn't work, copy and paste this URL into your browser:
+      <br />
+      <span style={{ wordBreak: 'break-all', color: '#0f172a' }}>{confirmationUrl}</span>
+    </Text>
+    <Text style={{ ...text, fontSize: '12px', color: '#64748b', marginTop: '20px', marginBottom: 0 }}>
+      Didn't request this? You can safely ignore the email — your account stays secure.
+    </Text>
+  </EmailShell>
 )
 
 export default MagicLinkEmail
-
-const main = { backgroundColor: '#ffffff', fontFamily: 'Arial, sans-serif' }
-const container = { padding: '20px 25px' }
-const h1 = {
-  fontSize: '22px',
-  fontWeight: 'bold' as const,
-  color: '#000000',
-  margin: '0 0 20px',
-}
-const text = {
-  fontSize: '14px',
-  color: '#55575d',
-  lineHeight: '1.5',
-  margin: '0 0 25px',
-}
-const button = {
-  backgroundColor: '#000000',
-  color: '#ffffff',
-  fontSize: '14px',
-  borderRadius: '8px',
-  padding: '12px 20px',
-  textDecoration: 'none',
-}
-const footer = { fontSize: '12px', color: '#999999', margin: '30px 0 0' }
