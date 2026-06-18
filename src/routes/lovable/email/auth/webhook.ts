@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { renderAsync } from '@react-email/components'
+import { render } from '@react-email/render'
 import { parseEmailWebhookPayload } from '@lovable.dev/email-js'
 import { WebhookError, verifyWebhookRequest } from '@lovable.dev/webhooks-js'
 import { createClient } from '@supabase/supabase-js'
@@ -18,6 +18,22 @@ const EMAIL_SUBJECTS: Record<string, string> = {
   recovery: 'Reset your password',
   email_change: 'Confirm your new email',
   reauthentication: 'Your verification code',
+}
+
+type AuthEmailPayload = {
+  version: string
+  run_id: string
+  data: {
+    action_type: string
+    email?: string
+    url?: string
+    token?: string
+    old_email?: string
+    new_email?: string
+    user?: { user_metadata?: { role?: string | null } | null } | null
+    user_metadata?: { role?: string | null } | null
+    metadata?: { role?: string | null } | null
+  }
 }
 
 // Template mapping
@@ -58,7 +74,7 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
         }
 
         // Verify signature + timestamp, then parse payload.
-        let payload: any
+        let payload: AuthEmailPayload
         let run_id = ''
         try {
           const verified = await verifyWebhookRequest({
@@ -132,6 +148,11 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
         }
 
         // Build template props from payload.data (HookData structure)
+        const role =
+          payload.data.user?.user_metadata?.role ??
+          payload.data.user_metadata?.role ??
+          payload.data.metadata?.role ??
+          null
         const templateProps = {
           siteName: SITE_NAME,
           siteUrl: `https://${ROOT_DOMAIN}`,
@@ -141,12 +162,13 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
           email: payload.data.email,
           oldEmail: payload.data.old_email,
           newEmail: payload.data.new_email,
+          role,
         }
 
         // Render React Email to HTML and plain text
         const element = React.createElement(EmailTemplate, templateProps)
-        const html = await renderAsync(element)
-        const text = await renderAsync(element, { plainText: true })
+        const html = await render(element)
+        const text = await render(element, { plainText: true })
 
         // Enqueue email for async processing by the dispatcher (process-email-queue).
         const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
