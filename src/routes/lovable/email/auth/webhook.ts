@@ -47,10 +47,10 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 }
 
 // Configuration
-const SITE_NAME = "dwel-forge-backend"
+const SITE_NAME = "Dwel"
 const SENDER_DOMAIN = "notify.dwelbh.com"
 const ROOT_DOMAIN = "dwelbh.com"
-const FROM_DOMAIN = "dwelbh.com"
+const FROM_DOMAIN = SENDER_DOMAIN
 
 function redactEmail(email: string | null | undefined): string {
   if (!email) return '***'

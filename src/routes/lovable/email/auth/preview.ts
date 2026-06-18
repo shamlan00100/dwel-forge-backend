@@ -18,7 +18,7 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 }
 
 // Configuration
-const SITE_NAME = "dwel-forge-backend"
+const SITE_NAME = "Dwel"
 const ROOT_DOMAIN = "dwelbh.com"
 
 // Sample data for preview mode ONLY (not used in actual email sending).
@@ -38,6 +38,7 @@ const SAMPLE_DATA: Record<string, object> = {
   magiclink: {
     siteName: SITE_NAME,
     confirmationUrl: SAMPLE_PROJECT_URL,
+    role: "building_manager",
   },
   recovery: {
     siteName: SITE_NAME,
@@ -47,6 +48,7 @@ const SAMPLE_DATA: Record<string, object> = {
     siteName: SITE_NAME,
     siteUrl: SAMPLE_PROJECT_URL,
     confirmationUrl: SAMPLE_PROJECT_URL,
+    role: "building_manager",
   },
   email_change: {
     siteName: SITE_NAME,
