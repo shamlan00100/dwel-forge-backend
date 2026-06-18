@@ -22,7 +22,7 @@ const EMAIL_SUBJECTS: Record<string, string> = {
 
 type AuthEmailPayload = {
   version: string
-  run_id: string
+  run_id?: string
   data: {
     action_type: string
     email?: string
