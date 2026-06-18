@@ -82,8 +82,8 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
             secret: apiKey,
             parser: parseEmailWebhookPayload,
           })
-          payload = verified.payload
-          run_id = payload.run_id
+          payload = verified.payload as AuthEmailPayload
+          run_id = payload.run_id ?? ''
         } catch (error) {
           if (error instanceof WebhookError) {
             switch (error.code) {
@@ -115,6 +115,14 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
 
         if (!run_id) {
           console.error('Webhook payload missing run_id')
+          return Response.json(
+            { error: 'Invalid webhook payload' },
+            { status: 400 }
+          )
+        }
+
+        if (!payload.data?.action_type) {
+          console.error('Webhook payload missing action_type', { run_id })
           return Response.json(
             { error: 'Invalid webhook payload' },
             { status: 400 }
