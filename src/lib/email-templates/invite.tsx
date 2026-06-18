@@ -1,6 +1,5 @@
 import * as React from "react";
-
-import { Button, Text } from "@react-email/components";
+import { Button, Link, Text } from "@react-email/components";
 import { EmailShell, button, text, type RoleKey } from "./_brand";
 
 interface InviteEmailProps {
@@ -10,18 +9,26 @@ interface InviteEmailProps {
   role?: RoleKey;
 }
 
-export const InviteEmail = ({ confirmationUrl, role }: InviteEmailProps) => (
-  <EmailShell preview="You've been invited to Dwel" heading="You're invited to Dwel" role={role}>
+export const InviteEmail = ({
+  siteName,
+  siteUrl,
+  confirmationUrl,
+  role,
+}: InviteEmailProps) => (
+  <EmailShell preview={`You've been invited to join ${siteName}`} heading="You've been invited" role={role}>
     <Text style={text}>
-      Your Dwel workspace is ready. Accept the invite below to set up your access and get started.
+      You've been invited to join{" "}
+      <Link href={siteUrl} style={link}>
+        <strong>{siteName}</strong>
+      </Link>
+      . Accept the invitation to open your Dwel workspace.
     </Text>
     <Button style={button} href={confirmationUrl}>
-      Accept invite
+      Accept invitation
     </Button>
-    <Text style={{ ...text, marginTop: "20px", fontSize: "13px" }}>
-      This invite expires in 7 days.
-    </Text>
   </EmailShell>
 );
 
 export default InviteEmail;
+
+const link = { color: "inherit", textDecoration: "underline" };
