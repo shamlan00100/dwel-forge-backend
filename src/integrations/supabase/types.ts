@@ -1181,6 +1181,13 @@ export type Database = {
             referencedRelation: "vendors"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "maintenance_quotes_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       maintenance_ticket_events: {
@@ -1315,6 +1322,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "maintenance_tickets_assigned_vendor_id_fkey"
+            columns: ["assigned_vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors_public"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "maintenance_tickets_property_id_fkey"
             columns: ["property_id"]
             isOneToOne: false
@@ -1442,6 +1456,13 @@ export type Database = {
             columns: ["vendor_id"]
             isOneToOne: false
             referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "marketplace_orders_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors_public"
             referencedColumns: ["id"]
           },
         ]
@@ -2202,6 +2223,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      vendors_public: {
+        Row: {
+          company_name: string | null
+          coverage_areas: string[] | null
+          coverage_scope: string | null
+          cr_number: string | null
+          id: string | null
+          service_type:
+            | Database["public"]["Enums"]["vendor_service_type"]
+            | null
+        }
+        Insert: {
+          company_name?: string | null
+          coverage_areas?: string[] | null
+          coverage_scope?: string | null
+          cr_number?: string | null
+          id?: string | null
+          service_type?:
+            | Database["public"]["Enums"]["vendor_service_type"]
+            | null
+        }
+        Update: {
+          company_name?: string | null
+          coverage_areas?: string[] | null
+          coverage_scope?: string | null
+          cr_number?: string | null
+          id?: string | null
+          service_type?:
+            | Database["public"]["Enums"]["vendor_service_type"]
+            | null
+        }
+        Relationships: []
       }
     }
     Functions: {

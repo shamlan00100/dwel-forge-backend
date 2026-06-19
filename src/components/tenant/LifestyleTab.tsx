@@ -28,7 +28,6 @@ type Vendor = {
   custom_commission_rate: number | null;
   coverage_scope: "national" | "areas";
   coverage_areas: string[];
-  payout_iban: string | null;
   cr_number: string | null;
 };
 
@@ -86,7 +85,7 @@ export function LifestyleTab() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("vendors")
-        .select("id, company_name, service_type, commission_rate, custom_commission_rate, coverage_scope, coverage_areas, payout_iban, cr_number");
+        .select("id, company_name, service_type, commission_rate, custom_commission_rate, coverage_scope, coverage_areas, cr_number");
       if (error) throw error;
       const all = (data ?? []) as Vendor[];
       const lifestyleOnly = all.filter((v) => (LIFESTYLE_TYPES as readonly string[]).includes(v.service_type));
@@ -353,14 +352,24 @@ export function LifestyleTab() {
                   <div className="mt-1 flex justify-between border-t pt-1 font-medium"><span>{t("tenant.total")}</span><span>{formatBHD(total)}</span></div>
                 </div>
                 <p className="text-[10px] text-muted-foreground">{t("tenant.paidOn")}: {invoiceOrder.paid_at ? new Date(invoiceOrder.paid_at).toLocaleString() : "—"}</p>
-                <Button size="sm" variant="outline" className="w-full" onClick={() => {
+                <Button size="sm" variant="outline" className="w-full" onClick={async () => {
                   if (!invoiceOrder.service_invoice_no) return;
+                  let vendorIban: string | null = null;
+                  let vendorCr: string | null = v?.cr_number ?? null;
+                  try {
+                    const { getVendorPayoutInfo } = await import("@/lib/vendor-payout.functions");
+                    const info = await getVendorPayoutInfo({ data: { vendorId: invoiceOrder.vendor_id } });
+                    vendorIban = info?.payout_iban ?? null;
+                    vendorCr = info?.cr_number ?? vendorCr;
+                  } catch {
+                    // fall through — PDF still renders without bank details
+                  }
                   downloadServiceInvoicePdf({
                     invoiceNo: invoiceOrder.service_invoice_no,
                     issuedAt: invoiceOrder.paid_at,
                     vendorName: v?.company_name ?? "—",
-                    vendorIban: v?.payout_iban,
-                    vendorCr: v?.cr_number,
+                    vendorIban,
+                    vendorCr,
                     recipientName,
                     recipientEmail: user?.email ?? null,
                     serviceLabel,
