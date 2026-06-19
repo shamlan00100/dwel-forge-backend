@@ -28,7 +28,6 @@ type Vendor = {
   custom_commission_rate: number | null;
   coverage_scope: "national" | "areas";
   coverage_areas: string[];
-  payout_iban: string | null;
   cr_number: string | null;
 };
 
@@ -86,7 +85,7 @@ export function LifestyleTab() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("vendors")
-        .select("id, company_name, service_type, commission_rate, custom_commission_rate, coverage_scope, coverage_areas, payout_iban, cr_number");
+        .select("id, company_name, service_type, commission_rate, custom_commission_rate, coverage_scope, coverage_areas, cr_number");
       if (error) throw error;
       const all = (data ?? []) as Vendor[];
       const lifestyleOnly = all.filter((v) => (LIFESTYLE_TYPES as readonly string[]).includes(v.service_type));
