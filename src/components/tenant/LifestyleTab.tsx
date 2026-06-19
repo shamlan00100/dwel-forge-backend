@@ -352,14 +352,24 @@ export function LifestyleTab() {
                   <div className="mt-1 flex justify-between border-t pt-1 font-medium"><span>{t("tenant.total")}</span><span>{formatBHD(total)}</span></div>
                 </div>
                 <p className="text-[10px] text-muted-foreground">{t("tenant.paidOn")}: {invoiceOrder.paid_at ? new Date(invoiceOrder.paid_at).toLocaleString() : "—"}</p>
-                <Button size="sm" variant="outline" className="w-full" onClick={() => {
+                <Button size="sm" variant="outline" className="w-full" onClick={async () => {
                   if (!invoiceOrder.service_invoice_no) return;
+                  let vendorIban: string | null = null;
+                  let vendorCr: string | null = v?.cr_number ?? null;
+                  try {
+                    const { getVendorPayoutInfo } = await import("@/lib/vendor-payout.functions");
+                    const info = await getVendorPayoutInfo({ data: { vendorId: invoiceOrder.vendor_id } });
+                    vendorIban = info?.payout_iban ?? null;
+                    vendorCr = info?.cr_number ?? vendorCr;
+                  } catch {
+                    // fall through — PDF still renders without bank details
+                  }
                   downloadServiceInvoicePdf({
                     invoiceNo: invoiceOrder.service_invoice_no,
                     issuedAt: invoiceOrder.paid_at,
                     vendorName: v?.company_name ?? "—",
-                    vendorIban: v?.payout_iban,
-                    vendorCr: v?.cr_number,
+                    vendorIban,
+                    vendorCr,
                     recipientName,
                     recipientEmail: user?.email ?? null,
                     serviceLabel,
