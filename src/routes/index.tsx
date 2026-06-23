@@ -1664,13 +1664,8 @@ One platform for <strong>Owners Associations and property management firms</stro
 <div class="rp-body">
 <div class="rp-kicker">For PM Firms</div>
 <h3 class="rp-h">Operate <em>portfolios,</em><br>not spreadsheets.</h3>
-<p class="rp-sub">Replace the manual back-office with a unified operating layer. Dispatch maintenance, run AGMs, and reconcile rent across every building from one console.</p>
+<p class="rp-sub">Replace the back-office with a single operating layer. Manage rent invoices, maintenance, AGM cycles, and compliance across your full portfolio — without spreadsheets.</p>
 <a href="/auth?mode=signup" class="rp-cta">For Property Managers →</a>
-</div>
-<div class="rp-stat">
-<div class="rp-stat-row"><div class="rp-stat-num">1-click</div><div class="rp-stat-lbl">Reconciliation</div></div>
-<div class="rp-stat-row"><div class="rp-stat-num">Auto</div><div class="rp-stat-lbl">Complete Audit Trail</div></div>
-<div class="rp-stat-row"><div class="rp-stat-num">∞</div><div class="rp-stat-lbl">Buildings · Units</div></div>
 </div>
 </article>
 
@@ -1680,13 +1675,8 @@ One platform for <strong>Owners Associations and property management firms</stro
 <div class="rp-body">
 <div class="rp-kicker">For Owners & Chairmen</div>
 <h3 class="rp-h">Run your asset.<br>Run your <em>board.</em></h3>
-<p class="rp-sub">Live yield, collection, and tax visibility for buy-to-let investors. OA chairmen run AGMs, proxy votes, and service-charge cycles under Resolution 1/2020 — without a single PDF.</p>
+<p class="rp-sub">Live collection status, lease visibility, and municipal tax tracking for buy-to-let landlords. OA chairmen run AGMs, proxy votes, and service-charge cycles fully digitally — under RERA Resolution 1/2020 and Decision 1/2026.</p>
 <a href="/auth?mode=signup" class="rp-cta">For Owners →</a>
-</div>
-<div class="rp-stat">
-<div class="rp-stat-row"><div class="rp-stat-num">Real-time</div><div class="rp-stat-lbl">Yield Dashboard</div></div>
-<div class="rp-stat-row"><div class="rp-stat-num">Digital</div><div class="rp-stat-lbl">AGM & Proxy Vote</div></div>
-<div class="rp-stat-row"><div class="rp-stat-num">10%</div><div class="rp-stat-lbl">Municipal Tax Tracked</div></div>
 </div>
 </article>
 
@@ -1696,13 +1686,8 @@ One platform for <strong>Owners Associations and property management firms</stro
 <div class="rp-body">
 <div class="rp-kicker">For Tenants</div>
 <h3 class="rp-h">Pay rent in <em>seconds.</em><br>No fees. No paper.</h3>
-<p class="rp-sub">Scan a locked EMVCo QR, settle through BenefitPay, and receive an audited receipt instantly. Track maintenance and book lifestyle services from one app.</p>
+<p class="rp-sub">Pay rent directly to your landlord via BenefitPay. Track maintenance requests and service bookings from one app. No platform fees on rent — ever.</p>
 <a href="/auth?mode=signup" class="rp-cta">For Tenants →</a>
-</div>
-<div class="rp-stat">
-<div class="rp-stat-row"><div class="rp-stat-num">0%</div><div class="rp-stat-lbl">Transaction Fee</div></div>
-<div class="rp-stat-row"><div class="rp-stat-num">QR</div><div class="rp-stat-lbl">EMVCo Locked</div></div>
-<div class="rp-stat-row"><div class="rp-stat-num">24/7</div><div class="rp-stat-lbl">Maintenance Tracking</div></div>
 </div>
 </article>
 
@@ -1710,15 +1695,10 @@ One platform for <strong>Owners Associations and property management firms</stro
 <article class="role-panel role-panel--vendor sr d4">
 <div class="rp-g1"></div><div class="rp-g2"></div><div class="rp-ring"></div>
 <div class="rp-body">
-<div class="rp-kicker">For Developers & Vendors</div>
+<div class="rp-kicker">For Vendors & Developers</div>
 <h3 class="rp-h">Hand over with<br><em>records</em> built-in.</h3>
-<p class="rp-sub">Master-developers and service vendors plug into a single operating layer — payment tracking, strata records, and documentation handled per unit, per lease.</p>
-<a href="/auth?mode=signup" class="rp-cta">For Institutions →</a>
-</div>
-<div class="rp-stat">
-        <div class="rp-stat-row"><div class="rp-stat-num">Direct</div><div class="rp-stat-lbl">Payment Rail</div></div>
-        <div class="rp-stat-row"><div class="rp-stat-num">Strata</div><div class="rp-stat-lbl">Records</div></div>
-        <div class="rp-stat-row"><div class="rp-stat-num">Tax</div><div class="rp-stat-lbl">Documentation</div></div>
+<p class="rp-sub">Plug into a single operating layer for documentation, service dispatch, and payment tracking — per unit, per lease. Designed for institutional handover.</p>
+<a href="/auth?mode=signup" class="rp-cta">For Vendors →</a>
 </div>
 </article>
 
