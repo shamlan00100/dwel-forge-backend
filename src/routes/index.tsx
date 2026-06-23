@@ -1629,13 +1629,12 @@ Now Onboarding · Bahrain
 </div>
 
 <h1 class="hero-h1">
-The OS for<br>
-<em>institutional</em><br>
-<span class="soft">real estate.</span>
+Bahrain's property market still runs on PDFs and WhatsApp.<br>
+<em>dwelbh closes the gap.</em>
 </h1>
 
 <p class="hero-sub">
-One platform for <strong>managers, owners, and tenants</strong> across the GCC.
+One platform for <strong>Owners Associations and property management firms</strong> — rent collection, HOA governance, and owner transparency, without the manual overhead.
 </p>
 
 <div class="hero-actions">
