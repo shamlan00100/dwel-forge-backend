@@ -1824,60 +1824,62 @@ Audited receipt auto-archived
 <div class="ey-line"></div><span class="ey-text">Pricing</span>
 <div class="ey-line" style="transform:scaleX(-1)"></div>
 </div>
-<h2 class="sec-h2">Transparent pricing.<br><em>No hidden fees.</em></h2>
-<p class="sec-lead">All plans include zero-fee rent collection. You pay for the platform — never a cut of your rent.</p>
+<h2 class="sec-h2">Transparent pricing.<br><em>No surprises.</em></h2>
+<p class="sec-lead">You pay for the platform. dwelbh never takes a cut of your rent or service charges. Billed quarterly — minimum one quarter.</p>
 </div>
 <div class="price-grid">
 <div class="price-card sr d1">
-<div class="price-tier">Starter</div>
-<div class="price-val"><sup>BHD</sup>49<sub>/mo</sub></div>
-<div class="price-unit">Up to 25 units</div>
+<div class="price-tier">Pilot</div>
+<div class="price-val"><sup>BHD</sup>120<sub>/qtr</sub></div>
+<div class="price-unit">Up to 30 units · 2 user seats</div>
 <div class="price-hr"></div>
 <ul class="pf-list">
-<li class="pf-item">Zero-fee rent collection rail</li>
-<li class="pf-item">EMVCo QR generation</li>
+<li class="pf-item">Zero-commission rent collection</li>
+<li class="pf-item">EMVCo QR generation per unit</li>
 <li class="pf-item">Owner dashboard access</li>
 <li class="pf-item">Basic compliance calendar</li>
 <li class="pf-item">Email support</li>
 </ul>
-<a href="#" class="price-btn outline">Get Started</a>
+<a href="/auth?mode=signup&plan=pilot" class="price-btn outline">Apply for Pilot Access</a>
 </div>
 <div class="price-card feat sr d2">
 <div class="featured-tag">Most Popular</div>
 <div class="price-tier">Professional</div>
-<div class="price-val"><sup>BHD</sup>149<sub>/mo</sub></div>
-<div class="price-unit">Up to 150 units</div>
+<div class="price-val"><sup>BHD</sup>399<sub>/qtr</sub></div>
+<div class="price-unit">Up to 150 units · 5 user seats</div>
 <div class="price-hr"></div>
-          <ul class="pf-list">
-            <li class="pf-item">Everything in Starter</li>
-            <li class="pf-item">Full HOA billing automation</li>
-            <li class="pf-item">AGM voting & governance portal</li>
-            <li class="pf-item">Audit report generation</li>
-            <li class="pf-item">Municipal tax tracking</li>
-            <li class="pf-item">Concierge marketplace access</li>
-            <li class="pf-item">Priority support</li>
-          </ul>
-<a href="#" class="price-btn solid">Request Access</a>
+<ul class="pf-list">
+<li class="pf-item">Everything in Pilot</li>
+<li class="pf-item">Full HOA billing automation</li>
+<li class="pf-item">AGM voting & governance portal</li>
+<li class="pf-item">Audit report generation</li>
+<li class="pf-item">Municipal tax tracking per unit</li>
+<li class="pf-item">Concierge marketplace access</li>
+<li class="pf-item">Priority support</li>
+</ul>
+<div class="price-addon">BHD 2 / additional unit / quarter — grows with your portfolio.</div>
+<a href="/auth?mode=signup&plan=professional" class="price-btn solid">Request Access</a>
 </div>
 <div class="price-card sr d3">
 <div class="price-tier">Enterprise</div>
 <div class="price-val" style="font-size:38px;line-height:1.1;">Custom</div>
-<div class="price-unit">Unlimited units</div>
+<div class="price-unit">Unlimited units · Unlimited seats · Annual contract</div>
 <div class="price-hr"></div>
 <ul class="pf-list">
 <li class="pf-item">Everything in Professional</li>
 <li class="pf-item">White-label options</li>
-<li class="pf-item">Custom integrations & API</li>
+<li class="pf-item">Custom integrations & API access</li>
 <li class="pf-item">Dedicated account manager</li>
 <li class="pf-item">On-site onboarding & SLA</li>
 </ul>
-<a href="#" class="price-btn outline">Talk to Sales</a>
+<a href="mailto:admin@dwelbh.com?subject=dwelbh%20Enterprise%20Inquiry" class="price-btn outline">Talk to Us</a>
 </div>
 </div>
+<p class="price-footnote sr">All plans include a minimum commitment of one quarter. Per-unit overage applies above each tier's unit threshold.</p>
 </section>
 
 <!-- ══════════ CTA ══════════ -->
-<div class="section-cta">
+<div class="section-cta" id="founding">
 <div aria-hidden="true" class="bloom bloom-fill" style="width:340px;height:340px;top:40px;left:calc(50% - 320px);background:#7C3AED;"></div>
 <div aria-hidden="true" class="bloom bloom-fill" style="width:340px;height:340px;top:180px;left:calc(50% - 130px);background:#0EA5E9;"></div>
 <div aria-hidden="true" class="bloom bloom-fill" style="width:340px;height:340px;top:60px;left:calc(50% + 60px);background:#10B981;"></div>
@@ -1888,10 +1890,10 @@ Audited receipt auto-archived
 </div>
 </div>
 <h2 class="cta-h2 sr d1">Become a<br><em>Founding Partner.</em></h2>
-<p class="cta-sub sr d2">We're onboarding a select group of institutional property managers in Bahrain. Founding partners receive lifetime preferred pricing, direct product influence, and co-branded onboarding materials.</p>
+<p class="cta-sub sr d2">We're onboarding a select group of Owners Associations and property management firms in Bahrain. Founding partners receive lifetime preferred pricing, direct input into the product roadmap, and co-branded onboarding materials.<br><br>We are targeting institutional managers and Owners Associations managing 30+ units.</p>
 <div class="cta-actions sr d3">
-<a href="#" class="btn-primary">Apply for Founding Access →</a>
-<a href="#" class="btn-secondary">Schedule a Demo</a>
+<a href="/auth?mode=signup&plan=founding" class="btn-primary">Apply for Founding Access →</a>
+<a href="mailto:admin@dwelbh.com?subject=dwelbh%20Demo%20Request" class="btn-secondary">Schedule a Demo</a>
 </div>
 <div class="cta-note sr d4">Limited to 10 founding partners · Bahrain & GCC only</div>
 </div>
@@ -1900,46 +1902,33 @@ Audited receipt auto-archived
 <footer class="footer">
 <div class="footer-top">
 <div>
-<div class="footer-logo-mark" style="display:inline-flex;align-items:center;gap:12px;"><svg width=\"28\" height=\"28\" viewBox=\"0 0 100 100\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" style=\"flex-shrink:0\"><rect width=\"100\" height=\"100\" rx=\"22\" fill=\"#031210\" stroke=\"rgba(16,185,129,.35)\" stroke-width=\"2\"/><rect x=\"19\" y=\"14\" width=\"13\" height=\"72\" rx=\"4\" fill=\"#a7f3d0\"/><path d=\"M 32 20 L 32 80 A 28 28 0 1 0 32 20 Z\" fill=\"#064e3b\"/><rect x=\"19\" y=\"14\" width=\"13\" height=\"72\" rx=\"4\" fill=\"#a7f3d0\"/></svg><span style="display:inline-flex;align-items:baseline;"><span style=\"font-family:\'Outfit\',sans-serif;font-weight:700;letter-spacing:-0.03em;color:#ffffff;font-size:24px;line-height:1;\">dwel</span><span style=\"font-family:\'Outfit\',sans-serif;font-weight:200;letter-spacing:0.04em;color:rgba(255,255,255,.4);margin-left:2px;font-size:24px;line-height:1;\">bh</span><span style=\"font-family:\'Outfit\',sans-serif;font-weight:500;letter-spacing:0.01em;color:#10b981;margin-left:1px;font-size:24px;line-height:1;\">.io</span></span></div>
+<div class="footer-logo-mark" style="display:inline-flex;align-items:center;gap:12px;"><svg width=\"28\" height=\"28\" viewBox=\"0 0 100 100\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" style=\"flex-shrink:0\"><rect width=\"100\" height=\"100\" rx=\"22\" fill=\"#031210\" stroke=\"rgba(16,185,129,.35)\" stroke-width=\"2\"/><rect x=\"19\" y=\"14\" width=\"13\" height=\"72\" rx=\"4\" fill=\"#a7f3d0\"/><path d=\"M 32 20 L 32 80 A 28 28 0 1 0 32 20 Z\" fill=\"#064e3b\"/><rect x=\"19\" y=\"14\" width=\"13\" height=\"72\" rx=\"4\" fill=\"#a7f3d0\"/></svg><span style="display:inline-flex;align-items:baseline;"><span style=\"font-family:\'Outfit\',sans-serif;font-weight:700;letter-spacing:-0.03em;color:#ffffff;font-size:24px;line-height:1;\">dwel</span><span style=\"font-family:\'Outfit\',sans-serif;font-weight:300;letter-spacing:0.02em;color:#10b981;margin-left:1px;font-size:24px;line-height:1;\">bh</span></span></div>
 <p class="footer-brand-desc">The Property OS for the GCC's institutional real estate market. Transparent pricing, owner-first.</p>
 </div>
 <div>
 <div class="footer-col-title">Platform</div>
 <ul class="footer-links">
-<li><a href="#">Rent Collection</a></li>
-<li><a href="#">HOA Management</a></li>
-<li><a href="#">Owner Dashboard</a></li>
-<li><a href="#">Compliance Suite</a></li>
-<li><a href="#">Concierge</a></li>
+<li><a href="#features" class="footer-anchor">How It Works</a></li>
+<li><a href="#audience" class="footer-anchor">For Whom</a></li>
+<li><a href="#pricing" class="footer-anchor">Pricing</a></li>
 </ul>
 </div>
 <div>
 <div class="footer-col-title">Company</div>
 <ul class="footer-links">
-<li><a href="#">About dwelbh</a></li>
-<li><a href="#">Founding Partners</a></li>
-<li><a href="#">Blog</a></li>
-<li><a href="#">Careers</a></li>
-<li><a href="#">Contact</a></li>
+<li><a href="#audience" class="footer-anchor">About dwelbh</a></li>
+<li><a href="#founding" class="footer-anchor">Founding Partners</a></li>
+<li><a href="mailto:admin@dwelbh.com">Contact</a></li>
 </ul>
-</div>
-<div>
-          <div class="footer-col-title">Legal</div>
-          <ul class="footer-links">
-            <li><a href="#">Privacy Policy</a></li>
-            <li><a href="#">Terms of Service</a></li>
-            <li><a href="#">Compliance Calendar</a></li>
-            <li><a href="#">Payment Rail</a></li>
-          </ul>
 </div>
 </div>
 <div class="footer-bottom">
-<div class="footer-legal">© 2025 dwelbh · Bahrain · All rights reserved</div>
-        <div class="footer-badges">
-          <span class="f-badge">Audit Ready</span>
-          <span class="f-badge">Direct Payments</span>
-          <span class="f-badge">Tax Records</span>
-        </div>
+<div class="footer-legal">© 2026 dwelbh · Bahrain · All rights reserved</div>
+<div class="footer-badges">
+<span class="f-badge">Audit Ready</span>
+<span class="f-badge">Direct Payments</span>
+<span class="f-badge">Tax Records</span>
+</div>
 </div>
 </footer>`;
 
