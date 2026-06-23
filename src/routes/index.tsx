@@ -1549,9 +1549,8 @@ const LANDING_HTML = `<!-- ══════════ GLOBAL BLOOM STAGE ═
 <button class="theme-toggle" id="themeToggleMobile" aria-label="Toggle dark mode" type="button"></button>
 </div>
 <ul class="nav-drawer-links">
-<li><a href="#solution" class="drawer-link">Platform</a></li>
-<li><a href="#features" class="drawer-link">Features</a></li>
 <li><a href="#audience" class="drawer-link">For Whom</a></li>
+<li><a href="#features" class="drawer-link">How It Works</a></li>
 <li><a href="#pricing" class="drawer-link">Pricing</a></li>
 </ul>
 <div class="nav-drawer-actions">
