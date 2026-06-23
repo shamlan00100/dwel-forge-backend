@@ -1021,6 +1021,55 @@ color: var(--text-faint); position: relative; z-index: 1;
 }
 
 /* ╔══════════════════════════════════════╗
+║ TRUST CALLOUT ║
+╚══════════════════════════════════════╝ */
+.trust-callout-wrap {
+padding: 0 56px;
+margin: -16px auto 56px;
+display: flex; justify-content: center;
+}
+.trust-callout {
+max-width: 920px; width: 100%;
+display: flex; align-items: flex-start; gap: 20px;
+padding: 28px 32px;
+background: var(--leaf-bg);
+border: 1px solid var(--leaf-border);
+border-radius: 8px;
+box-shadow: var(--shadow-sm);
+}
+.trust-callout-icon { flex-shrink: 0; margin-top: 2px; }
+.trust-callout-body { flex: 1; }
+.trust-callout-h {
+font-family: var(--serif); font-size: 20px;
+color: var(--text); line-height: 1.3; margin-bottom: 6px;
+}
+.trust-callout-h strong { font-weight: 400; }
+.trust-callout-p {
+font-size: 14.5px; line-height: 1.65; color: var(--text-2);
+margin: 0;
+}
+@media (max-width: 767px) {
+.trust-callout-wrap { padding: 0 20px; }
+.trust-callout { flex-direction: column; padding: 22px 22px; gap: 12px; }
+.trust-callout-h { font-size: 17px; }
+.trust-callout-p { font-size: 13.5px; }
+}
+
+/* Pricing addon + footnote */
+.price-addon {
+font-family: var(--mono); font-size: 10.5px;
+letter-spacing: .04em; color: var(--text-faint);
+margin: -4px 0 16px; line-height: 1.5; font-style: italic;
+}
+.price-card.feat .price-addon { color: rgba(242,237,228,.55); }
+.price-footnote {
+text-align: center; max-width: 720px; margin: 32px auto 0;
+font-family: var(--mono); font-size: 10.5px;
+letter-spacing: .05em; color: var(--text-faint);
+font-style: italic; line-height: 1.6;
+}
+
+/* ╔══════════════════════════════════════╗
 ║ FOOTER ║
 ╚══════════════════════════════════════╝ */
 .footer {
