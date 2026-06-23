@@ -12,7 +12,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { LangSwitcher } from "@/components/LangSwitcher";
 import { BloomBackground } from "@/components/BloomBackground";
 
-const searchSchema = z.object({ mode: z.enum(["signin", "interest"]).optional() });
+const searchSchema = z.object({
+  mode: z.enum(["signin", "interest", "signup"]).optional(),
+  plan: z.string().optional(),
+});
 
 export const Route = createFileRoute("/auth")({
   validateSearch: searchSchema,
