@@ -8,9 +8,11 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "dwelbh — Property OS for the GCC" },
-      { name: "description", content: "Property OS for institutional real estate in Bahrain and the GCC — transparent rent collection, HOA & AGM, owner visibility." },
+      { name: "description", content: "The Property OS for Bahrain and the GCC. Transparent rent collection, HOA governance, and owner visibility — built for institutional property management." },
       { property: "og:title", content: "dwelbh — Property OS for the GCC" },
-      { property: "og:description", content: "Property management built for Bahrain." },
+      { property: "og:description", content: "The Property OS for Bahrain and the GCC. Transparent rent collection, HOA governance, and owner visibility." },
+      { name: "twitter:title", content: "dwelbh — Property OS for the GCC" },
+      { name: "twitter:description", content: "The Property OS for Bahrain and the GCC. Transparent rent collection, HOA governance, and owner visibility." },
     ],
   }),
   component: Landing,
