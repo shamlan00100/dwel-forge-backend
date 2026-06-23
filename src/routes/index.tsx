@@ -1705,100 +1705,36 @@ One platform for <strong>Owners Associations and property management firms</stro
 </div>
 </section>
 
-<!-- ══════════ SOLUTION ══════════ -->
-<section class="section" id="solution">
-<div class="sec-header sr">
-<div class="sec-eyebrow"><div class="ey-line"></div><span class="ey-text">The Platform</span></div>
-<h2 class="sec-h2">One <em>OS</em> for every stakeholder<br>in the property lifecycle.</h2>
-</div>
-<div class="sol-grid">
-        <div class="sol-card sr d1">
-          <div class="sol-n">01</div>
-          <div class="sol-icon-wrap">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2L12.4 7.6H18.4L13.7 11.2L15.6 17L10 13.4L4.4 17L6.3 11.2L1.6 7.6H7.6L10 2Z" stroke="var(--gold)" stroke-width="1.2" fill="none"/></svg>
-          </div>
-          <div class="sol-title">Direct Rent<br>Collection Rail</div>
-          <div class="sol-desc">Tenants pay landlords directly via BenefitPay. Auto-generated, locked EMVCo QR codes create a traceable receipt trail — zero platform fees on rent collected.</div>
-          <span class="sol-tag">BenefitPay · EMVCo · Zero Fee</span>
-        </div>
-        <div class="sol-card sr d2">
-          <div class="sol-n">02</div>
-          <div class="sol-icon-wrap">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="2" width="14" height="16" rx="2" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="7" x2="13" y2="7" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="10" x2="13" y2="10" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="13" x2="10" y2="13" stroke="var(--gold)" stroke-width="1.2"/></svg>
-          </div>
-          <div class="sol-title">Automated HOA<br>Billing & AGM</div>
-          <div class="sol-desc">Quarterly service charges, AGM proxy voting, and OA board records — organized in one shared workspace.</div>
-          <span class="sol-tag">HOA Billing · AGM</span>
-        </div>
-        <div class="sol-card sr d3">
-          <div class="sol-n">03</div>
-          <div class="sol-icon-wrap">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="var(--gold)" stroke-width="1.2"/><circle cx="10" cy="10" r="3" stroke="var(--gold)" stroke-width="1.2"/><line x1="10" y1="3" x2="10" y2="1" stroke="var(--gold)" stroke-width="1.2"/></svg>
-          </div>
-          <div class="sol-title">Real-Time Owner<br>Asset Intelligence</div>
-          <div class="sol-desc">Remote landlords get a live dashboard of collection status, maintenance history, tax records, and portfolio performance. Full visibility, zero overhead.</div>
-          <span class="sol-tag">Live Dashboard · BHD Reporting</span>
-        </div>
-        <div class="sol-card sr d1">
-          <div class="sol-n">04</div>
-          <div class="sol-icon-wrap">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2L17 6V14L10 18L3 14V6L10 2Z" stroke="var(--gold)" stroke-width="1.2" fill="none"/><path d="M10 6L14 8.5V13.5L10 16L6 13.5V8.5L10 6Z" stroke="var(--gold)" stroke-width="1" stroke-dasharray="2 1" fill="none"/></svg>
-          </div>
-          <div class="sol-title">Compliance<br>Calendar</div>
-          <div class="sol-desc">A centralized calendar for leases, renewals, and filing deadlines. Every obligation surfaced, tracked, and assigned before it becomes a problem.</div>
-          <span class="sol-tag">Deadlines · Renewals · Records</span>
-        </div>
-        <div class="sol-card sr d2">
-          <div class="sol-n">05</div>
-          <div class="sol-icon-wrap">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 3V17M7 6H13M5 10H15M7 14H13" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round"/></svg>
-          </div>
-          <div class="sol-title">Municipal Tax<br>Tracking</div>
-          <div class="sol-desc">Lease fees and municipal taxes tracked per unit. Documentation generated and archived for your accountant.</div>
-          <span class="sol-tag">Tax Tracking · Reports</span>
-        </div>
-<div class="sol-card sr d3">
-<div class="sol-n">06</div>
-<div class="sol-icon-wrap">
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="8" r="4" stroke="var(--gold)" stroke-width="1.2"/><path d="M4 17C4 14.2 6.7 12 10 12s6 2.2 6 5" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round"/></svg>
-</div>
-<div class="sol-title">Concierge<br>Marketplace</div>
-<div class="sol-desc">High-margin lifestyle services delivered through an integrated Tap Payments Destinations split. Revenue share for PMs, seamless convenience for residents.</div>
-<span class="sol-tag">Tap Payments · Destinations</span>
-</div>
-</div>
-</section>
-
-<!-- ══════════ FEATURES ══════════ -->
+<!-- ══════════ HOW IT WORKS ══════════ -->
 <section class="section section-alt" id="features">
 <div aria-hidden="true" class="bloom bloom-soft" style="width:520px;height:520px;top:-160px;right:-180px;background:#D97706;"></div>
 <div aria-hidden="true" class="bloom bloom-soft" style="width:380px;height:380px;bottom:-140px;left:-120px;background:#064E3B;"></div>
 <div class="sec-header sr">
 <div class="sec-eyebrow"><div class="ey-line"></div><span class="ey-text">How It Works</span></div>
-<h2 class="sec-h2">Built for the <em>operator.</em><br>Designed for trust.</h2>
+<h2 class="sec-h2">How <em>dwelbh</em> works.</h2>
 </div>
 <div class="feat-layout">
 <div class="feat-list">
 <div class="feat-item act sr d1">
 <div class="feat-n">01</div>
-<div class="feat-title">Locked QR Rent Collection</div>
-<div class="feat-desc">Auto-generated EMVCo QR codes for every unit. Tenants photograph their bank confirmation. One-click landlord approval creates a fully audited, immutable receipt — no manual reconciliation, no disputed payments.</div>
+<div class="feat-title">Direct Rent Collection</div>
+<div class="feat-desc">Tenants pay landlords directly via BenefitPay. dwelbh generates a locked EMVCo QR code per unit and auto-archives an audited receipt on approval. dwelbh takes no commission on rent — ever.</div>
 </div>
-          <div class="feat-item sr d2">
-            <div class="feat-n">02</div>
-            <div class="feat-title">Strata Board Portal</div>
-            <div class="feat-desc">Complete digital governance for Owners Associations — service charge notices, AGM agendas, proxy votes, board resolutions, and meeting minutes.</div>
-          </div>
+<div class="feat-item sr d2">
+<div class="feat-n">02</div>
+<div class="feat-title">HOA Billing & AGM Governance</div>
+<div class="feat-desc">Quarterly service charge notices, AGM agendas, proxy votes, and board resolutions in one shared workspace — structured around RERA Resolution 1/2020 and Decision 1/2026 compliance.</div>
+</div>
 <div class="feat-item sr d3">
 <div class="feat-n">03</div>
-<div class="feat-title">Owner Transparency Layer</div>
-<div class="feat-desc">Buy-to-let investors access a private dashboard showing collection rate, lease expiry, service charge liability, maintenance history, and municipal tax position — in real-time, from any device.</div>
+<div class="feat-title">Owner Visibility</div>
+<div class="feat-desc">Landlords access a live dashboard: collection status, maintenance history, lease expiry, service charge liability, and municipal tax position — from any device, in real time.</div>
 </div>
-          <div class="feat-item sr d4">
-            <div class="feat-n">04</div>
-            <div class="feat-title">Compliance Intelligence</div>
-            <div class="feat-desc">AI-driven calendar surfaces lease renewals, filing deadlines, and license anniversaries before they're due. Every obligation tracked and assigned to the responsible party.</div>
-          </div>
+<div class="feat-item sr d4">
+<div class="feat-n">04</div>
+<div class="feat-title">Compliance Calendar</div>
+<div class="feat-desc">Lease renewals, filing deadlines, and license anniversaries surfaced before they're due — assigned to the responsible party automatically.</div>
+</div>
 </div>
 
 <div class="feat-visual sr d2">
@@ -1846,76 +1782,40 @@ Audited receipt auto-archived
 </div>
 </section>
 
+<!-- ══════════ TRUST CALLOUT ══════════ -->
+<div class="trust-callout-wrap">
+<div class="trust-callout sr">
+<div class="trust-callout-icon">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 6v6c0 5 3.5 9.5 8 10 4.5-.5 8-5 8-10V6l-8-4z" stroke="var(--leaf)" stroke-width="1.5" fill="none"/><path d="M8.5 12l2.5 2.5L15.5 10" stroke="var(--leaf)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+<div class="trust-callout-body">
+<div class="trust-callout-h"><strong>dwelbh is never the payment processor.</strong></div>
+<p class="trust-callout-p">Tenants pay landlords directly. dwelbh provides the invoice, the QR, and the receipt — no held funds, no platform commission on rent or service charges.</p>
+</div>
+</div>
+</div>
+
 <!-- ══════════ VALUE BAND ══════════ -->
 <div class="metrics-band">
 <div class="metrics-grid">
 <div class="metric-item sr">
 <div class="metric-num">0<sup>%</sup></div>
-<div class="metric-lbl">Transaction fee on<br>all rent collections — ever</div>
+<div class="metric-lbl">Platform commission on all rent<br>and service charge collections</div>
 </div>
 <div class="metric-item sr d1">
-<div class="metric-num" style="font-size:clamp(28px,3vw,42px);line-height:1.15;">1-click</div>
-<div class="metric-lbl">Landlord rent approval.<br>Full audit trail, zero manual work</div>
+<div class="metric-num" style="font-size:clamp(28px,3vw,42px);line-height:1.15;">RERA</div>
+<div class="metric-lbl">Built around Bahrain's<br>regulatory framework</div>
 </div>
 <div class="metric-item sr d2">
 <div class="metric-num" style="font-size:clamp(28px,3vw,42px);line-height:1.15;">Real‑time</div>
-<div class="metric-lbl">Owner visibility into collection,<br>tax, and compliance status</div>
+<div class="metric-lbl">Owner visibility into collection<br>and compliance status</div>
 </div>
 <div class="metric-item sr d3">
 <div class="metric-num">GCC</div>
-<div class="metric-lbl">Built for Bahrain's property<br>market. Ready to expand</div>
+<div class="metric-lbl">Built in Bahrain.<br>Designed to scale regionally.</div>
 </div>
 </div>
 </div>
-
-
-      <!-- ══════════ OPERATIONAL FOUNDATION ══════════ -->
-      <section class="section section-alt" id="compliance">
-        <div class="comp-layout">
-          <div class="sr">
-            <div class="sec-header">
-              <div class="sec-eyebrow"><div class="ey-line"></div><span class="ey-text">Operational Foundation</span></div>
-              <h2 class="sec-h2">Built for <em>modern</em><br>property operations.</h2>
-              <p class="sec-lead">Designed around how real estate teams actually work — clear records, direct payments, and automated workflows that keep everyone aligned.</p>
-            </div>
-            <p class="problem-prose">dwelbh <strong>never touches the money</strong> — tenants pay landlords directly. dwelbh is the invoice, receipt, and record layer, not the payment processor.</p>
-          </div>
-          <div class="comp-badges sr d2">
-            <div class="comp-badge">
-              <div class="comp-badge-icon">
-                <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 3L24 8V20L14 25L4 20V8L14 3Z" stroke="var(--gold)" stroke-width="1.3" fill="none"/><path d="M10 14L13 17L18 11" stroke="var(--leaf)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </div>
-              <div class="cb-name">Community Governance</div>
-              <div class="cb-desc">Service charge notices, AGM agendas, proxy votes, and board resolutions organized in one shared workspace.</div>
-              <div class="cb-status">Active Records</div>
-            </div>
-            <div class="comp-badge">
-              <div class="comp-badge-icon">
-                <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="5" y="8" width="18" height="14" rx="2" stroke="var(--gold)" stroke-width="1.3"/><path d="M9 8V6a5 5 0 0110 0v2" stroke="var(--gold)" stroke-width="1.3" stroke-linecap="round"/><circle cx="14" cy="15" r="2" fill="var(--gold)" opacity=".5"/></svg>
-              </div>
-              <div class="cb-name">Direct Payments</div>
-              <div class="cb-desc">Tenants pay landlords directly. dwelbh provides the invoice, QR, and receipt — no held funds, no processor liability.</div>
-              <div class="cb-status">Zero Platform Fees</div>
-            </div>
-            <div class="comp-badge">
-              <div class="comp-badge-icon">
-                <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M7 20V10L14 5l7 5v10H7Z" stroke="var(--gold)" stroke-width="1.3" fill="none"/><path d="M11 20v-5h6v5" stroke="var(--gold)" stroke-width="1.3"/></svg>
-              </div>
-              <div class="cb-name">Tax Documentation</div>
-              <div class="cb-desc">Lease fees and municipal taxes tracked per unit with exportable records for your accountant.</div>
-              <div class="cb-status">Export Ready</div>
-            </div>
-            <div class="comp-badge">
-              <div class="comp-badge-icon">
-                <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 4L17.5 11H25l-6 4.5 2.3 7L14 18.5 6.7 22.5 9 15.5 3 11h7.5L14 4Z" stroke="var(--gold)" stroke-width="1.3" fill="none"/></svg>
-              </div>
-              <div class="cb-name">Transparent Pricing</div>
-              <div class="cb-desc">No percentage of rent. No hidden charges. One predictable platform fee, with every cost explained upfront.</div>
-              <div class="cb-status">Fully Disclosed</div>
-            </div>
-          </div>
-        </div>
-      </section>
 
 <!-- ══════════ PRICING ══════════ -->
 <section class="section" id="pricing">
