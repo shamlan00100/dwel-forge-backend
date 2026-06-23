@@ -2060,19 +2060,36 @@ function Landing() {
       });
     });
 
-    // Hook auth CTAs (Sign In + Request/Apply/Get Started)
+    // Hook auth CTAs — only intercept generic buttons that lack a real href.
+    // Anything with a real href (mailto:, /auth?... with params, hash anchors,
+    // external) MUST pass through unchanged so the page hash-scroll, email
+    // composer, and plan query params all work.
     const ctaClick = (e: Event) => {
       const t = e.target as HTMLElement;
-      const el = t.closest("button, a") as HTMLElement | null;
+      const el = t.closest("a, button") as HTMLElement | null;
       if (!el) return;
+
+      // Hash anchor links: let browser handle, just close the drawer.
+      const rawHref = el.getAttribute("href") || "";
+      if (rawHref.startsWith("#")) {
+        closeDrawer();
+        return;
+      }
+      // Real navigations (mailto:, /auth with params, external) — pass through.
+      if (rawHref && rawHref !== "#") {
+        closeDrawer();
+        return;
+      }
+
+      // Fallback for buttons / placeholder "#" anchors only.
       const txt = (el.textContent || "").toLowerCase();
       if (!txt) return;
-      const goSignup = /request access|founding|get started|apply|schedule|talk to sales/.test(txt);
+      const goSignup = /request access|founding|get started|apply|schedule|talk to/.test(txt);
       const goSignin = /sign in/.test(txt);
       if (goSignup) {
         e.preventDefault();
         closeDrawer();
-        navigate({ to: "/auth", search: { mode: "interest" } });
+        navigate({ to: "/auth", search: { mode: "signup" } });
       } else if (goSignin) {
         e.preventDefault();
         closeDrawer();
