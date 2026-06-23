@@ -8,9 +8,11 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "dwelbh — Property OS for the GCC" },
-      { name: "description", content: "Property OS for institutional real estate in Bahrain and the GCC — transparent rent collection, HOA & AGM, owner visibility." },
+      { name: "description", content: "The Property OS for Bahrain and the GCC. Transparent rent collection, HOA governance, and owner visibility — built for institutional property management." },
       { property: "og:title", content: "dwelbh — Property OS for the GCC" },
-      { property: "og:description", content: "Property management built for Bahrain." },
+      { property: "og:description", content: "The Property OS for Bahrain and the GCC. Transparent rent collection, HOA governance, and owner visibility." },
+      { name: "twitter:title", content: "dwelbh — Property OS for the GCC" },
+      { name: "twitter:description", content: "The Property OS for Bahrain and the GCC. Transparent rent collection, HOA governance, and owner visibility." },
     ],
   }),
   component: Landing,
@@ -1019,6 +1021,55 @@ color: var(--text-faint); position: relative; z-index: 1;
 }
 
 /* ╔══════════════════════════════════════╗
+║ TRUST CALLOUT ║
+╚══════════════════════════════════════╝ */
+.trust-callout-wrap {
+padding: 0 56px;
+margin: -16px auto 56px;
+display: flex; justify-content: center;
+}
+.trust-callout {
+max-width: 920px; width: 100%;
+display: flex; align-items: flex-start; gap: 20px;
+padding: 28px 32px;
+background: var(--leaf-bg);
+border: 1px solid var(--leaf-border);
+border-radius: 8px;
+box-shadow: var(--shadow-sm);
+}
+.trust-callout-icon { flex-shrink: 0; margin-top: 2px; }
+.trust-callout-body { flex: 1; }
+.trust-callout-h {
+font-family: var(--serif); font-size: 20px;
+color: var(--text); line-height: 1.3; margin-bottom: 6px;
+}
+.trust-callout-h strong { font-weight: 400; }
+.trust-callout-p {
+font-size: 14.5px; line-height: 1.65; color: var(--text-2);
+margin: 0;
+}
+@media (max-width: 767px) {
+.trust-callout-wrap { padding: 0 20px; }
+.trust-callout { flex-direction: column; padding: 22px 22px; gap: 12px; }
+.trust-callout-h { font-size: 17px; }
+.trust-callout-p { font-size: 13.5px; }
+}
+
+/* Pricing addon + footnote */
+.price-addon {
+font-family: var(--mono); font-size: 10.5px;
+letter-spacing: .04em; color: var(--text-faint);
+margin: -4px 0 16px; line-height: 1.5; font-style: italic;
+}
+.price-card.feat .price-addon { color: rgba(242,237,228,.55); }
+.price-footnote {
+text-align: center; max-width: 720px; margin: 32px auto 0;
+font-family: var(--mono); font-size: 10.5px;
+letter-spacing: .05em; color: var(--text-faint);
+font-style: italic; line-height: 1.6;
+}
+
+/* ╔══════════════════════════════════════╗
 ║ FOOTER ║
 ╚══════════════════════════════════════╝ */
 .footer {
@@ -1526,13 +1577,12 @@ const LANDING_HTML = `<!-- ══════════ GLOBAL BLOOM STAGE ═
 <button class="nav-hamburger" id="hamburger" aria-label="Open menu" type="button" onclick="(function(b){var d=document.getElementById('navDrawer');if(!d)return;var o=d.classList.toggle('open');b.classList.toggle('open',o);document.body.style.overflow=o?'hidden':'';})(this)">
 <span></span><span></span><span></span>
 </button>
-<a href="/" class="nav-logo" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;"><span class="nav-logo-light"><svg width=\"28\" height=\"28\" viewBox=\"0 0 100 100\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" style=\"flex-shrink:0\"><rect width=\"100\" height=\"100\" rx=\"22\" fill=\"#F2F5F3\" stroke=\"#d1fae5\" stroke-width=\"2\"/><rect x=\"19\" y=\"14\" width=\"13\" height=\"72\" rx=\"4\" fill=\"#a7f3d0\"/><path d=\"M 32 20 L 32 80 A 28 28 0 1 0 32 20 Z\" fill=\"#064e3b\"/><rect x=\"19\" y=\"14\" width=\"13\" height=\"72\" rx=\"4\" fill=\"#a7f3d0\"/></svg><span style="display:inline-flex;align-items:baseline;"><span style=\"font-family:'Outfit',sans-serif;font-weight:700;letter-spacing:-0.03em;color:var(--text);font-size:22px;line-height:1;\">dwel</span><span style=\"font-family:'Outfit',sans-serif;font-weight:200;letter-spacing:0.04em;color:#94a3b8;margin-left:2px;font-size:22px;line-height:1;\">bh</span><span style=\"font-family:'Outfit',sans-serif;font-weight:500;letter-spacing:0.01em;color:#10b981;margin-left:1px;font-size:22px;line-height:1;\">.io</span></span></span><img class="nav-logo-dark" src="${dwelMarkV3.url}" alt="dwelbh" /></a>
+<a href="/" class="nav-logo" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;"><span class="nav-logo-light"><svg width=\"28\" height=\"28\" viewBox=\"0 0 100 100\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" style=\"flex-shrink:0\"><rect width=\"100\" height=\"100\" rx=\"22\" fill=\"#F2F5F3\" stroke=\"#d1fae5\" stroke-width=\"2\"/><rect x=\"19\" y=\"14\" width=\"13\" height=\"72\" rx=\"4\" fill=\"#a7f3d0\"/><path d=\"M 32 20 L 32 80 A 28 28 0 1 0 32 20 Z\" fill=\"#064e3b\"/><rect x=\"19\" y=\"14\" width=\"13\" height=\"72\" rx=\"4\" fill=\"#a7f3d0\"/></svg><span style="display:inline-flex;align-items:baseline;"><span style=\"font-family:'Outfit',sans-serif;font-weight:700;letter-spacing:-0.03em;color:var(--text);font-size:22px;line-height:1;\">dwel</span><span style=\"font-family:'Outfit',sans-serif;font-weight:300;letter-spacing:0.02em;color:#10b981;margin-left:1px;font-size:22px;line-height:1;\">bh</span></span></span><img class="nav-logo-dark" src="${dwelMarkV3.url}" alt="dwelbh" /></a>
 
 <ul class="nav-links">
-<li><a href="#solution">Platform</a></li>
-<li><a href="#features">Features</a></li>
-<li><a href="#audience">For Whom</a></li>
-<li><a href="#pricing">Pricing</a></li>
+<li><a href="#audience" class="nav-anchor">For Whom</a></li>
+<li><a href="#features" class="nav-anchor">How It Works</a></li>
+<li><a href="#pricing" class="nav-anchor">Pricing</a></li>
 </ul>
 <div class="nav-right">
 <button class="theme-toggle" id="themeToggle" title="Toggle dark mode" aria-label="Toggle dark mode" type="button"></button>
@@ -1548,9 +1598,8 @@ const LANDING_HTML = `<!-- ══════════ GLOBAL BLOOM STAGE ═
 <button class="theme-toggle" id="themeToggleMobile" aria-label="Toggle dark mode" type="button"></button>
 </div>
 <ul class="nav-drawer-links">
-<li><a href="#solution" class="drawer-link">Platform</a></li>
-<li><a href="#features" class="drawer-link">Features</a></li>
 <li><a href="#audience" class="drawer-link">For Whom</a></li>
+<li><a href="#features" class="drawer-link">How It Works</a></li>
 <li><a href="#pricing" class="drawer-link">Pricing</a></li>
 </ul>
 <div class="nav-drawer-actions">
@@ -1629,13 +1678,12 @@ Now Onboarding · Bahrain
 </div>
 
 <h1 class="hero-h1">
-The OS for<br>
-<em>institutional</em><br>
-<span class="soft">real estate.</span>
+Bahrain's property market still runs on PDFs and WhatsApp.<br>
+<em>dwelbh closes the gap.</em>
 </h1>
 
 <p class="hero-sub">
-One platform for <strong>managers, owners, and tenants</strong> across the GCC.
+One platform for <strong>Owners Associations and property management firms</strong> — rent collection, HOA governance, and owner transparency, without the manual overhead.
 </p>
 
 <div class="hero-actions">
@@ -1665,13 +1713,8 @@ One platform for <strong>managers, owners, and tenants</strong> across the GCC.
 <div class="rp-body">
 <div class="rp-kicker">For PM Firms</div>
 <h3 class="rp-h">Operate <em>portfolios,</em><br>not spreadsheets.</h3>
-<p class="rp-sub">Replace the manual back-office with a unified operating layer. Dispatch maintenance, run AGMs, and reconcile rent across every building from one console.</p>
+<p class="rp-sub">Replace the back-office with a single operating layer. Manage rent invoices, maintenance, AGM cycles, and compliance across your full portfolio — without spreadsheets.</p>
 <a href="/auth?mode=signup" class="rp-cta">For Property Managers →</a>
-</div>
-<div class="rp-stat">
-<div class="rp-stat-row"><div class="rp-stat-num">1-click</div><div class="rp-stat-lbl">Reconciliation</div></div>
-<div class="rp-stat-row"><div class="rp-stat-num">Auto</div><div class="rp-stat-lbl">Complete Audit Trail</div></div>
-<div class="rp-stat-row"><div class="rp-stat-num">∞</div><div class="rp-stat-lbl">Buildings · Units</div></div>
 </div>
 </article>
 
@@ -1681,13 +1724,8 @@ One platform for <strong>managers, owners, and tenants</strong> across the GCC.
 <div class="rp-body">
 <div class="rp-kicker">For Owners & Chairmen</div>
 <h3 class="rp-h">Run your asset.<br>Run your <em>board.</em></h3>
-<p class="rp-sub">Live yield, collection, and tax visibility for buy-to-let investors. OA chairmen run AGMs, proxy votes, and service-charge cycles under Resolution 1/2020 — without a single PDF.</p>
+<p class="rp-sub">Live collection status, lease visibility, and municipal tax tracking for buy-to-let landlords. OA chairmen run AGMs, proxy votes, and service-charge cycles fully digitally — under RERA Resolution 1/2020 and Decision 1/2026.</p>
 <a href="/auth?mode=signup" class="rp-cta">For Owners →</a>
-</div>
-<div class="rp-stat">
-<div class="rp-stat-row"><div class="rp-stat-num">Real-time</div><div class="rp-stat-lbl">Yield Dashboard</div></div>
-<div class="rp-stat-row"><div class="rp-stat-num">Digital</div><div class="rp-stat-lbl">AGM & Proxy Vote</div></div>
-<div class="rp-stat-row"><div class="rp-stat-num">10%</div><div class="rp-stat-lbl">Municipal Tax Tracked</div></div>
 </div>
 </article>
 
@@ -1697,13 +1735,8 @@ One platform for <strong>managers, owners, and tenants</strong> across the GCC.
 <div class="rp-body">
 <div class="rp-kicker">For Tenants</div>
 <h3 class="rp-h">Pay rent in <em>seconds.</em><br>No fees. No paper.</h3>
-<p class="rp-sub">Scan a locked EMVCo QR, settle through BenefitPay, and receive an audited receipt instantly. Track maintenance and book lifestyle services from one app.</p>
+<p class="rp-sub">Pay rent directly to your landlord via BenefitPay. Track maintenance requests and service bookings from one app. No platform fees on rent — ever.</p>
 <a href="/auth?mode=signup" class="rp-cta">For Tenants →</a>
-</div>
-<div class="rp-stat">
-<div class="rp-stat-row"><div class="rp-stat-num">0%</div><div class="rp-stat-lbl">Transaction Fee</div></div>
-<div class="rp-stat-row"><div class="rp-stat-num">QR</div><div class="rp-stat-lbl">EMVCo Locked</div></div>
-<div class="rp-stat-row"><div class="rp-stat-num">24/7</div><div class="rp-stat-lbl">Maintenance Tracking</div></div>
 </div>
 </article>
 
@@ -1711,115 +1744,46 @@ One platform for <strong>managers, owners, and tenants</strong> across the GCC.
 <article class="role-panel role-panel--vendor sr d4">
 <div class="rp-g1"></div><div class="rp-g2"></div><div class="rp-ring"></div>
 <div class="rp-body">
-<div class="rp-kicker">For Developers & Vendors</div>
+<div class="rp-kicker">For Vendors & Developers</div>
 <h3 class="rp-h">Hand over with<br><em>records</em> built-in.</h3>
-<p class="rp-sub">Master-developers and service vendors plug into a single operating layer — payment tracking, strata records, and documentation handled per unit, per lease.</p>
-<a href="/auth?mode=signup" class="rp-cta">For Institutions →</a>
-</div>
-<div class="rp-stat">
-        <div class="rp-stat-row"><div class="rp-stat-num">Direct</div><div class="rp-stat-lbl">Payment Rail</div></div>
-        <div class="rp-stat-row"><div class="rp-stat-num">Strata</div><div class="rp-stat-lbl">Records</div></div>
-        <div class="rp-stat-row"><div class="rp-stat-num">Tax</div><div class="rp-stat-lbl">Documentation</div></div>
+<p class="rp-sub">Plug into a single operating layer for documentation, service dispatch, and payment tracking — per unit, per lease. Designed for institutional handover.</p>
+<a href="/auth?mode=signup" class="rp-cta">For Vendors →</a>
 </div>
 </article>
 
 </div>
 </section>
 
-<!-- ══════════ SOLUTION ══════════ -->
-<section class="section" id="solution">
-<div class="sec-header sr">
-<div class="sec-eyebrow"><div class="ey-line"></div><span class="ey-text">The Platform</span></div>
-<h2 class="sec-h2">One <em>OS</em> for every stakeholder<br>in the property lifecycle.</h2>
-</div>
-<div class="sol-grid">
-        <div class="sol-card sr d1">
-          <div class="sol-n">01</div>
-          <div class="sol-icon-wrap">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2L12.4 7.6H18.4L13.7 11.2L15.6 17L10 13.4L4.4 17L6.3 11.2L1.6 7.6H7.6L10 2Z" stroke="var(--gold)" stroke-width="1.2" fill="none"/></svg>
-          </div>
-          <div class="sol-title">Direct Rent<br>Collection Rail</div>
-          <div class="sol-desc">Tenants pay landlords directly via BenefitPay. Auto-generated, locked EMVCo QR codes create a traceable receipt trail — zero platform fees on rent collected.</div>
-          <span class="sol-tag">BenefitPay · EMVCo · Zero Fee</span>
-        </div>
-        <div class="sol-card sr d2">
-          <div class="sol-n">02</div>
-          <div class="sol-icon-wrap">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="2" width="14" height="16" rx="2" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="7" x2="13" y2="7" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="10" x2="13" y2="10" stroke="var(--gold)" stroke-width="1.2"/><line x1="7" y1="13" x2="10" y2="13" stroke="var(--gold)" stroke-width="1.2"/></svg>
-          </div>
-          <div class="sol-title">Automated HOA<br>Billing & AGM</div>
-          <div class="sol-desc">Quarterly service charges, AGM proxy voting, and OA board records — organized in one shared workspace.</div>
-          <span class="sol-tag">HOA Billing · AGM</span>
-        </div>
-        <div class="sol-card sr d3">
-          <div class="sol-n">03</div>
-          <div class="sol-icon-wrap">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="var(--gold)" stroke-width="1.2"/><circle cx="10" cy="10" r="3" stroke="var(--gold)" stroke-width="1.2"/><line x1="10" y1="3" x2="10" y2="1" stroke="var(--gold)" stroke-width="1.2"/></svg>
-          </div>
-          <div class="sol-title">Real-Time Owner<br>Asset Intelligence</div>
-          <div class="sol-desc">Remote landlords get a live dashboard of collection status, maintenance history, tax records, and portfolio performance. Full visibility, zero overhead.</div>
-          <span class="sol-tag">Live Dashboard · BHD Reporting</span>
-        </div>
-        <div class="sol-card sr d1">
-          <div class="sol-n">04</div>
-          <div class="sol-icon-wrap">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2L17 6V14L10 18L3 14V6L10 2Z" stroke="var(--gold)" stroke-width="1.2" fill="none"/><path d="M10 6L14 8.5V13.5L10 16L6 13.5V8.5L10 6Z" stroke="var(--gold)" stroke-width="1" stroke-dasharray="2 1" fill="none"/></svg>
-          </div>
-          <div class="sol-title">Compliance<br>Calendar</div>
-          <div class="sol-desc">A centralized calendar for leases, renewals, and filing deadlines. Every obligation surfaced, tracked, and assigned before it becomes a problem.</div>
-          <span class="sol-tag">Deadlines · Renewals · Records</span>
-        </div>
-        <div class="sol-card sr d2">
-          <div class="sol-n">05</div>
-          <div class="sol-icon-wrap">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 3V17M7 6H13M5 10H15M7 14H13" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round"/></svg>
-          </div>
-          <div class="sol-title">Municipal Tax<br>Tracking</div>
-          <div class="sol-desc">Lease fees and municipal taxes tracked per unit. Documentation generated and archived for your accountant.</div>
-          <span class="sol-tag">Tax Tracking · Reports</span>
-        </div>
-<div class="sol-card sr d3">
-<div class="sol-n">06</div>
-<div class="sol-icon-wrap">
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="8" r="4" stroke="var(--gold)" stroke-width="1.2"/><path d="M4 17C4 14.2 6.7 12 10 12s6 2.2 6 5" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round"/></svg>
-</div>
-<div class="sol-title">Concierge<br>Marketplace</div>
-<div class="sol-desc">High-margin lifestyle services delivered through an integrated Tap Payments Destinations split. Revenue share for PMs, seamless convenience for residents.</div>
-<span class="sol-tag">Tap Payments · Destinations</span>
-</div>
-</div>
-</section>
-
-<!-- ══════════ FEATURES ══════════ -->
+<!-- ══════════ HOW IT WORKS ══════════ -->
 <section class="section section-alt" id="features">
 <div aria-hidden="true" class="bloom bloom-soft" style="width:520px;height:520px;top:-160px;right:-180px;background:#D97706;"></div>
 <div aria-hidden="true" class="bloom bloom-soft" style="width:380px;height:380px;bottom:-140px;left:-120px;background:#064E3B;"></div>
 <div class="sec-header sr">
 <div class="sec-eyebrow"><div class="ey-line"></div><span class="ey-text">How It Works</span></div>
-<h2 class="sec-h2">Built for the <em>operator.</em><br>Designed for trust.</h2>
+<h2 class="sec-h2">How <em>dwelbh</em> works.</h2>
 </div>
 <div class="feat-layout">
 <div class="feat-list">
 <div class="feat-item act sr d1">
 <div class="feat-n">01</div>
-<div class="feat-title">Locked QR Rent Collection</div>
-<div class="feat-desc">Auto-generated EMVCo QR codes for every unit. Tenants photograph their bank confirmation. One-click landlord approval creates a fully audited, immutable receipt — no manual reconciliation, no disputed payments.</div>
+<div class="feat-title">Direct Rent Collection</div>
+<div class="feat-desc">Tenants pay landlords directly via BenefitPay. dwelbh generates a locked EMVCo QR code per unit and auto-archives an audited receipt on approval. dwelbh takes no commission on rent — ever.</div>
 </div>
-          <div class="feat-item sr d2">
-            <div class="feat-n">02</div>
-            <div class="feat-title">Strata Board Portal</div>
-            <div class="feat-desc">Complete digital governance for Owners Associations — service charge notices, AGM agendas, proxy votes, board resolutions, and meeting minutes.</div>
-          </div>
+<div class="feat-item sr d2">
+<div class="feat-n">02</div>
+<div class="feat-title">HOA Billing & AGM Governance</div>
+<div class="feat-desc">Quarterly service charge notices, AGM agendas, proxy votes, and board resolutions in one shared workspace — structured around RERA Resolution 1/2020 and Decision 1/2026 compliance.</div>
+</div>
 <div class="feat-item sr d3">
 <div class="feat-n">03</div>
-<div class="feat-title">Owner Transparency Layer</div>
-<div class="feat-desc">Buy-to-let investors access a private dashboard showing collection rate, lease expiry, service charge liability, maintenance history, and municipal tax position — in real-time, from any device.</div>
+<div class="feat-title">Owner Visibility</div>
+<div class="feat-desc">Landlords access a live dashboard: collection status, maintenance history, lease expiry, service charge liability, and municipal tax position — from any device, in real time.</div>
 </div>
-          <div class="feat-item sr d4">
-            <div class="feat-n">04</div>
-            <div class="feat-title">Compliance Intelligence</div>
-            <div class="feat-desc">AI-driven calendar surfaces lease renewals, filing deadlines, and license anniversaries before they're due. Every obligation tracked and assigned to the responsible party.</div>
-          </div>
+<div class="feat-item sr d4">
+<div class="feat-n">04</div>
+<div class="feat-title">Compliance Calendar</div>
+<div class="feat-desc">Lease renewals, filing deadlines, and license anniversaries surfaced before they're due — assigned to the responsible party automatically.</div>
+</div>
 </div>
 
 <div class="feat-visual sr d2">
@@ -1867,76 +1831,40 @@ Audited receipt auto-archived
 </div>
 </section>
 
+<!-- ══════════ TRUST CALLOUT ══════════ -->
+<div class="trust-callout-wrap">
+<div class="trust-callout sr">
+<div class="trust-callout-icon">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 6v6c0 5 3.5 9.5 8 10 4.5-.5 8-5 8-10V6l-8-4z" stroke="var(--leaf)" stroke-width="1.5" fill="none"/><path d="M8.5 12l2.5 2.5L15.5 10" stroke="var(--leaf)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+<div class="trust-callout-body">
+<div class="trust-callout-h"><strong>dwelbh is never the payment processor.</strong></div>
+<p class="trust-callout-p">Tenants pay landlords directly. dwelbh provides the invoice, the QR, and the receipt — no held funds, no platform commission on rent or service charges.</p>
+</div>
+</div>
+</div>
+
 <!-- ══════════ VALUE BAND ══════════ -->
 <div class="metrics-band">
 <div class="metrics-grid">
 <div class="metric-item sr">
 <div class="metric-num">0<sup>%</sup></div>
-<div class="metric-lbl">Transaction fee on<br>all rent collections — ever</div>
+<div class="metric-lbl">Platform commission on all rent<br>and service charge collections</div>
 </div>
 <div class="metric-item sr d1">
-<div class="metric-num" style="font-size:clamp(28px,3vw,42px);line-height:1.15;">1-click</div>
-<div class="metric-lbl">Landlord rent approval.<br>Full audit trail, zero manual work</div>
+<div class="metric-num" style="font-size:clamp(28px,3vw,42px);line-height:1.15;">RERA</div>
+<div class="metric-lbl">Built around Bahrain's<br>regulatory framework</div>
 </div>
 <div class="metric-item sr d2">
 <div class="metric-num" style="font-size:clamp(28px,3vw,42px);line-height:1.15;">Real‑time</div>
-<div class="metric-lbl">Owner visibility into collection,<br>tax, and compliance status</div>
+<div class="metric-lbl">Owner visibility into collection<br>and compliance status</div>
 </div>
 <div class="metric-item sr d3">
 <div class="metric-num">GCC</div>
-<div class="metric-lbl">Built for Bahrain's property<br>market. Ready to expand</div>
+<div class="metric-lbl">Built in Bahrain.<br>Designed to scale regionally.</div>
 </div>
 </div>
 </div>
-
-
-      <!-- ══════════ OPERATIONAL FOUNDATION ══════════ -->
-      <section class="section section-alt" id="compliance">
-        <div class="comp-layout">
-          <div class="sr">
-            <div class="sec-header">
-              <div class="sec-eyebrow"><div class="ey-line"></div><span class="ey-text">Operational Foundation</span></div>
-              <h2 class="sec-h2">Built for <em>modern</em><br>property operations.</h2>
-              <p class="sec-lead">Designed around how real estate teams actually work — clear records, direct payments, and automated workflows that keep everyone aligned.</p>
-            </div>
-            <p class="problem-prose">dwelbh <strong>never touches the money</strong> — tenants pay landlords directly. dwelbh is the invoice, receipt, and record layer, not the payment processor.</p>
-          </div>
-          <div class="comp-badges sr d2">
-            <div class="comp-badge">
-              <div class="comp-badge-icon">
-                <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 3L24 8V20L14 25L4 20V8L14 3Z" stroke="var(--gold)" stroke-width="1.3" fill="none"/><path d="M10 14L13 17L18 11" stroke="var(--leaf)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </div>
-              <div class="cb-name">Community Governance</div>
-              <div class="cb-desc">Service charge notices, AGM agendas, proxy votes, and board resolutions organized in one shared workspace.</div>
-              <div class="cb-status">Active Records</div>
-            </div>
-            <div class="comp-badge">
-              <div class="comp-badge-icon">
-                <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="5" y="8" width="18" height="14" rx="2" stroke="var(--gold)" stroke-width="1.3"/><path d="M9 8V6a5 5 0 0110 0v2" stroke="var(--gold)" stroke-width="1.3" stroke-linecap="round"/><circle cx="14" cy="15" r="2" fill="var(--gold)" opacity=".5"/></svg>
-              </div>
-              <div class="cb-name">Direct Payments</div>
-              <div class="cb-desc">Tenants pay landlords directly. dwelbh provides the invoice, QR, and receipt — no held funds, no processor liability.</div>
-              <div class="cb-status">Zero Platform Fees</div>
-            </div>
-            <div class="comp-badge">
-              <div class="comp-badge-icon">
-                <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M7 20V10L14 5l7 5v10H7Z" stroke="var(--gold)" stroke-width="1.3" fill="none"/><path d="M11 20v-5h6v5" stroke="var(--gold)" stroke-width="1.3"/></svg>
-              </div>
-              <div class="cb-name">Tax Documentation</div>
-              <div class="cb-desc">Lease fees and municipal taxes tracked per unit with exportable records for your accountant.</div>
-              <div class="cb-status">Export Ready</div>
-            </div>
-            <div class="comp-badge">
-              <div class="comp-badge-icon">
-                <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 4L17.5 11H25l-6 4.5 2.3 7L14 18.5 6.7 22.5 9 15.5 3 11h7.5L14 4Z" stroke="var(--gold)" stroke-width="1.3" fill="none"/></svg>
-              </div>
-              <div class="cb-name">Transparent Pricing</div>
-              <div class="cb-desc">No percentage of rent. No hidden charges. One predictable platform fee, with every cost explained upfront.</div>
-              <div class="cb-status">Fully Disclosed</div>
-            </div>
-          </div>
-        </div>
-      </section>
 
 <!-- ══════════ PRICING ══════════ -->
 <section class="section" id="pricing">
@@ -1945,60 +1873,62 @@ Audited receipt auto-archived
 <div class="ey-line"></div><span class="ey-text">Pricing</span>
 <div class="ey-line" style="transform:scaleX(-1)"></div>
 </div>
-<h2 class="sec-h2">Transparent pricing.<br><em>No hidden fees.</em></h2>
-<p class="sec-lead">All plans include zero-fee rent collection. You pay for the platform — never a cut of your rent.</p>
+<h2 class="sec-h2">Transparent pricing.<br><em>No surprises.</em></h2>
+<p class="sec-lead">You pay for the platform. dwelbh never takes a cut of your rent or service charges. Billed quarterly — minimum one quarter.</p>
 </div>
 <div class="price-grid">
 <div class="price-card sr d1">
-<div class="price-tier">Starter</div>
-<div class="price-val"><sup>BHD</sup>49<sub>/mo</sub></div>
-<div class="price-unit">Up to 25 units</div>
+<div class="price-tier">Pilot</div>
+<div class="price-val"><sup>BHD</sup>120<sub>/qtr</sub></div>
+<div class="price-unit">Up to 30 units · 2 user seats</div>
 <div class="price-hr"></div>
 <ul class="pf-list">
-<li class="pf-item">Zero-fee rent collection rail</li>
-<li class="pf-item">EMVCo QR generation</li>
+<li class="pf-item">Zero-commission rent collection</li>
+<li class="pf-item">EMVCo QR generation per unit</li>
 <li class="pf-item">Owner dashboard access</li>
 <li class="pf-item">Basic compliance calendar</li>
 <li class="pf-item">Email support</li>
 </ul>
-<a href="#" class="price-btn outline">Get Started</a>
+<a href="/auth?mode=signup&plan=pilot" class="price-btn outline">Apply for Pilot Access</a>
 </div>
 <div class="price-card feat sr d2">
 <div class="featured-tag">Most Popular</div>
 <div class="price-tier">Professional</div>
-<div class="price-val"><sup>BHD</sup>149<sub>/mo</sub></div>
-<div class="price-unit">Up to 150 units</div>
+<div class="price-val"><sup>BHD</sup>399<sub>/qtr</sub></div>
+<div class="price-unit">Up to 150 units · 5 user seats</div>
 <div class="price-hr"></div>
-          <ul class="pf-list">
-            <li class="pf-item">Everything in Starter</li>
-            <li class="pf-item">Full HOA billing automation</li>
-            <li class="pf-item">AGM voting & governance portal</li>
-            <li class="pf-item">Audit report generation</li>
-            <li class="pf-item">Municipal tax tracking</li>
-            <li class="pf-item">Concierge marketplace access</li>
-            <li class="pf-item">Priority support</li>
-          </ul>
-<a href="#" class="price-btn solid">Request Access</a>
+<ul class="pf-list">
+<li class="pf-item">Everything in Pilot</li>
+<li class="pf-item">Full HOA billing automation</li>
+<li class="pf-item">AGM voting & governance portal</li>
+<li class="pf-item">Audit report generation</li>
+<li class="pf-item">Municipal tax tracking per unit</li>
+<li class="pf-item">Concierge marketplace access</li>
+<li class="pf-item">Priority support</li>
+</ul>
+<div class="price-addon">BHD 2 / additional unit / quarter — grows with your portfolio.</div>
+<a href="/auth?mode=signup&plan=professional" class="price-btn solid">Request Access</a>
 </div>
 <div class="price-card sr d3">
 <div class="price-tier">Enterprise</div>
 <div class="price-val" style="font-size:38px;line-height:1.1;">Custom</div>
-<div class="price-unit">Unlimited units</div>
+<div class="price-unit">Unlimited units · Unlimited seats · Annual contract</div>
 <div class="price-hr"></div>
 <ul class="pf-list">
 <li class="pf-item">Everything in Professional</li>
 <li class="pf-item">White-label options</li>
-<li class="pf-item">Custom integrations & API</li>
+<li class="pf-item">Custom integrations & API access</li>
 <li class="pf-item">Dedicated account manager</li>
 <li class="pf-item">On-site onboarding & SLA</li>
 </ul>
-<a href="#" class="price-btn outline">Talk to Sales</a>
+<a href="mailto:admin@dwelbh.com?subject=dwelbh%20Enterprise%20Inquiry" class="price-btn outline">Talk to Us</a>
 </div>
 </div>
+<p class="price-footnote sr">All plans include a minimum commitment of one quarter. Per-unit overage applies above each tier's unit threshold.</p>
 </section>
 
 <!-- ══════════ CTA ══════════ -->
-<div class="section-cta">
+<div class="section-cta" id="founding">
 <div aria-hidden="true" class="bloom bloom-fill" style="width:340px;height:340px;top:40px;left:calc(50% - 320px);background:#7C3AED;"></div>
 <div aria-hidden="true" class="bloom bloom-fill" style="width:340px;height:340px;top:180px;left:calc(50% - 130px);background:#0EA5E9;"></div>
 <div aria-hidden="true" class="bloom bloom-fill" style="width:340px;height:340px;top:60px;left:calc(50% + 60px);background:#10B981;"></div>
@@ -2009,10 +1939,10 @@ Audited receipt auto-archived
 </div>
 </div>
 <h2 class="cta-h2 sr d1">Become a<br><em>Founding Partner.</em></h2>
-<p class="cta-sub sr d2">We're onboarding a select group of institutional property managers in Bahrain. Founding partners receive lifetime preferred pricing, direct product influence, and co-branded onboarding materials.</p>
+<p class="cta-sub sr d2">We're onboarding a select group of Owners Associations and property management firms in Bahrain. Founding partners receive lifetime preferred pricing, direct input into the product roadmap, and co-branded onboarding materials.<br><br>We are targeting institutional managers and Owners Associations managing 30+ units.</p>
 <div class="cta-actions sr d3">
-<a href="#" class="btn-primary">Apply for Founding Access →</a>
-<a href="#" class="btn-secondary">Schedule a Demo</a>
+<a href="/auth?mode=signup&plan=founding" class="btn-primary">Apply for Founding Access →</a>
+<a href="mailto:admin@dwelbh.com?subject=dwelbh%20Demo%20Request" class="btn-secondary">Schedule a Demo</a>
 </div>
 <div class="cta-note sr d4">Limited to 10 founding partners · Bahrain & GCC only</div>
 </div>
@@ -2021,46 +1951,33 @@ Audited receipt auto-archived
 <footer class="footer">
 <div class="footer-top">
 <div>
-<div class="footer-logo-mark" style="display:inline-flex;align-items:center;gap:12px;"><svg width=\"28\" height=\"28\" viewBox=\"0 0 100 100\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" style=\"flex-shrink:0\"><rect width=\"100\" height=\"100\" rx=\"22\" fill=\"#031210\" stroke=\"rgba(16,185,129,.35)\" stroke-width=\"2\"/><rect x=\"19\" y=\"14\" width=\"13\" height=\"72\" rx=\"4\" fill=\"#a7f3d0\"/><path d=\"M 32 20 L 32 80 A 28 28 0 1 0 32 20 Z\" fill=\"#064e3b\"/><rect x=\"19\" y=\"14\" width=\"13\" height=\"72\" rx=\"4\" fill=\"#a7f3d0\"/></svg><span style="display:inline-flex;align-items:baseline;"><span style=\"font-family:\'Outfit\',sans-serif;font-weight:700;letter-spacing:-0.03em;color:#ffffff;font-size:24px;line-height:1;\">dwel</span><span style=\"font-family:\'Outfit\',sans-serif;font-weight:200;letter-spacing:0.04em;color:rgba(255,255,255,.4);margin-left:2px;font-size:24px;line-height:1;\">bh</span><span style=\"font-family:\'Outfit\',sans-serif;font-weight:500;letter-spacing:0.01em;color:#10b981;margin-left:1px;font-size:24px;line-height:1;\">.io</span></span></div>
+<div class="footer-logo-mark" style="display:inline-flex;align-items:center;gap:12px;"><svg width=\"28\" height=\"28\" viewBox=\"0 0 100 100\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" style=\"flex-shrink:0\"><rect width=\"100\" height=\"100\" rx=\"22\" fill=\"#031210\" stroke=\"rgba(16,185,129,.35)\" stroke-width=\"2\"/><rect x=\"19\" y=\"14\" width=\"13\" height=\"72\" rx=\"4\" fill=\"#a7f3d0\"/><path d=\"M 32 20 L 32 80 A 28 28 0 1 0 32 20 Z\" fill=\"#064e3b\"/><rect x=\"19\" y=\"14\" width=\"13\" height=\"72\" rx=\"4\" fill=\"#a7f3d0\"/></svg><span style="display:inline-flex;align-items:baseline;"><span style=\"font-family:\'Outfit\',sans-serif;font-weight:700;letter-spacing:-0.03em;color:#ffffff;font-size:24px;line-height:1;\">dwel</span><span style=\"font-family:\'Outfit\',sans-serif;font-weight:300;letter-spacing:0.02em;color:#10b981;margin-left:1px;font-size:24px;line-height:1;\">bh</span></span></div>
 <p class="footer-brand-desc">The Property OS for the GCC's institutional real estate market. Transparent pricing, owner-first.</p>
 </div>
 <div>
 <div class="footer-col-title">Platform</div>
 <ul class="footer-links">
-<li><a href="#">Rent Collection</a></li>
-<li><a href="#">HOA Management</a></li>
-<li><a href="#">Owner Dashboard</a></li>
-<li><a href="#">Compliance Suite</a></li>
-<li><a href="#">Concierge</a></li>
+<li><a href="#features" class="footer-anchor">How It Works</a></li>
+<li><a href="#audience" class="footer-anchor">For Whom</a></li>
+<li><a href="#pricing" class="footer-anchor">Pricing</a></li>
 </ul>
 </div>
 <div>
 <div class="footer-col-title">Company</div>
 <ul class="footer-links">
-<li><a href="#">About dwelbh</a></li>
-<li><a href="#">Founding Partners</a></li>
-<li><a href="#">Blog</a></li>
-<li><a href="#">Careers</a></li>
-<li><a href="#">Contact</a></li>
+<li><a href="#audience" class="footer-anchor">About dwelbh</a></li>
+<li><a href="#founding" class="footer-anchor">Founding Partners</a></li>
+<li><a href="mailto:admin@dwelbh.com">Contact</a></li>
 </ul>
-</div>
-<div>
-          <div class="footer-col-title">Legal</div>
-          <ul class="footer-links">
-            <li><a href="#">Privacy Policy</a></li>
-            <li><a href="#">Terms of Service</a></li>
-            <li><a href="#">Compliance Calendar</a></li>
-            <li><a href="#">Payment Rail</a></li>
-          </ul>
 </div>
 </div>
 <div class="footer-bottom">
-<div class="footer-legal">© 2025 dwelbh · Bahrain · All rights reserved</div>
-        <div class="footer-badges">
-          <span class="f-badge">Audit Ready</span>
-          <span class="f-badge">Direct Payments</span>
-          <span class="f-badge">Tax Records</span>
-        </div>
+<div class="footer-legal">© 2026 dwelbh · Bahrain · All rights reserved</div>
+<div class="footer-badges">
+<span class="f-badge">Audit Ready</span>
+<span class="f-badge">Direct Payments</span>
+<span class="f-badge">Tax Records</span>
+</div>
 </div>
 </footer>`;
 
@@ -2143,19 +2060,36 @@ function Landing() {
       });
     });
 
-    // Hook auth CTAs (Sign In + Request/Apply/Get Started)
+    // Hook auth CTAs — only intercept generic buttons that lack a real href.
+    // Anything with a real href (mailto:, /auth?... with params, hash anchors,
+    // external) MUST pass through unchanged so the page hash-scroll, email
+    // composer, and plan query params all work.
     const ctaClick = (e: Event) => {
       const t = e.target as HTMLElement;
-      const el = t.closest("button, a") as HTMLElement | null;
+      const el = t.closest("a, button") as HTMLElement | null;
       if (!el) return;
+
+      // Hash anchor links: let browser handle, just close the drawer.
+      const rawHref = el.getAttribute("href") || "";
+      if (rawHref.startsWith("#")) {
+        closeDrawer();
+        return;
+      }
+      // Real navigations (mailto:, /auth with params, external) — pass through.
+      if (rawHref && rawHref !== "#") {
+        closeDrawer();
+        return;
+      }
+
+      // Fallback for buttons / placeholder "#" anchors only.
       const txt = (el.textContent || "").toLowerCase();
       if (!txt) return;
-      const goSignup = /request access|founding|get started|apply|schedule|talk to sales/.test(txt);
+      const goSignup = /request access|founding|get started|apply|schedule|talk to/.test(txt);
       const goSignin = /sign in/.test(txt);
       if (goSignup) {
         e.preventDefault();
         closeDrawer();
-        navigate({ to: "/auth", search: { mode: "interest" } });
+        navigate({ to: "/auth", search: { mode: "signup" } });
       } else if (goSignin) {
         e.preventDefault();
         closeDrawer();
