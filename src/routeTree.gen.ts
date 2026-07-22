@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PostAuthRouteImport } from './routes/post-auth'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AcceptInviteRouteImport } from './routes/accept-invite'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
@@ -20,9 +21,12 @@ import { Route as AuthenticatedTenantRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedPmRouteImport } from './routes/_authenticated/pm'
 import { Route as AuthenticatedLandlordRouteImport } from './routes/_authenticated/landlord'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
+import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as IntegrationsTarabutCallbackRouteImport } from './routes/integrations.tarabut.callback'
 import { Route as ApiPublicTarabutWebhookRouteImport } from './routes/api/public/tarabut-webhook'
 import { Route as ApiDevAutoAcceptInviteRouteImport } from './routes/api/dev/auto-accept-invite'
+import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
@@ -36,6 +40,11 @@ const PostAuthRoute = PostAuthRouteImport.update({
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -82,6 +91,18 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const Char91DotmcpChar93ListToolsRoute =
+  Char91DotmcpChar93ListToolsRouteImport.update({
+    id: '/.mcp/list-tools',
+    path: '/.mcp/list-tools',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const IntegrationsTarabutCallbackRoute =
   IntegrationsTarabutCallbackRouteImport.update({
     id: '/integrations/tarabut/callback',
@@ -98,6 +119,12 @@ const ApiDevAutoAcceptInviteRoute = ApiDevAutoAcceptInviteRouteImport.update({
   path: '/api/dev/auto-accept-invite',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char91DotmcpChar93InvokeToolToolRoute =
+  Char91DotmcpChar93InvokeToolToolRouteImport.update({
+    id: '/.mcp/invoke-tool/$tool',
+    path: '/.mcp/invoke-tool/$tool',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   id: '/.lovable/oauth/consent',
   path: '/.lovable/oauth/consent',
@@ -124,14 +151,18 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/accept-invite': typeof AcceptInviteRoute
   '/auth': typeof AuthRoute
+  '/mcp': typeof McpRoute
   '/onboarding': typeof OnboardingRoute
   '/post-auth': typeof PostAuthRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/landlord': typeof AuthenticatedLandlordRoute
   '/pm': typeof AuthenticatedPmRoute
   '/tenant': typeof AuthenticatedTenantRoute
   '/vendor': typeof AuthenticatedVendorRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/dev/auto-accept-invite': typeof ApiDevAutoAcceptInviteRoute
   '/api/public/tarabut-webhook': typeof ApiPublicTarabutWebhookRoute
   '/integrations/tarabut/callback': typeof IntegrationsTarabutCallbackRoute
@@ -143,14 +174,18 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/accept-invite': typeof AcceptInviteRoute
   '/auth': typeof AuthRoute
+  '/mcp': typeof McpRoute
   '/onboarding': typeof OnboardingRoute
   '/post-auth': typeof PostAuthRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/landlord': typeof AuthenticatedLandlordRoute
   '/pm': typeof AuthenticatedPmRoute
   '/tenant': typeof AuthenticatedTenantRoute
   '/vendor': typeof AuthenticatedVendorRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/dev/auto-accept-invite': typeof ApiDevAutoAcceptInviteRoute
   '/api/public/tarabut-webhook': typeof ApiPublicTarabutWebhookRoute
   '/integrations/tarabut/callback': typeof IntegrationsTarabutCallbackRoute
@@ -164,14 +199,18 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/accept-invite': typeof AcceptInviteRoute
   '/auth': typeof AuthRoute
+  '/mcp': typeof McpRoute
   '/onboarding': typeof OnboardingRoute
   '/post-auth': typeof PostAuthRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/landlord': typeof AuthenticatedLandlordRoute
   '/_authenticated/pm': typeof AuthenticatedPmRoute
   '/_authenticated/tenant': typeof AuthenticatedTenantRoute
   '/_authenticated/vendor': typeof AuthenticatedVendorRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/dev/auto-accept-invite': typeof ApiDevAutoAcceptInviteRoute
   '/api/public/tarabut-webhook': typeof ApiPublicTarabutWebhookRoute
   '/integrations/tarabut/callback': typeof IntegrationsTarabutCallbackRoute
@@ -185,14 +224,18 @@ export interface FileRouteTypes {
     | '/'
     | '/accept-invite'
     | '/auth'
+    | '/mcp'
     | '/onboarding'
     | '/post-auth'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/admin'
     | '/landlord'
     | '/pm'
     | '/tenant'
     | '/vendor'
     | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
     | '/api/dev/auto-accept-invite'
     | '/api/public/tarabut-webhook'
     | '/integrations/tarabut/callback'
@@ -204,14 +247,18 @@ export interface FileRouteTypes {
     | '/'
     | '/accept-invite'
     | '/auth'
+    | '/mcp'
     | '/onboarding'
     | '/post-auth'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/admin'
     | '/landlord'
     | '/pm'
     | '/tenant'
     | '/vendor'
     | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
     | '/api/dev/auto-accept-invite'
     | '/api/public/tarabut-webhook'
     | '/integrations/tarabut/callback'
@@ -224,14 +271,18 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/accept-invite'
     | '/auth'
+    | '/mcp'
     | '/onboarding'
     | '/post-auth'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/_authenticated/admin'
     | '/_authenticated/landlord'
     | '/_authenticated/pm'
     | '/_authenticated/tenant'
     | '/_authenticated/vendor'
     | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
     | '/api/dev/auto-accept-invite'
     | '/api/public/tarabut-webhook'
     | '/integrations/tarabut/callback'
@@ -245,9 +296,13 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AcceptInviteRoute: typeof AcceptInviteRoute
   AuthRoute: typeof AuthRoute
+  McpRoute: typeof McpRoute
   OnboardingRoute: typeof OnboardingRoute
   PostAuthRoute: typeof PostAuthRoute
+  Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   ApiDevAutoAcceptInviteRoute: typeof ApiDevAutoAcceptInviteRoute
   ApiPublicTarabutWebhookRoute: typeof ApiPublicTarabutWebhookRoute
   IntegrationsTarabutCallbackRoute: typeof IntegrationsTarabutCallbackRoute
@@ -270,6 +325,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -335,6 +397,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.mcp/list-tools': {
+      id: '/.mcp/list-tools'
+      path: '/.mcp/list-tools'
+      fullPath: '/.mcp/list-tools'
+      preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/integrations/tarabut/callback': {
       id: '/integrations/tarabut/callback'
       path: '/integrations/tarabut/callback'
@@ -354,6 +430,13 @@ declare module '@tanstack/react-router' {
       path: '/api/dev/auto-accept-invite'
       fullPath: '/api/dev/auto-accept-invite'
       preLoaderRoute: typeof ApiDevAutoAcceptInviteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.mcp/invoke-tool/$tool': {
+      id: '/.mcp/invoke-tool/$tool'
+      path: '/.mcp/invoke-tool/$tool'
+      fullPath: '/.mcp/invoke-tool/$tool'
+      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.lovable/oauth/consent': {
@@ -411,9 +494,14 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AcceptInviteRoute: AcceptInviteRoute,
   AuthRoute: AuthRoute,
+  McpRoute: McpRoute,
   OnboardingRoute: OnboardingRoute,
   PostAuthRoute: PostAuthRoute,
+  Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   ApiDevAutoAcceptInviteRoute: ApiDevAutoAcceptInviteRoute,
   ApiPublicTarabutWebhookRoute: ApiPublicTarabutWebhookRoute,
   IntegrationsTarabutCallbackRoute: IntegrationsTarabutCallbackRoute,
