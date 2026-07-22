@@ -23,6 +23,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as IntegrationsTarabutCallbackRouteImport } from './routes/integrations.tarabut.callback'
 import { Route as ApiPublicTarabutWebhookRouteImport } from './routes/api/public/tarabut-webhook'
 import { Route as ApiDevAutoAcceptInviteRouteImport } from './routes/api/dev/auto-accept-invite'
+import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -97,6 +98,11 @@ const ApiDevAutoAcceptInviteRoute = ApiDevAutoAcceptInviteRouteImport.update({
   path: '/api/dev/auto-accept-invite',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailQueueProcessRoute =
   LovableEmailQueueProcessRouteImport.update({
     id: '/lovable/email/queue/process',
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/pm': typeof AuthenticatedPmRoute
   '/tenant': typeof AuthenticatedTenantRoute
   '/vendor': typeof AuthenticatedVendorRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/dev/auto-accept-invite': typeof ApiDevAutoAcceptInviteRoute
   '/api/public/tarabut-webhook': typeof ApiPublicTarabutWebhookRoute
   '/integrations/tarabut/callback': typeof IntegrationsTarabutCallbackRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/pm': typeof AuthenticatedPmRoute
   '/tenant': typeof AuthenticatedTenantRoute
   '/vendor': typeof AuthenticatedVendorRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/dev/auto-accept-invite': typeof ApiDevAutoAcceptInviteRoute
   '/api/public/tarabut-webhook': typeof ApiPublicTarabutWebhookRoute
   '/integrations/tarabut/callback': typeof IntegrationsTarabutCallbackRoute
@@ -163,6 +171,7 @@ export interface FileRoutesById {
   '/_authenticated/pm': typeof AuthenticatedPmRoute
   '/_authenticated/tenant': typeof AuthenticatedTenantRoute
   '/_authenticated/vendor': typeof AuthenticatedVendorRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/dev/auto-accept-invite': typeof ApiDevAutoAcceptInviteRoute
   '/api/public/tarabut-webhook': typeof ApiPublicTarabutWebhookRoute
   '/integrations/tarabut/callback': typeof IntegrationsTarabutCallbackRoute
@@ -183,6 +192,7 @@ export interface FileRouteTypes {
     | '/pm'
     | '/tenant'
     | '/vendor'
+    | '/.lovable/oauth/consent'
     | '/api/dev/auto-accept-invite'
     | '/api/public/tarabut-webhook'
     | '/integrations/tarabut/callback'
@@ -201,6 +211,7 @@ export interface FileRouteTypes {
     | '/pm'
     | '/tenant'
     | '/vendor'
+    | '/.lovable/oauth/consent'
     | '/api/dev/auto-accept-invite'
     | '/api/public/tarabut-webhook'
     | '/integrations/tarabut/callback'
@@ -220,6 +231,7 @@ export interface FileRouteTypes {
     | '/_authenticated/pm'
     | '/_authenticated/tenant'
     | '/_authenticated/vendor'
+    | '/.lovable/oauth/consent'
     | '/api/dev/auto-accept-invite'
     | '/api/public/tarabut-webhook'
     | '/integrations/tarabut/callback'
@@ -235,6 +247,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   OnboardingRoute: typeof OnboardingRoute
   PostAuthRoute: typeof PostAuthRoute
+  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiDevAutoAcceptInviteRoute: typeof ApiDevAutoAcceptInviteRoute
   ApiPublicTarabutWebhookRoute: typeof ApiPublicTarabutWebhookRoute
   IntegrationsTarabutCallbackRoute: typeof IntegrationsTarabutCallbackRoute
@@ -343,6 +356,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDevAutoAcceptInviteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.lovable/oauth/consent': {
+      id: '/.lovable/oauth/consent'
+      path: '/.lovable/oauth/consent'
+      fullPath: '/.lovable/oauth/consent'
+      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/queue/process': {
       id: '/lovable/email/queue/process'
       path: '/lovable/email/queue/process'
@@ -393,6 +413,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   OnboardingRoute: OnboardingRoute,
   PostAuthRoute: PostAuthRoute,
+  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiDevAutoAcceptInviteRoute: ApiDevAutoAcceptInviteRoute,
   ApiPublicTarabutWebhookRoute: ApiPublicTarabutWebhookRoute,
   IntegrationsTarabutCallbackRoute: IntegrationsTarabutCallbackRoute,
