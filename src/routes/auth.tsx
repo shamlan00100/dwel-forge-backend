@@ -15,6 +15,7 @@ import { BloomBackground } from "@/components/BloomBackground";
 const searchSchema = z.object({
   mode: z.enum(["signin", "interest", "signup"]).optional(),
   plan: z.string().optional(),
+  next: z.string().optional(),
 });
 
 export const Route = createFileRoute("/auth")({
@@ -23,9 +24,17 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
+// Only allow same-origin relative paths as post-auth redirect targets so
+// `?next=` can't be abused for open-redirects. Consent lives at
+// /.lovable/oauth/consent.
+function safeNext(next: string | undefined): string | null {
+  if (!next || !next.startsWith("/") || next.startsWith("//")) return null;
+  return next;
+}
+
 function AuthPage() {
   const { t } = useTranslation();
-  const { mode = "signin" } = Route.useSearch();
+  const { mode = "signin", next } = Route.useSearch();
   const isInterest = mode === "interest" || mode === "signup";
   const { user, loading } = useAuth();
   const navigate = useNavigate();
@@ -45,8 +54,15 @@ function AuthPage() {
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    if (!loading && user) navigate({ to: "/post-auth" });
-  }, [user, loading, navigate]);
+    if (!loading && user) {
+      const target = safeNext(next);
+      if (target) {
+        window.location.replace(target);
+      } else {
+        navigate({ to: "/post-auth" });
+      }
+    }
+  }, [user, loading, navigate, next]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
