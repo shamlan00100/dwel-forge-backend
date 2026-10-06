@@ -7,8 +7,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { Copy, Mail, CheckCircle2, FlaskConical } from "lucide-react";
+import { Copy, Mail } from "lucide-react";
 
 type InviteRole = "landlord" | "tenant";
 
@@ -20,8 +19,6 @@ interface Props {
   onInvited?: () => void;
   role?: InviteRole;
 }
-
-const TEST_PASSWORD = "210603810";
 
 export function InviteOwnerDialog({
   propertyId,
@@ -36,7 +33,6 @@ export function InviteOwnerDialog({
   const [fullName, setFullName] = useState("");
   const [busy, setBusy] = useState(false);
   const [link, setLink] = useState<string | null>(null);
-  const [credentials, setCredentials] = useState<{ email: string; password: string } | null>(null);
 
   const roleLabel = role === "tenant" ? "tenant" : "owner";
   const rpcName = role === "tenant" ? "landlord_invite_tenant" : "pm_invite_unit_owner";
@@ -60,37 +56,7 @@ export function InviteOwnerDialog({
       const url = `${window.location.origin}/accept-invite?token=${token}`;
       setLink(url);
 
-      // Test-mode auto-accept
-      const { data: sess } = await supabase.auth.getSession();
-      const access = sess.session?.access_token;
-      if (access) {
-        try {
-          const res = await fetch("/api/dev/auto-accept-invite", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${access}`,
-            },
-            body: JSON.stringify({ token }),
-          });
-          const json = (await res.json().catch(() => ({}))) as {
-            ok?: boolean;
-            email?: string;
-            password?: string;
-            error?: string;
-          };
-          if (res.ok && json.ok && json.email && json.password) {
-            setCredentials({ email: json.email, password: json.password });
-            toast.success(`${roleLabel === "tenant" ? "Tenant" : "Owner"} auto-linked (test mode)`);
-          } else {
-            toast.message("Invite created", {
-              description: json.error ?? "Share the link below to complete signup.",
-            });
-          }
-        } catch {
-          toast.message("Invite created", { description: "Share the link below." });
-        }
-      }
+      toast.success("Invite created — share the link below.");
 
       onInvited?.();
     } catch (err) {
@@ -105,7 +71,6 @@ export function InviteOwnerDialog({
     setPhone("");
     setFullName("");
     setLink(null);
-    setCredentials(null);
   }
 
   return (
@@ -121,13 +86,8 @@ export function InviteOwnerDialog({
           <DialogTitle className="flex items-center gap-2">
             <Mail className="h-4 w-4" /> Invite {roleLabel} to unit {unitLabel}
           </DialogTitle>
-          <DialogDescription className="flex items-center gap-2">
-            <Badge variant="secondary" className="gap-1">
-              <FlaskConical className="h-3 w-3" /> Test mode
-            </Badge>
-            <span>
-              Invite is auto-accepted. The {roleLabel} can sign in immediately with the password below.
-            </span>
+          <DialogDescription>
+            The {roleLabel} accepts the invite by opening the link and signing in with this email.
           </DialogDescription>
         </DialogHeader>
 
@@ -165,49 +125,15 @@ export function InviteOwnerDialog({
             <DialogFooter>
               <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
               <Button onClick={() => void send()} disabled={busy || !email.trim()}>
-                {busy ? "Sending…" : "Send & auto-accept"}
+                {busy ? "Sending…" : "Create invite"}
               </Button>
             </DialogFooter>
           </div>
         ) : (
           <div className="space-y-3">
-            {credentials ? (
-              <div className="space-y-2 rounded-md border border-emerald-200 bg-emerald-50 p-3 dark:border-emerald-900/40 dark:bg-emerald-950/30">
-                <p className="flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-300">
-                  <CheckCircle2 className="h-4 w-4" /> Account ready
-                </p>
-                <div className="grid gap-1 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-muted-foreground">Email</span>
-                    <code className="font-mono">{credentials.email}</code>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-muted-foreground">Password</span>
-                    <div className="flex items-center gap-1">
-                      <code className="font-mono">{credentials.password}</code>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-6 w-6"
-                        onClick={() => {
-                          navigator.clipboard.writeText(credentials.password);
-                          toast.success("Password copied");
-                        }}
-                      >
-                        <Copy className="h-3 w-3" />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-                <p className="text-[11px] text-muted-foreground">
-                  The unit is already linked to this account. Sign in at /auth to verify.
-                </p>
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Invite created. Share the link below to complete signup manually.
-              </p>
-            )}
+            <p className="text-sm text-muted-foreground">
+              Invite created. Share the link below with the {roleLabel}.
+            </p>
             <div className="flex items-center gap-2 rounded-md border bg-muted/50 p-2">
               <code className="flex-1 overflow-x-auto text-xs">{link}</code>
               <Button

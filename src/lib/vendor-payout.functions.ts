@@ -30,9 +30,11 @@ export const getVendorPayoutInfo = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: vendor, error } = await supabaseAdmin
       .from("vendors")
-      .select("payout_iban, cr_number, company_name")
+      .select("cr_number, company_name, vendor_private(payout_iban)")
       .eq("id", data.vendorId)
       .maybeSingle();
     if (error) throw new Error(error.message);
-    return vendor ?? null;
+    if (!vendor) return null;
+    const priv = vendor.vendor_private as { payout_iban: string | null } | null;
+    return { company_name: vendor.company_name, cr_number: vendor.cr_number, payout_iban: priv?.payout_iban ?? null };
   });

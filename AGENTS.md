@@ -1,0 +1,3 @@
+- Vendor financial fields (IBAN, commission, merchant ID, invite code, agreement) live only in `vendor_private` (self + super_admin RLS); marketplace commission is computed by a DB trigger. Why: tenants/BMs must never read vendor bank or commercial terms.
+- Server code looks up auth users by email via the service-role-only `admin_find_user_id_by_email` RPC, never `auth.admin.listUsers`. Why: paging misses users.
+- SECURITY DEFINER functions are not executable by anon (except `peek_unit_invite`); email queue RPCs are service_role only. Why: least privilege on RPCs.

@@ -16,7 +16,7 @@ export function AdminMetricsTab() {
     const [b, p, v, orders] = await Promise.all([
       supabase.from("buildings").select("*", { count: "exact", head: true }),
       supabase.from("properties").select("*", { count: "exact", head: true }),
-      supabase.from("vendors").select("*", { count: "exact", head: true }),
+      supabase.from("vendors").select("id", { count: "exact", head: true }),
       supabase.from("marketplace_orders").select("amount").eq("status", "completed"),
     ]);
     const gmv = (orders.data ?? []).reduce((s, o) => s + Number(o.amount), 0);

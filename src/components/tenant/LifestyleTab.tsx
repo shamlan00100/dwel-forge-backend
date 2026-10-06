@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Sparkles, Car, Dog, Wrench, FileText } from "lucide-react";
-import { formatBHD, bhd, normalizeCommissionRate, VAT_RATE } from "@/lib/currency";
+import { formatBHD, bhd, VAT_RATE } from "@/lib/currency";
 import { toast } from "sonner";
 import { OrderChat } from "@/components/marketplace/OrderChat";
 import { generateInvoiceNumbers, downloadServiceInvoicePdf } from "@/lib/invoice";
@@ -24,8 +24,6 @@ type Vendor = {
   id: string;
   company_name: string;
   service_type: LifestyleServiceType;
-  commission_rate: number;
-  custom_commission_rate: number | null;
   coverage_scope: "national" | "areas";
   coverage_areas: string[];
   cr_number: string | null;
@@ -85,7 +83,7 @@ export function LifestyleTab() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("vendors")
-        .select("id, company_name, service_type, commission_rate, custom_commission_rate, coverage_scope, coverage_areas, cr_number");
+        .select("id, company_name, service_type, coverage_scope, coverage_areas, cr_number");
       if (error) throw error;
       const all = (data ?? []) as Vendor[];
       const lifestyleOnly = all.filter((v) => (LIFESTYLE_TYPES as readonly string[]).includes(v.service_type));
@@ -132,8 +130,8 @@ export function LifestyleTab() {
       }
       const gross = BASE_PRICE[active.service_type];
       const vat = bhd(gross * VAT_RATE);
-      const rate = normalizeCommissionRate(active.custom_commission_rate ?? active.commission_rate);
-      const commission = bhd(gross * rate);
+      // Commission is computed server-side from the vendor's private rate.
+      const commission = 0;
       const { error } = await supabase.from("marketplace_orders").insert({
         tenant_id: user.id,
         vendor_id: active.id,
@@ -160,16 +158,9 @@ export function LifestyleTab() {
     if (!user) return;
     setPayingId(o.id);
     try {
-      const base = Number(o.amount);
-      const rate = (() => {
-        const v = vendors.find((x) => x.id === o.vendor_id);
-        return normalizeCommissionRate(v?.custom_commission_rate ?? v?.commission_rate ?? 0.15);
-      })();
-      const commission = bhd(base * rate);
       const { service, commission: comInv } = generateInvoiceNumbers(o.id);
       const { error } = await supabase.from("marketplace_orders").update({
         status: "paid",
-        commission_amount: commission,
         paid_at: new Date().toISOString(),
         payment_method: "mock",
         service_invoice_no: service,
