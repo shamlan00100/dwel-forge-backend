@@ -33,11 +33,15 @@ export function VendorPayoutsTab() {
 
   const load = useCallback(async () => {
     if (!user) return;
-    const { data: v } = await supabase
+    const { data: row } = await supabase
       .from("vendors")
-      .select("id,company_name,payout_iban,commission_rate,custom_commission_rate")
+      .select("id,company_name,vendor_private(payout_iban,commission_rate,custom_commission_rate)")
       .eq("profile_id", user.id)
       .maybeSingle();
+    const priv = (row?.vendor_private ?? null) as { payout_iban: string | null; commission_rate: number; custom_commission_rate: number | null } | null;
+    const v: Vendor | null = row
+      ? { id: row.id, company_name: row.company_name, payout_iban: priv?.payout_iban ?? null, commission_rate: Number(priv?.commission_rate ?? 0), custom_commission_rate: priv?.custom_commission_rate ?? null }
+      : null;
     setVendor(v);
     if (!v) return;
     const { data: rows } = await supabase

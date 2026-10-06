@@ -32,12 +32,16 @@ export function VendorProfileTab() {
   const load = useCallback(async () => {
     if (!user) return;
     setLoading(true);
-    const { data } = await supabase
+    const { data: row } = await supabase
       .from("vendors")
-      .select("id,company_name,payout_iban,cr_number,merchant_id,invite_code")
+      .select("id,company_name,cr_number,vendor_private(payout_iban,merchant_id,invite_code)")
       .eq("profile_id", user.id)
       .maybeSingle();
-    setVendor(data ?? null);
+    const priv = (row?.vendor_private ?? null) as { payout_iban: string | null; merchant_id: string | null; invite_code: string | null } | null;
+    const data: Vendor | null = row
+      ? { id: row.id, company_name: row.company_name, cr_number: row.cr_number, payout_iban: priv?.payout_iban ?? null, merchant_id: priv?.merchant_id ?? null, invite_code: priv?.invite_code ?? null }
+      : null;
+    setVendor(data);
     if (data) setForm({
       payout_iban: data.payout_iban ?? "",
       cr_number: data.cr_number ?? "",
@@ -69,11 +73,14 @@ export function VendorProfileTab() {
   async function save() {
     if (!vendor) return;
     setBusy(true);
-    const { error } = await supabase.from("vendors").update({
-      payout_iban: form.payout_iban.trim() || null,
+    const { error: vErr } = await supabase.from("vendors").update({
       cr_number: form.cr_number.trim() || null,
-      merchant_id: form.merchant_id.trim() || null,
     }).eq("id", vendor.id);
+    const { error: pErr } = vErr ? { error: null } : await supabase.from("vendor_private").update({
+      payout_iban: form.payout_iban.trim() || null,
+      merchant_id: form.merchant_id.trim() || null,
+    }).eq("vendor_id", vendor.id);
+    const error = vErr ?? pErr;
     setBusy(false);
     if (error) return toast.error(error.message);
     toast.success(t("common.saved"));

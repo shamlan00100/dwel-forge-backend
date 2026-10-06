@@ -67,19 +67,27 @@ export function AdminVendorKycTab() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const { data: vs } = await supabase
+    const { data: rawVs } = await supabase
       .from("vendors")
-      .select("id,profile_id,company_name,service_type,commission_rate,custom_commission_rate,payout_iban,agreement_path,coverage_scope,coverage_areas,invite_code,cr_number,merchant_id")
+      .select("id,profile_id,company_name,service_type,coverage_scope,coverage_areas,cr_number,vendor_private(commission_rate,custom_commission_rate,payout_iban,agreement_path,invite_code,merchant_id)")
       .order("created_at", { ascending: false });
-    const ids = (vs ?? []).map((v) => v.profile_id).filter((x): x is string => !!x);
+    const vs = (rawVs ?? []).map(({ vendor_private, ...rest }) => ({
+      ...rest,
+      ...((vendor_private ?? {}) as Record<string, unknown>),
+    }));
+    const ids = vs.map((v) => v.profile_id).filter((x): x is string => !!x);
     const { data: profs } = ids.length
       ? await supabase.from("profiles").select("id,full_name,cpr_number").in("id", ids)
       : { data: [] as Array<{ id: string; full_name: string; cpr_number: string | null }> };
     const map = new Map((profs ?? []).map((p) => [p.id, p]));
-    setVendors(((vs ?? []) as Array<Record<string, unknown>>).map((v) => ({
+    setVendors((vs as Array<Record<string, unknown>>).map((v) => ({
       ...(v as unknown as Vendor),
-      commission_rate: Number(v.commission_rate),
+      commission_rate: Number(v.commission_rate ?? 15),
       custom_commission_rate: v.custom_commission_rate != null ? Number(v.custom_commission_rate) : null,
+      payout_iban: (v.payout_iban as string | null) ?? null,
+      agreement_path: (v.agreement_path as string | null) ?? null,
+      invite_code: (v.invite_code as string | null) ?? null,
+      merchant_id: (v.merchant_id as string | null) ?? null,
       coverage_areas: (v.coverage_areas as string[] | null) ?? [],
       cr_number_v: (v.cr_number as string | null) ?? null,
       full_name: v.profile_id ? map.get(v.profile_id as string)?.full_name : undefined,
@@ -93,7 +101,7 @@ export function AdminVendorKycTab() {
   async function setCommission(id: string, value: number) {
     setVendors((arr) => arr.map((v) => v.id === id ? { ...v, custom_commission_rate: value } : v));
     const { error } = await supabase
-      .from("vendors").update({ custom_commission_rate: value }).eq("id", id);
+      .from("vendor_private").update({ custom_commission_rate: value }).eq("vendor_id", id);
     if (error) toast.error(error.message);
   }
 
@@ -136,13 +144,16 @@ export function AdminVendorKycTab() {
       const { data: inserted, error } = await supabase.from("vendors").insert({
         company_name: form.company_name.trim(),
         service_type: form.service_type,
-        commission_rate: rate,
         coverage_scope: form.coverage_scope,
         coverage_areas: form.coverage_scope === "areas" ? form.coverage_areas : [],
-        agreement_path,
-      }).select("invite_code").maybeSingle();
+      }).select("id").single();
       if (error) throw error;
-      const code = inserted?.invite_code ?? "";
+      const { data: priv, error: privErr } = await supabase.from("vendor_private")
+        .update({ commission_rate: rate, agreement_path })
+        .eq("vendor_id", inserted.id)
+        .select("invite_code").maybeSingle();
+      if (privErr) throw privErr;
+      const code = priv?.invite_code ?? "";
       if (code) {
         await navigator.clipboard.writeText(code).catch(() => {});
         toast.success(`${t("admin.vendorAdded")} · ${t("admin.inviteCopied")}: ${code}`);

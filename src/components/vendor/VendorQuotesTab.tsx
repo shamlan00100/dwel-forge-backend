@@ -70,10 +70,12 @@ export function VendorQuotesTab() {
   const load = useCallback(async () => {
     if (!user) return;
     setLoading(true);
-    const { data: v } = await supabase
-      .from("vendors").select("id,company_name,cr_number,commission_rate,custom_commission_rate").eq("profile_id", user.id).maybeSingle();
-    if (!v) { setOrders([]); setVendor(null); setLoading(false); return; }
-    setVendor(v as VendorRow);
+    const { data: row } = await supabase
+      .from("vendors").select("id,company_name,cr_number,vendor_private(commission_rate,custom_commission_rate)").eq("profile_id", user.id).maybeSingle();
+    if (!row) { setOrders([]); setVendor(null); setLoading(false); return; }
+    const priv = (row.vendor_private ?? null) as { commission_rate: number; custom_commission_rate: number | null } | null;
+    const v: VendorRow = { id: row.id, company_name: row.company_name, cr_number: row.cr_number, commission_rate: Number(priv?.commission_rate ?? 15), custom_commission_rate: priv?.custom_commission_rate ?? null };
+    setVendor(v);
     const { data: rows } = await supabase
       .from("marketplace_orders")
       .select("id,amount,quoted_amount,vat_amount,commission_amount,status,tap_charge_id,created_at,scheduled_at,description,photo_path,rejection_reason,service_invoice_no,commission_invoice_no,paid_at,tenant_id")
