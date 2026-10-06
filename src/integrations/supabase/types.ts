@@ -2161,7 +2161,7 @@ export type Database = {
         }
         Insert: {
           agreement_path?: string | null
-          commission_rate: number
+          commission_rate?: number
           company_name: string
           coverage_areas?: string[]
           coverage_scope?: string

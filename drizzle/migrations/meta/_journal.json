@@ -8,6 +8,13 @@
       "when": 1791282825446,
       "tag": "0000_security_pass1_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1791282930007,
+      "tag": "0001_retire_vendor_sensitive_cols_and_gateway_keys",
+      "breakpoints": true
     }
   ]
 }
