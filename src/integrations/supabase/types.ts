@@ -1625,6 +1625,7 @@ export type Database = {
           cr_number: string
           created_at: string
           gateway_keys: Json
+          gateway_provider: string | null
           id: string
           name: string
           updated_at: string
@@ -1634,6 +1635,7 @@ export type Database = {
           cr_number: string
           created_at?: string
           gateway_keys?: Json
+          gateway_provider?: string | null
           id?: string
           name: string
           updated_at?: string
@@ -1643,6 +1645,7 @@ export type Database = {
           cr_number?: string
           created_at?: string
           gateway_keys?: Json
+          gateway_provider?: string | null
           id?: string
           name?: string
           updated_at?: string
@@ -2087,6 +2090,57 @@ export type Database = {
         }
         Relationships: []
       }
+      vendor_private: {
+        Row: {
+          agreement_path: string | null
+          commission_rate: number
+          created_at: string
+          custom_commission_rate: number | null
+          invite_code: string | null
+          merchant_id: string | null
+          payout_iban: string | null
+          updated_at: string
+          vendor_id: string
+        }
+        Insert: {
+          agreement_path?: string | null
+          commission_rate?: number
+          created_at?: string
+          custom_commission_rate?: number | null
+          invite_code?: string | null
+          merchant_id?: string | null
+          payout_iban?: string | null
+          updated_at?: string
+          vendor_id: string
+        }
+        Update: {
+          agreement_path?: string | null
+          commission_rate?: number
+          created_at?: string
+          custom_commission_rate?: number | null
+          invite_code?: string | null
+          merchant_id?: string | null
+          payout_iban?: string | null
+          updated_at?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_private_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: true
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vendor_private_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: true
+            referencedRelation: "vendors_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vendors: {
         Row: {
           agreement_path: string | null
@@ -2264,6 +2318,10 @@ export type Database = {
       admin_accept_invite_for: {
         Args: { p_token: string; p_user_id: string }
         Returns: Json
+      }
+      admin_find_user_id_by_email: {
+        Args: { p_email: string }
+        Returns: string
       }
       assign_agm_proxy: {
         Args: {
@@ -2495,6 +2553,7 @@ export type Database = {
         Returns: undefined
       }
       tenant_claim_unit: { Args: { p_unit_key: string }; Returns: Json }
+      vault_object_building: { Args: { p_name: string }; Returns: string }
       vendor_claim_invite: { Args: { p_code: string }; Returns: string }
     }
     Enums: {
