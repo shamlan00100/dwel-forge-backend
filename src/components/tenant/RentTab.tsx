@@ -63,8 +63,7 @@ export function RentTab() {
     enabled: !!user,
     queryKey: ["tenant-invoices", user?.id],
     queryFn: async () => {
-      // Idempotent overdue sweep — only flips pending past due; submitted is never touched
-      await supabase.rpc("mark_overdue_invoices");
+      // Overdue sweep runs server-side on a daily schedule.
       const { data, error } = await supabase
         .from("invoices")
         .select(`

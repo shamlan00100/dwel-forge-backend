@@ -66,7 +66,7 @@ export function RentInvoicesPanel() {
     enabled: !!user,
     queryKey: ["mark-overdue-on-view", monthIso],
     queryFn: async () => {
-      await supabase.rpc("mark_overdue_invoices");
+      // Overdue sweep runs server-side on a daily schedule.
       return true;
     },
     staleTime: 60_000,
