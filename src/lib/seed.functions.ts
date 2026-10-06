@@ -25,21 +25,10 @@ type Summary = {
 };
 
 async function findUserByEmail(email: string): Promise<string | null> {
-  // No direct lookup-by-email in supabase-js; query auth.users via service role using REST is not allowed.
-  // Use a fast SQL path via the service role through PostgREST-exposed view? Not available.
-  // Fallback: page through listUsers with a filter (server-side filter is not supported either).
-  // We use the admin API's listUsers and filter — sufficient for seeding scale.
-  let page = 1;
-  // perPage 200; typical demo databases stay well under this
-  // We keep this bounded to prevent runaway calls.
-  for (; page <= 20; page++) {
-    const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 200 });
-    if (error) throw new Error(`listUsers failed: ${error.message}`);
-    const hit = data.users.find((u) => (u.email ?? "").toLowerCase() === email.toLowerCase());
-    if (hit) return hit.id;
-    if (data.users.length < 200) return null;
-  }
-  return null;
+  // Exact lookup via a service-role-only SQL function (no paging blind spots).
+  const { data, error } = await supabaseAdmin.rpc("admin_find_user_id_by_email", { p_email: email });
+  if (error) throw new Error(`User lookup failed: ${error.message}`);
+  return (data as string | null) ?? null;
 }
 
 async function ensureUserExists(
@@ -282,13 +271,15 @@ export const runSeedDemoData = createServerFn({ method: "POST" })
         .eq("profile_id", user.id)
         .maybeSingle();
       if (!existing) {
-        await supabaseAdmin.from("vendors").insert({
+        const { data: newV } = await supabaseAdmin.from("vendors").insert({
           profile_id: user.id,
           company_name: companyName,
           service_type: serviceType,
-          commission_rate: 10,
           coverage_scope: "national",
-        });
+        }).select("id").single();
+        if (newV) {
+          await supabaseAdmin.from("vendor_private").update({ commission_rate: 10 }).eq("vendor_id", newV.id);
+        }
       }
     }
 

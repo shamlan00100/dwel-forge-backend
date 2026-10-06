@@ -28,14 +28,13 @@ export const inviteWaitlistUser = createServerFn({ method: "POST" })
 
     // 1) Check if a user already exists with this email
     const emailLower = data.email.trim().toLowerCase();
-    const { data: existing } = await supabaseAdmin
-      .schema("auth" as never)
-      .from("users" as never)
-      .select("id,email")
-      .ilike("email" as never, emailLower)
-      .maybeSingle();
+    const { data: existingId, error: findErr } = await supabaseAdmin.rpc(
+      "admin_find_user_id_by_email",
+      { p_email: emailLower },
+    );
+    if (findErr) throw new Error(findErr.message);
 
-    let userId = (existing as { id?: string } | null)?.id ?? null;
+    let userId = (existingId as string | null) ?? null;
 
     if (userId) {
       // Find current role(s)

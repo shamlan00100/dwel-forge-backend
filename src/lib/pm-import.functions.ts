@@ -103,13 +103,14 @@ export const pmImportBuilding = createServerFn({ method: "POST" })
       const cached = emailToId.get(key);
       if (cached) return cached;
       // Try find existing
-      const { data: list, error: listErr } =
-        await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-      if (listErr) throw new Error(listErr.message);
-      const found = list.users.find((u) => (u.email ?? "").toLowerCase() === key);
-      if (found) {
-        emailToId.set(key, found.id);
-        return found.id;
+      const { data: foundId, error: findErr } = await supabaseAdmin.rpc(
+        "admin_find_user_id_by_email",
+        { p_email: key },
+      );
+      if (findErr) throw new Error(findErr.message);
+      if (foundId) {
+        emailToId.set(key, foundId as string);
+        return foundId as string;
       }
       const { data: created, error: createErr } =
         await supabaseAdmin.auth.admin.createUser({

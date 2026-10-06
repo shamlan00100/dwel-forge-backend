@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Sparkles, Car, Dog, Wrench, FileText } from "lucide-react";
-import { formatBHD, bhd, normalizeCommissionRate, VAT_RATE } from "@/lib/currency";
+import { formatBHD, bhd, VAT_RATE } from "@/lib/currency";
 import { toast } from "sonner";
 import { OrderChat } from "@/components/marketplace/OrderChat";
 import { generateInvoiceNumbers, downloadServiceInvoicePdf } from "@/lib/invoice";
